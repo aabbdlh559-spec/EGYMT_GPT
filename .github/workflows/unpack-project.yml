@@ -1,0 +1,50 @@
+name: Unpack Flutter project ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="EGYMT-V4-final.zip"
+          test -f "$ARCHIVE" || { echo "Missing $ARCHIVE in repository root"; exit 1; }
+
+          TEMP_DIR="$RUNNER_TEMP/egymt_extract"
+          mkdir -p "$TEMP_DIR"
+          unzip -q "$ARCHIVE" -d "$TEMP_DIR"
+
+          if [ -f "$TEMP_DIR/pubspec.yaml" ]; then
+            SOURCE_DIR="$TEMP_DIR"
+          else
+            PUBSPEC="$(find "$TEMP_DIR" -mindepth 2 -maxdepth 4 -type f -name pubspec.yaml -print -quit)"
+            test -n "$PUBSPEC" || { echo "Could not locate pubspec.yaml in extracted archive"; exit 1; }
+            SOURCE_DIR="$(dirname "$PUBSPEC")"
+          fi
+
+          echo "Project source: $SOURCE_DIR"
+          rsync -a --exclude='.git' --exclude='EGYMT-V4-final.zip' "$SOURCE_DIR"/ ./
+
+      - name: Commit extracted project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted project changes to commit."
+            exit 0
+          fi
+          git commit -m "Add extracted EGYMT V4 Flutter project"
+          git push
