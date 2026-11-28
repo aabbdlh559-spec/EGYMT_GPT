@@ -1,0 +1,236 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:self_host_group_chat_app/features/data/groups/firestore_groups_backend.dart';
+import 'package:self_host_group_chat_app/features/data/groups/group_search.dart';
+import 'package:self_host_group_chat_app/features/data/groups/group_service.dart';
+import 'package:self_host_group_chat_app/features/data/groups/groups_backend.dart';
+import 'package:self_host_group_chat_app/features/domain/entities/group_entity.dart';
+import 'package:self_host_group_chat_app/features/domain/entities/single_chat_entity.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/discover_groups_page.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/group_owner_actions.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/join_by_invite_flow.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/managed_groups_page.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/common.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/single_item_group_widget.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
+import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
+import 'package:self_host_group_chat_app/page_const.dart';
+
+/// "My groups": ONLY the groups the signed-in user is a member of.
+///
+/// - Creating a group, or being approved/invited into one, adds it here
+///   (membership), and leaving or being removed takes it off.
+/// - Public groups of other people never show up here; they are found in
+///   [DiscoverGroupsPage], which is opened from this page.
+/// - Groups the user owns are managed from [ManagedGroupsPage].
+class GroupsPage extends StatefulWidget {
+  final String uid;
+  final String? query;
+
+  /// Injected by tests; built from Firestore in the app.
+  final GroupService? service;
+
+  const GroupsPage({Key? key, required this.uid, this.query, this.service}) : super(key: key);
+
+  @override
+  _GroupsPageState createState() => _GroupsPageState();
+}
+
+class _GroupsPageState extends State<GroupsPage> {
+  late final GroupService _service;
+  late final Stream<List<GroupEntity>> _groups;
+  late final Stream<List<HiddenGroup>> _hidden;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = widget.service ?? GroupService(FirestoreGroupsBackend(FirebaseFirestore.instance));
+    _groups = _service.watchMyGroups(widget.uid);
+    _hidden = _service.watchHiddenGroups(widget.uid);
+    // Very old groups may lack the owner's own membership record. Adding it keeps
+    // those groups in the owner's list; it never changes or removes anything.
+    _service.restoreOwnerMemberships(widget.uid);
+  }
+
+  void _message(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void _open(GroupEntity group) {
+    final name = currentUserName(context, widget.uid);
+    Navigator.of(context).pushNamed(
+      PageConst.singleChatPage,
+      arguments: SingleChatEntity(
+        username: name.isEmpty ? context.l10n.meFallbackName : name,
+        groupId: group.groupId,
+        groupName: group.groupName,
+        uid: widget.uid,
+      ),
+    );
+  }
+
+  Future<void> _hide(GroupEntity group) async {
+    final l10n = context.l10n;
+    try {
+      await _service.hideGroup(widget.uid, group);
+      _message(l10n.groupHidden);
+    } catch (_) {
+      _message(l10n.groupsLoadFailed);
+    }
+  }
+
+  Future<void> _unhide(String groupId) async {
+    final l10n = context.l10n;
+    try {
+      await _service.unhideGroup(widget.uid, groupId);
+      _message(l10n.groupUnhidden);
+    } catch (_) {
+      _message(l10n.groupsLoadFailed);
+    }
+  }
+
+  /// A member leaves after a confirmation. An owner is first offered the two safe
+  /// ways out (hand the group over, or delete it); the list updates by itself
+  /// because membership changes.
+  Future<void> _leave(GroupEntity group) async {
+    if (group.uid == widget.uid) {
+      await ownerLeaveFlow(context, _service, group, widget.uid);
+    } else {
+      await leaveGroupFlow(context, _service, group, widget.uid);
+    }
+  }
+
+  void _showHiddenGroups() {
+    final l10n = context.l10n;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.groupsHiddenTitle),
+        content: SizedBox(
+          width: double.maxFinite,
+          height: 300,
+          child: StreamBuilder<List<HiddenGroup>>(
+            stream: _hidden,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) return Text(l10n.groupsLoadFailed);
+              if (!snapshot.hasData) return SizedBox(height: 60, child: EgymtLoading());
+              final hidden = snapshot.data!;
+              if (hidden.isEmpty) return Text(l10n.groupsHiddenEmpty);
+              return ListView(
+                shrinkWrap: true,
+                children: hidden
+                    .map((group) => ListTile(
+                          title: Text(group.groupName),
+                          trailing: TextButton(
+                            onPressed: () => _unhide(group.groupId),
+                            child: Text(l10n.groupUnhideAction),
+                          ),
+                        ))
+                    .toList(),
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel)),
+        ],
+      ),
+    );
+  }
+
+  Widget _actions() {
+    final l10n = context.l10n;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        alignment: WrapAlignment.center,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () =>
+                push(context: context, widget: DiscoverGroupsPage(uid: widget.uid, service: _service)),
+            icon: Icon(Icons.travel_explore),
+            label: Text(l10n.groupsDiscoverAction),
+          ),
+          OutlinedButton.icon(
+            onPressed: () =>
+                push(context: context, widget: ManagedGroupsPage(uid: widget.uid, service: _service)),
+            icon: Icon(Icons.admin_panel_settings_outlined),
+            label: Text(l10n.groupsManagedAction),
+          ),
+          OutlinedButton.icon(
+            onPressed: () =>
+                joinGroupByInvite(context, backend: _service.backend, uid: widget.uid),
+            icon: Icon(Icons.vpn_key_outlined),
+            label: Text(l10n.groupsJoinByInvite),
+          ),
+          StreamBuilder<List<HiddenGroup>>(
+            stream: _hidden,
+            builder: (context, snapshot) {
+              final count = snapshot.data?.length ?? 0;
+              return OutlinedButton.icon(
+                onPressed: _showHiddenGroups,
+                icon: Icon(Icons.visibility_off_outlined),
+                label: Text('${l10n.groupsHiddenTitle} ($count)'),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final searchText = widget.query ?? '';
+    return Scaffold(
+      backgroundColor: egBlack,
+      floatingActionButton: FloatingActionButton(
+        tooltip: l10n.createGroupTooltip,
+        onPressed: () {
+          Navigator.pushNamed(context, PageConst.createGroupPage, arguments: widget.uid);
+        },
+        child: Icon(Icons.group_add),
+      ),
+      body: StreamBuilder<List<GroupEntity>>(
+        stream: _groups,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return loadErrorView(l10n.groupsLoadFailed);
+          if (!snapshot.hasData) return EgymtLoading();
+          final groups = GroupSearch.filter(snapshot.data!, searchText);
+          if (groups.isEmpty) {
+            return Column(
+              children: [
+                _actions(),
+                Expanded(
+                  child: EgymtEmptyState(
+                    icon: Icons.groups_outlined,
+                    message: searchText.trim().isEmpty ? l10n.groupsEmpty : l10n.groupsEmptySearch,
+                  ),
+                ),
+              ],
+            );
+          }
+          return ListView.builder(
+            padding: EdgeInsets.only(top: 4, bottom: 96),
+            itemCount: groups.length + 1,
+            itemBuilder: (_, index) {
+              if (index == 0) return _actions();
+              final group = groups[index - 1];
+              return SingleItemGroupWidget(
+                group: group,
+                onTap: () => _open(group),
+                onHide: () => _hide(group),
+                onLeave: () => _leave(group),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}

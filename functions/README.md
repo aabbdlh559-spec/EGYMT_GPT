@@ -1,0 +1,55 @@
+# EGYMT trusted group operations
+
+This directory holds the callable Cloud Functions (v2, `onCall`, Node 20) that perform group operations the client must not do itself. Both use the Firebase Admin SDK and check the authenticated caller against the group owner (`groups/{groupId}.uid`).
+
+## Functions in `index.js`
+
+| Function | Called from the app as | Purpose |
+|---|---|---|
+| `deleteGroup` | `httpsCallable('deleteGroup')` with `{ groupId }` | Owner only. Recursively deletes `groupChatChannel/{groupId}` (members, messages, join requests, activity), then the group's `groupInvites` and `hiddenGroups` references, and the `groups/{groupId}` document last. Safe to retry after a partial failure. |
+| `transferOwnership` | `httpsCallable('transferOwnership')` with `{ groupId, newOwnerUid, leave }` | Owner only. In one transaction: sets `groups.uid` to the new owner, gives the new owner the `owner` role, and either removes the old owner's membership (`leave: true`) or demotes them to `member`. The new owner must already be a member, so a group is never left without an owner. |
+
+The two names above are exactly the exports in `index.js` and the names used in `lib/features/data/groups/firestore_groups_backend.dart`.
+
+## Deployment prerequisites
+
+- Firebase CLI installed and logged in (`firebase login`).
+- Cloud Functions enabled for the project (Blaze plan is required by Firebase).
+- Confirm the target project first: `firebase use` (or pass `--project <id>`).
+- Install dependencies once: `cd functions && npm install`.
+- Optional syntax check: `cd functions && npm run lint` (`node --check index.js`).
+
+## Deploy
+
+Run from the repository root (where `firebase.json` is).
+
+Both functions:
+
+```sh
+firebase deploy --only functions:deleteGroup,functions:transferOwnership
+```
+
+One function only:
+
+```sh
+firebase deploy --only functions:deleteGroup
+firebase deploy --only functions:transferOwnership
+```
+
+Everything in `functions/`:
+
+```sh
+firebase deploy --only functions
+```
+
+Firestore rules are deployed separately and are not part of the commands above:
+
+```sh
+firebase deploy --only firestore:rules
+```
+
+## Notes
+
+- The app's "Delete group" and "Transfer ownership and leave" actions (enabled by `GroupCapabilities.deleteGroup` / `leaveGroup`) fail until these functions are deployed, so deploy them together with the app version that contains those buttons.
+- Callables require a signed-in user; unauthenticated calls are rejected.
+- Do not deploy as part of the Flutter CI workflow.

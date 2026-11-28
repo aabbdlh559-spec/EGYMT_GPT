@@ -1,0 +1,264 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
+import 'package:self_host_group_chat_app/features/data/remote/models/user_model.dart';
+import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
+import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/profile_widget.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
+import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
+
+/// Profile editing: photo, name and status. Account actions (language, linking,
+/// sign-out) live in AccountPage.
+///
+/// [standalone] wraps the page in a Scaffold with an app bar, for when it is opened
+/// from the account page instead of as a tab.
+class ProfilePage extends StatefulWidget {
+  final String uid;
+  final bool standalone;
+
+  const ProfilePage({Key? key, required this.uid, this.standalone = false}) : super(key: key);
+
+  @override
+  _ProfilePageState createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _statusController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+
+  File? _image;
+  String? _profileUrl;
+  bool _uploadingImage = false;
+  bool _savingProfile = false;
+
+  /// Text fields are filled from Firestore once, so a live update does not erase
+  /// what the user is typing.
+  bool _fieldsFilled = false;
+
+  final picker = ImagePicker();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _statusController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  void _snack(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _pickImage() async {
+    if (_uploadingImage) return;
+    final l10n = context.l10n;
+    try {
+      final pickedFile = await picker.getImage(source: ImageSource.gallery);
+      if (pickedFile == null || !mounted) return;
+
+      final selected = File(pickedFile.path);
+      setState(() {
+        _image = selected;
+        _uploadingImage = true;
+      });
+
+      // A local preview is not a delivered profile photo. The existing remote URL is
+      // kept until Firebase Storage confirms a durable upload.
+      final uploadedUrl = await StorageProviderRemoteDataSource.uploadFile(file: selected);
+      if (!mounted) return;
+      setState(() {
+        _profileUrl = uploadedUrl;
+        _uploadingImage = false;
+      });
+      _snack(l10n.profilePhotoUploaded);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _image = null;
+        _uploadingImage = false;
+      });
+      _snack(l10n.profilePhotoFailed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final body = BlocBuilder<UserCubit, UserState>(
+      builder: (context, userState) {
+        if (userState is UserLoaded) return _profileWidget(userState.users);
+        if (userState is UserFailure) return loadErrorView(l10n.profileLoadFailed);
+        return EgymtLoading();
+      },
+    );
+    if (!widget.standalone) return body;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.editProfile)),
+      body: body,
+    );
+  }
+
+  Widget _profileWidget(List<UserEntity> users) {
+    final l10n = context.l10n;
+    final user = users.firstWhere((u) => u.uid == widget.uid, orElse: () => UserModel());
+    if (!_fieldsFilled && user.uid.isNotEmpty) {
+      _fieldsFilled = true;
+      _nameController.text = user.name;
+      _statusController.text = user.customStatus;
+    }
+    _emailController.text = user.email;
+    _profileUrl ??= user.profileUrl;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: GestureDetector(
+                onTap: _pickImage,
+                child: Column(
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: egOrange, width: 2),
+                          ),
+                          child: ClipOval(
+                            child: SizedBox(
+                              width: 96,
+                              height: 96,
+                              child: profileWidget(
+                                imageUrl: user.profileUrl.isEmpty ? null : user.profileUrl,
+                                image: _image,
+                              ),
+                            ),
+                          ),
+                        ),
+                        PositionedDirectional(
+                          bottom: 0,
+                          end: 0,
+                          child: Container(
+                            padding: EdgeInsets.all(6),
+                            decoration: BoxDecoration(color: egOrange, shape: BoxShape.circle),
+                            child: Icon(Icons.camera_alt, size: 16, color: Colors.black),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      _uploadingImage ? l10n.profileUploadingPhoto : l10n.profileChangePhoto,
+                      style: TextStyle(fontSize: 14, color: egOrange, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 28),
+            EgymtSectionTitle(l10n.profileSectionAccount),
+            SizedBox(height: 8),
+            EgymtCard(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.profileYourId, style: TextStyle(color: egMuted, fontSize: 12)),
+                        SizedBox(height: 4),
+                        SelectableText(
+                          user.publicId.isEmpty ? l10n.idAssigning : user.publicId,
+                          style: TextStyle(
+                            color: egText,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.profileCopyId,
+                    onPressed: user.publicId.isEmpty
+                        ? null
+                        : () {
+                            Clipboard.setData(ClipboardData(text: user.publicId));
+                            _snack(l10n.profileIdCopied);
+                          },
+                    icon: Icon(Icons.copy, color: egOrange),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 12),
+            EgymtField(
+              controller: _nameController,
+              hint: l10n.profileUsernameHint,
+              icon: Icons.person_outline,
+            ),
+            SizedBox(height: 12),
+            EgymtField(
+              controller: _emailController,
+              hint: l10n.authEmailHint,
+              icon: Icons.mail_outline,
+              readOnly: true,
+            ),
+            SizedBox(height: 12),
+            EgymtField(
+              controller: _statusController,
+              hint: l10n.profileStatusHint,
+              icon: Icons.chat_bubble_outline,
+            ),
+            SizedBox(height: 24),
+            EgymtButton(
+              label: l10n.save,
+              busy: _savingProfile,
+              onTap: _uploadingImage ? null : _updateProfile,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _updateProfile() async {
+    if (_savingProfile || _uploadingImage) return;
+    final l10n = context.l10n;
+    final name = _nameController.text.trim();
+    if (name.isEmpty || name.length > 40) {
+      _snack(l10n.profileNameInvalid);
+      return;
+    }
+
+    setState(() => _savingProfile = true);
+    try {
+      final saved = await context.read<UserCubit>().getUpdateUser(
+            user: UserEntity(
+              uid: widget.uid,
+              name: name,
+              status: _statusController.text.trim(),
+              profileUrl: _profileUrl ?? '',
+            ),
+          );
+      _snack(saved ? l10n.profileSaved : l10n.profileSaveFailed);
+    } finally {
+      if (mounted) setState(() => _savingProfile = false);
+    }
+  }
+}

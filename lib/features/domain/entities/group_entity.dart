@@ -1,0 +1,49 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:equatable/equatable.dart';
+
+class GroupEntity extends Equatable {
+  final String groupName;
+  final String groupProfileImage;
+  final String joinUsers;
+  final String limitUsers;
+  final Timestamp? creationTime;
+  final String groupId;
+  final String uid;
+  final String lastMessage;
+  final String joinMode;
+  final bool readOnly;
+
+  /// Discovery category id (see `GroupCategories`). Older groups have none and
+  /// count as `general`.
+  final String category;
+
+ GroupEntity({
+    this.groupName="",
+    this.groupProfileImage="",
+    this.joinUsers="",
+    this.limitUsers="",
+    this.creationTime,
+    this.groupId="",
+    this.uid="",
+    this.lastMessage="",
+    this.joinMode="approval",
+    this.readOnly=false,
+    this.category="general",
+  });
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [
+    groupName,
+    groupProfileImage,
+    joinUsers,
+    uid,
+    limitUsers,
+    creationTime,
+    groupId,
+    lastMessage,
+    joinMode,
+    readOnly,
+    category,
+      ];
+}

@@ -1,0 +1,509 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function groupExists(groupId) {
+      return exists(/databases/$(database)/documents/groups/$(groupId));
+    }
+
+    function isGroupMember(groupId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid));
+    }
+
+    function isGroupOwner(groupId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/groups/$(groupId)).data.uid == request.auth.uid;
+    }
+
+    function isGroupModerator(groupId) {
+      return isGroupMember(groupId)
+        && get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.role
+          in ['owner', 'moderator'];
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
+
+      match /hiddenGroups/{groupId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['groupId', 'groupName', 'hiddenAt'])
+          && request.resource.data.groupId == groupId
+          && request.resource.data.groupName is string
+          && request.resource.data.hiddenAt is timestamp;
+        allow update: if false;
+        allow delete: if signedIn() && request.auth.uid == userId;
+      }
+
+      match /chatChannel/{otherUserId} {
+        allow read, create, update, delete: if signedIn()
+          && request.auth.uid == userId;
+      }
+
+      match /myChat/{chatId} {
+        allow read, create, update, delete: if signedIn()
+          && request.auth.uid == userId;
+      }
+    }
+
+    match /groups/{groupId} {
+      // Approval/public groups and legacy groups remain discoverable.
+      // Invite-only metadata is readable only by an existing member/owner.
+      allow read: if signedIn()
+        && (
+          resource.data.joinMode == 'approval'
+          || resource.data.joinMode == null
+          || isGroupMember(groupId)
+        );
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.groupId == groupId
+ && request.resource.data.joinMode in ['approval', 'inviteOnly']
+        && (!request.resource.data.keys().hasAny(['category'])
+            || request.resource.data.category in ['general', 'fitness', 'sports', 'games', 'education', 'social', 'other']);
+      // Any member may update only the chat preview. Owners/moderators may
+      // update the group's public name and image URL.
+      allow update: if (
+        isGroupMember(groupId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage', 'creationTime'])
+      ) || (
+        isGroupModerator(groupId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['groupName', 'groupProfileImage', 'readOnly'])
+        && request.resource.data.groupName is string
+        && request.resource.data.groupName.size() > 0
+        && request.resource.data.groupName.size() <= 80
+        && request.resource.data.groupProfileImage is string
+        && request.resource.data.groupProfileImage.size() <= 2048
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readOnly'])
+          || request.resource.data.readOnly is bool)
+      );
+      allow delete: if false;
+    }
+
+    match /groupChatChannel/{groupId} {
+      allow read: if signedIn() && groupExists(groupId);
+      allow create, update: if signedIn()
+        && groupExists(groupId)
+        && request.resource.data.groupChannelId == groupId
+        && request.resource.data.keys().hasOnly(['groupChannelId']);
+      allow delete: if false;
+
+      match /members/{memberId} {
+        // Members can see the roster, but only owners can assign moderator roles.
+        // A member can read the roster; a non-member can read only their own
+        // membership document so the join flow can safely detect an existing role.
+        // The app queries the members collection group by uid. Checking the
+        // stored uid field lets Firestore prove that query is limited to the
+        // signed-in user's own membership documents.
+        allow read: if isGroupMember(groupId)
+          || (signedIn()
+            && request.auth.uid == memberId
+            && resource.data.uid == request.auth.uid);
+
+        // The owner creates the initial owner record. New members are added
+        // only by a group moderator after their request has been approved.
+        allow create: if signedIn()
+          && groupExists(groupId)
+          && request.resource.data.uid == memberId
+          && request.resource.data.keys().hasOnly(['uid', 'role', 'joinedAt', 'inviteCode'])
+          && request.resource.data.joinedAt is timestamp
+          && (
+            (request.auth.uid == memberId
+              && isGroupOwner(groupId)
+              && !request.resource.data.keys().hasAny(['inviteCode'])
+              && request.resource.data.role == 'owner')
+            || (
+              isGroupModerator(groupId)
+              && request.resource.data.role == 'member'
+              && !request.resource.data.keys().hasAny(['inviteCode'])
+              && getAfter(/databases/$(database)/documents/groupChatChannel/$(groupId)/joinRequests/$(memberId)).data.status == 'approved'
+            )
+            || (
+              signedIn()
+              && request.auth.uid == memberId
+              && request.resource.data.role == 'member'
+              && request.resource.data.inviteCode is string
+              && get(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.groupId == groupId
+              && get(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.revoked == false
+              && request.time < get(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.expiresAt
+              && getAfter(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.uses
+                == get(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.uses + 1
+              && getAfter(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.uses
+                <= get(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.maxUses
+            )
+          );
+
+        // Only the owner may promote/demote another member.
+        allow update: if (
+          // Rejoining is idempotent: a user may refresh only joinedAt, never role.
+          signedIn()
+          && request.auth.uid == memberId
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joinedAt'])
+          && !resource.data.keys().hasAny(['joinedAt'])
+          && request.resource.data.joinedAt == request.time
+        ) || (
+          // Only the owner may promote/demote another member.
+          isGroupOwner(groupId)
+          && memberId != request.auth.uid
+          && resource.data.role != 'owner'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in ['member', 'moderator']
+        );
+
+        // Members may leave; moderators may remove ordinary members; owners
+        // may remove anyone except themselves.
+        allow delete: if (
+          signedIn() && request.auth.uid == memberId && !isGroupOwner(groupId)
+        ) || (
+          isGroupOwner(groupId) && resource.data.role != 'owner'
+        ) || (
+          isGroupModerator(groupId) && resource.data.role == 'member'
+        );
+      }
+
+      match /joinRequests/{requesterId} {
+        // A user can submit one pending request for themselves.
+        allow create: if signedIn()
+          && request.auth.uid == requesterId
+          && groupExists(groupId)
+          && get(/databases/$(database)/documents/groups/$(groupId)).data.joinMode != 'inviteOnly'
+          && request.resource.data.keys().hasOnly(['uid', 'groupId', 'status', 'requestedAt'])
+          && request.resource.data.uid == requesterId
+          && request.resource.data.groupId == groupId
+          && request.resource.data.status == 'pending'
+          && request.resource.data.requestedAt is timestamp
+          && !isGroupMember(groupId);
+        // Requester sees their own request; moderators can review the queue.
+        allow read: if signedIn()
+          && (request.auth.uid == requesterId || isGroupModerator(groupId));
+        // A requester may resubmit after a rejection, but cannot alter an
+        // active request or reopen an approved request.
+        allow update: if (
+          signedIn()
+          && request.auth.uid == requesterId
+          && resource.data.uid == requesterId
+          && resource.data.status == 'rejected'
+          && !isGroupMember(groupId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'requestedAt'])
+          && request.resource.data.status == 'pending'
+          && request.resource.data.requestedAt == request.time
+        ) || (
+          // Only a moderator may approve/reject a pending request.
+          isGroupModerator(groupId)
+          && resource.data.uid == requesterId
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.reviewedBy == request.auth.uid
+          && request.resource.data.reviewedAt is timestamp
+        );
+        allow delete: if signedIn()
+          && (request.auth.uid == requesterId || isGroupModerator(groupId));
+      }
+
+      // Group management activity. Entries are written by authenticated staff;
+      // this is a moderation history, not a tamper-proof compliance audit.
+      match /activity/{activityId} {
+        allow read: if isGroupModerator(groupId);
+        allow create: if isGroupModerator(groupId)
+          && request.resource.data.keys().hasOnly(['actorUid', 'action', 'targetUid', 'createdAt'])
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.action in [
+            'join_approved', 'join_rejected', 'member_promoted', 'member_demoted',
+            'member_removed', 'invite_created', 'invite_revoked'
+          ]
+          && (!request.resource.data.keys().hasAny(['targetUid'])
+            || request.resource.data.targetUid is string)
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /messages/{messageId} {
+        allow read: if isGroupMember(groupId)
+          && (
+            // Legacy member records may not have joinedAt; keep their existing
+            // chat history readable until those records are migrated.
+            !get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.keys().hasAny(['joinedAt'])
+            || (
+              get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt is timestamp
+              && resource.data.time >= get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt
+            )
+          );
+        allow create: if isGroupMember(groupId)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.messageId == messageId
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 4000
+          && request.resource.data.time is timestamp
+          && request.resource.data.type == 'TEXT'
+          && (get(/databases/$(database)/documents/groups/$(groupId)).data.readOnly != true
+            || isGroupModerator(groupId));
+        // A member may edit or delete only their own group messages.
+        allow update: if isGroupMember(groupId)
+          && request.auth.uid == resource.data.senderId
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['content', 'edited', 'editedAt'])
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 4000
+          && request.resource.data.edited == true
+          && request.resource.data.editedAt is timestamp;
+
+        allow delete: if isGroupMember(groupId)
+          && (
+            request.auth.uid == resource.data.senderId
+            || isGroupModerator(groupId)
+          );
+      }
+    }
+
+    // Invite codes are unguessable document IDs. Reading one requires its exact code;
+    // listing all invite codes is never allowed. Acceptance consumes a use and creates
+    // the matching membership in the same transaction.
+    match /groupInvites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'groupId', 'createdBy', 'createdAt', 'expiresAt', 'revoked', 'maxUses', 'uses'
+        ])
+        && request.resource.data.groupId is string
+        && groupExists(request.resource.data.groupId)
+        && isGroupModerator(request.resource.data.groupId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(30, 'd')
+        && request.resource.data.revoked == false
+        && request.resource.data.maxUses == 1
+        && request.resource.data.uses == 0;
+      allow update: if signedIn() && (
+        // A valid invite is consumed once, atomically with creating its member.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses'])
+          && resource.data.revoked == false
+          && request.time < resource.data.expiresAt
+          && resource.data.uses < resource.data.maxUses
+          && request.resource.data.uses == resource.data.uses + 1
+          && getAfter(/databases/$(database)/documents/groupChatChannel/$(resource.data.groupId)/members/$(request.auth.uid)).data.inviteCode == code)
+        ||
+        // Owner/moderator may revoke an unused or already used invite.
+        (isGroupModerator(resource.data.groupId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revoked'])
+          && request.resource.data.revoked == true)
+      );
+      allow delete: if false;
+    }
+
+    // Private one-to-one chats (proposed, NOT deployed).
+    // Chat id = the two UIDs sorted and joined with '_'.
+    match /directChats/{chatId} {
+      function isMember() {
+        return signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/directChats/$(chatId)).data.members;
+      }
+
+      function validStatusStep(from, to) {
+        return (from == 'SENT' && (to == 'DELIVERED' || to == 'READ'))
+          || (from == 'DELIVERED' && to == 'READ');
+      }
+
+      allow read: if signedIn()
+        && request.auth.uid in resource.data.members;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['members'])
+        && request.resource.data.members.size() == 2
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members[0] < request.resource.data.members[1]
+        && chatId == request.resource.data.members[0] + '_' + request.resource.data.members[1];
+
+      // Only the chat preview fields can change; members never change.
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.members
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage', 'lastTime', 'lastSenderId'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastSenderId'])
+          || request.resource.data.lastSenderId == request.auth.uid);
+
+      allow delete: if false;
+
+      // Each user writes only their own typing flag.
+      match /typing/{userId} {
+        allow read: if isMember();
+        allow write: if isMember()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['isTyping', 'updatedAt'])
+          && request.resource.data.isTyping is bool
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if false;
+      }
+
+      match /messages/{messageId} {
+        allow read: if isMember();
+
+        allow create: if isMember()
+          && request.resource.data.keys().hasOnly([
+            'messageId', 'senderId', 'senderName', 'recipientId', 'receiverName',
+            'content', 'type', 'time', 'status', 'edited', 'pinned',
+            'replyTo', 'forwardedFrom'
+          ])
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.messageId == messageId
+          && request.resource.data.content is string
+          && request.resource.data.content.size() > 0
+          && request.resource.data.content.size() <= 4000
+          && request.resource.data.time is timestamp
+          && request.resource.data.type == 'TEXT'
+          && request.resource.data.status == 'SENT'
+          && request.resource.data.edited == false
+          && request.resource.data.pinned == false
+          && (request.resource.data.replyTo == null || request.resource.data.replyTo is map)
+          && (request.resource.data.forwardedFrom == null || request.resource.data.forwardedFrom is string);
+
+        allow update: if isMember() && (
+          // 1. Only the sender edits the text of their own message.
+          (request.auth.uid == resource.data.senderId
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['content', 'edited', 'editedAt'])
+            && request.resource.data.content is string
+            && request.resource.data.content.size() > 0
+            && request.resource.data.content.size() <= 4000
+            && request.resource.data.edited == true
+            && request.resource.data.editedAt is timestamp)
+          ||
+          // 2. Either participant can pin or unpin, and must be the one who pinned.
+          (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['pinned', 'pinnedBy', 'pinnedAt'])
+            && request.resource.data.pinned is bool
+            && (request.resource.data.pinned == false
+              || request.resource.data.pinnedBy == request.auth.uid))
+          ||
+          // 3. The recipient moves delivery status forward only.
+          (request.auth.uid != resource.data.senderId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && validStatusStep(resource.data.status, request.resource.data.status))
+        );
+
+        // Only the sender deletes their own message.
+        allow delete: if isMember() && request.auth.uid == resource.data.senderId;
+      }
+    }
+
+    // Presence sessions (proposed, NOT deployed).
+    // One document per app launch: presence/{uid}/sessions/{sessionId}.
+    // seenAt is device time, so it must fall inside a window around server time.
+    // A queued write that waited offline for longer than the window is rejected.
+    match /presence/{uid}/sessions/{sessionId} {
+      allow read: if signedIn();
+
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['seenAt'])
+        && request.resource.data.seenAt is timestamp
+        && request.resource.data.seenAt > request.time - duration.value(10, 'm')
+        && request.resource.data.seenAt < request.time + duration.value(2, 'm');
+
+      // A user removes only their own sessions (on close or cleanup).
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ---- Friends and user discovery -------------------------------------------
+    // Public discovery entry: only what name search may show. Written by its own
+    // user; users who hide themselves have no entry. Searching by exact user ID
+    // goes through `users` and is not affected by this collection.
+    match /userDirectory/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'nameLower', 'publicId', 'profileUrl', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.nameLower is string
+        && request.resource.data.nameLower.size() <= 80
+        && request.resource.data.publicId is string
+        && request.resource.data.publicId.size() == 8;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    // A friend request id is "<fromUid>_<toUid>". Only its two people can see it.
+    match /friendRequests/{requestId} {
+      allow read: if signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && requestId == request.auth.uid + '_' + request.resource.data.toUid
+        && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+    }
+
+    // A friendship id is the two uids, sorted, joined with "_". It can be created
+    // only by the person who received a request from the other one, and can be
+    // removed by either of the two.
+    match /friendships/{pairId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['members', 'createdAt'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() == 2
+        && request.resource.data.members[0] < request.resource.data.members[1]
+        && request.auth.uid in request.resource.data.members
+        && pairId == request.resource.data.members[0] + '_' + request.resource.data.members[1]
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/friendRequests/$(
+             (request.resource.data.members[0] == request.auth.uid
+               ? request.resource.data.members[1]
+               : request.resource.data.members[0]) + '_' + request.auth.uid));
+      allow update: if false;
+      allow delete: if signedIn() && request.auth.uid in resource.data.members;
+    }
+
+    // Collection-group query used to discover the signed-in user's own
+    // group memberships. It reveals no other member documents.
+    match /{path=**}/members/{memberId} {
+      allow read: if signedIn()
+        && resource.data.uid == request.auth.uid;
+    }
+
+    // Collection group read, used by the user list to show everyone's presence.
+    match /{path=**}/sessions/{sessionId} {
+      allow read: if signedIn();
+    }
+
+    // One-to-one channel membership is not yet implemented securely in the app.
+    match /OneToOneChatChannel/{channelId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

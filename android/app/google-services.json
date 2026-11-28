@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "396774819653",
+    "project_id": "egymt-5d3ac",
+    "storage_bucket": "egymt-5d3ac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:396774819653:android:a98a1331a91cccc139e02c",
+        "android_client_info": {
+          "package_name": "com.etechviral.self_host_group_chat_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBW2zRgrYWHOcaddfkkhdRS8xJaiUMmcKU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,436 @@
+{
+  "@@locale": "en",
+  "appName": "EGYMT",
+  "searchHint": "Search...",
+  "cancel": "Cancel",
+  "save": "Save",
+  "continueAction": "Continue",
+  "tryAgain": "Try again",
+  "errorLabel": "Error",
+  "unnamedUser": "Unnamed user",
+  "userIdLabel": "User ID",
+  "idAssigning": "Assigning ID...",
+  "meFallbackName": "Me",
+  "errorPageTitle": "Page not found",
+  "errorPageBody": "This page could not be opened.",
+  "startupCouldNotConnect": "Could not connect",
+  "startupCheckConnection": "Check your internet connection and try again.",
+  "groupsTab": "Groups",
+  "profileTab": "Profile",
+  "accountTitle": "Account",
+  "languageSection": "Language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "languageSaved": "Language saved to your account.",
+  "languageSavedPartly": "Language applied, but it was saved in one place only. Check your connection.",
+  "languageSaveFailed": "Language applied for now, but it could not be saved.",
+  "accountActions": "Account",
+  "editProfile": "Edit profile",
+  "securitySection": "Security",
+  "securityGuestDescription": "You are using a guest account. Link an email or Google so you can keep this account if you reinstall the app or change devices.",
+  "securityLinkedDescription": "This account is linked to {email}.",
+  "@securityLinkedDescription": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "securityLinkedNoEmail": "This account is linked to a sign-in method.",
+  "linkAccount": "Link email and password",
+  "linkGoogle": "Link Google account",
+  "linkAccountTitle": "Link email and password",
+  "linkAccountBody": "Your guest profile, chats and groups stay exactly as they are. Only an email and password are added to this account.",
+  "linkPasswordHint": "Password (6+ characters)",
+  "linkButton": "Link",
+  "linkEnterBoth": "Enter an email and a password.",
+  "linkSuccess": "Account linked. Your profile and chats are unchanged.",
+  "switchAccount": "Sign in to an existing account",
+  "switchAccountTitle": "Switch account?",
+  "switchAccountBody": "Your guest account will be signed out. Its profile, messages and groups will not be moved or merged into the account you sign in to. To keep this guest account, use Link instead.",
+  "switchAccountFailed": "Could not switch accounts. Check your connection.",
+  "signOut": "Sign out",
+  "signOutTitle": "Sign out?",
+  "signOutGuestWarning": "You are using a guest account. Signing out ends it for good, and you will not be able to return to its profile, chats or groups. Link an email or Google first to keep them.",
+  "signOutLinkedWarning": "You will return to the sign-in screen. You can sign in again with the same account, and your data stays stored.",
+  "signOutFailed": "Could not sign out. Check your connection and try again.",
+  "authSignIn": "Sign in",
+  "authCreateAccount": "Create a new account",
+  "authSignInSubtitle": "Sign in to your account to continue.",
+  "authRegisterSubtitle": "Create an account to keep your chats and groups.",
+  "authNameHint": "Name",
+  "authEmailHint": "Email",
+  "authPasswordHint": "Password",
+  "authSignInButton": "Sign in",
+  "authRegisterButton": "Create account",
+  "authForgotPassword": "Forgot your password?",
+  "authHaveAccount": "Have an account? Sign in",
+  "authNoAccount": "No account? Create one",
+  "authContinueGuest": "Continue as guest",
+  "authGoogleSignIn": "Continue with Google",
+  "authEnterName": "Enter your name.",
+  "authNameTooLong": "The name must be 40 characters or fewer.",
+  "authEnterValidEmail": "Enter a valid email address.",
+  "authPasswordTooShort": "The password must be at least 6 characters.",
+  "authEnterEmailFirst": "Enter your email first.",
+  "authResetSent": "If the email is registered, a password reset message is on its way.",
+  "authGenericFailure": "Could not complete the request. Check your connection and try again.",
+  "authResetFailed": "Could not send the reset message. Try again later.",
+  "errInvalidEmail": "The email address is not valid.",
+  "errWrongCredentials": "The email or password is incorrect.",
+  "errEmailInUse": "This email is already in use. Sign in instead of creating a new account.",
+  "errLinkEmailInUse": "This email or Google account already belongs to another account. Accounts are never merged automatically, so your current guest data stays as it is. Try a different one.",
+  "errWeakPassword": "The password is too weak. Use at least 6 characters.",
+  "errUserDisabled": "This account has been disabled.",
+  "errOperationNotAllowed": "This sign-in method is not enabled for the app yet.",
+  "errTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "errNetwork": "No internet connection. Check your connection and try again.",
+  "errNoCurrentUser": "Your session is not active. Restart the app and try again.",
+  "errProviderAlreadyLinked": "This account already has this sign-in method.",
+  "errGoogleCancelled": "Google sign-in was cancelled.",
+  "errGoogleNotConfigured": "Google sign-in is not enabled in this build.",
+  "errUnknown": "Something went wrong. Please try again.",
+  "groupsEmpty": "You are not in any group yet. Create one, or find public groups in Discover groups.",
+  "groupsEmptySearch": "No group matches your search.",
+  "groupsLoadFailed": "Could not load groups. Check your internet connection.",
+  "groupJoinPending": "Your request is pending review.",
+  "groupJoinRequestTitle": "Request to join",
+  "groupJoinRequestBody": "Would you like to send a request to join this group?",
+  "groupJoinRequestSend": "Send request",
+  "groupJoinRequestSent": "Join request sent.",
+  "groupJoinRequestFailedRules": "Could not send the request. The group security rules may need to be updated.",
+  "groupNoMessages": "No messages yet",
+  "createGroupTooltip": "Create group",
+  "usersChatUnavailable": "Private chats are not available yet. They need a Firestore rules update that has not been published.",
+  "userDefaultStatus": "Hi! I use EGYMT",
+  "createGroupTitle": "Create group",
+  "createGroupAddImage": "Add group image",
+  "createGroupImageUploading": "Uploading image...",
+  "createGroupNameHint": "Group name",
+  "createGroupLimitHint": "Maximum number of members",
+  "createGroupButton": "Create group",
+  "createGroupEnterName": "Enter a group name.",
+  "createGroupEnterLimit": "Enter the maximum number of members.",
+  "createGroupLimitInvalid": "The maximum number of members must be a whole number of 1 or more.",
+  "createGroupImageFailed": "The image could not be uploaded. You can create the group without an image.",
+  "createGroupCreated": "Group \"{name}\" created.",
+  "@createGroupCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createGroupFailed": "Could not create the group. Check your connection and try again.",
+  "profileChangePhoto": "Change photo",
+  "profileUploadingPhoto": "Uploading photo...",
+  "profilePhotoUploaded": "Profile photo uploaded. Press Save to keep it.",
+  "profilePhotoFailed": "Photo upload failed. Your current photo was kept.",
+  "profileSectionAccount": "Account",
+  "profileYourId": "Your 8-digit ID",
+  "profileCopyId": "Copy ID",
+  "profileIdCopied": "ID copied",
+  "profileUsernameHint": "Username",
+  "profileStatusHint": "Status",
+  "profileNameInvalid": "The name is required and must be 40 characters or fewer.",
+  "profileSaved": "Profile updated",
+  "profileSaveFailed": "Could not save the profile. Check your connection.",
+  "profileLoadFailed": "Could not load your profile. Check your connection.",
+  "chatTypeMessage": "Type a message",
+  "chatEditMessageHint": "Edit the message",
+  "chatSend": "Send",
+  "chatReplyingTo": "Replying to",
+  "chatEditingLabel": "Editing message",
+  "chatEditedLabel": "edited",
+  "chatReply": "Reply",
+  "chatCopy": "Copy",
+  "chatCopied": "Message copied",
+  "chatEdit": "Edit",
+  "chatDelete": "Delete",
+  "chatDeleteTitle": "Delete message?",
+  "chatDeleteGroupBody": "This message will be deleted for everyone in the group.",
+  "chatDeleteDirectBody": "This message will be deleted for both of you.",
+  "chatLoadFailed": "Could not load messages. Check your internet connection.",
+  "chatMissingId": "This message cannot be changed because it has no ID.",
+  "chatActionFailed": "The action failed. Check your connection and try again.",
+  "groupSettingsTooltip": "Group info",
+  "dcTyping": "typing...",
+  "dcSearchHint": "Search in this chat",
+  "dcCloseSearch": "Close search",
+  "dcSearchPrompt": "Type a word to search the loaded messages",
+  "dcNoMatches": "No matching messages",
+  "dcYou": "You",
+  "dcPin": "Pin",
+  "dcUnpin": "Unpin",
+  "dcForward": "Forward",
+  "dcForwardTo": "Forward to",
+  "dcNoOtherUsers": "You have no friends to forward this message to yet.",
+  "dcForwardedFrom": "Forwarded from {name}",
+  "@dcForwardedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dcForwardedTo": "Forwarded to {name}",
+  "@dcForwardedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dcErrNotReady": "The chat is not ready yet.",
+  "dcErrCannotResend": "This message can no longer be sent.",
+  "dcErrSendFailed": "The message was not sent. Check your connection and try again.",
+  "dcErrEditOwnOnly": "You can only edit your own messages.",
+  "dcErrEmptyMessage": "A message cannot be empty.",
+  "dcErrEditFailed": "Could not edit the message. Check your connection.",
+  "dcErrDeleteOwnOnly": "You can only delete your own messages.",
+  "dcErrDeleteFailed": "Could not delete the message. Check your connection.",
+  "dcErrPinFailed": "Could not update the pinned message.",
+  "dcErrNothingToForward": "This message has no text to forward.",
+  "dcErrForwardToSelf": "You cannot forward a message to yourself.",
+  "dcErrForwardFailed": "Could not forward the message. Check your connection.",
+  "dcErrLoadFailed": "Could not load messages. Check your connection.",
+  "dcErrOpenFailed": "Could not open this chat. Check your connection.",
+  "presenceOnline": "Online",
+  "presenceOffline": "Offline",
+  "presenceLastSeenToday": "Last seen today at {time}",
+  "@presenceLastSeenToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "presenceLastSeenYesterday": "Last seen yesterday at {time}",
+  "@presenceLastSeenYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "presenceLastSeenOn": "Last seen {date} at {time}",
+  "@presenceLastSeenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "gmTitle": "Group info",
+  "gmGroupName": "Group name",
+  "gmImageLink": "Group image link (https://...)",
+  "gmOwner": "Owner",
+  "gmYourRole": "Your role",
+  "gmRoleOwner": "Owner",
+  "gmRoleModerator": "Moderator",
+  "gmRoleMember": "Member",
+  "gmGroupLoadFailed": "Could not load the group. Check your connection.",
+  "gmGroupMissing": "This group no longer exists.",
+  "gmMembersLoadFailed": "Could not load the members. Check your connection.",
+  "gmMembersUnavailable": "The full member list and member management are not available yet. They need a Firestore security rules update that has not been published.",
+  "gmMembersTitle": "{count, plural, =0{No members} =1{1 member} other{{count} members}}",
+  "@gmMembersTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gmPromote": "Make moderator",
+  "gmDemote": "Remove moderator role",
+  "gmPromoted": "The member is now a moderator.",
+  "gmDemoted": "Moderator role removed.",
+  "gmRoleChangeFailed": "Could not change the role.",
+  "gmRemove": "Remove from group",
+  "gmRemoveTitle": "Remove member?",
+  "gmRemoveBody": "This member will be removed from the group.",
+  "gmRemoved": "Member removed.",
+  "gmRemoveFailed": "Could not remove the member.",
+  "gmNameInvalid": "The group name is required and must be 80 characters or fewer.",
+  "gmImageInvalid": "The image link must start with http:// or https://.",
+  "gmSaved": "Group details saved.",
+  "gmSaveFailed": "Could not save the group details.",
+  "gmJoinRequestsTitle": "Join requests",
+  "gmNoPendingJoinRequests": "No pending requests",
+  "gmJoinRequestReject": "Reject",
+  "gmJoinRequestApprove": "Approve",
+  "gmJoinRequestApproved": "Join request approved.",
+  "gmJoinRequestRejected": "Join request rejected.",
+  "gmJoinRequestReviewFailed": "Could not review the request. Make sure the approved group security rules are published.",
+  "createGroupJoinModeTitle": "Who can join",
+  "createGroupJoinModeApproval": "By request",
+  "createGroupJoinModeApprovalDescription": "People can find the group and join only after an owner or moderator approves.",
+  "createGroupJoinModeInvite": "Invite only",
+  "createGroupJoinModeInviteDescription": "The group should be private and accessible only through an invitation.",
+  "groupInviteRequired": "This group can only be joined with an invitation.",
+  "gmInvitesTitle": "Invitations",
+  "gmInvitesDescription": "Create a one-use invite code. It expires after 7 days.",
+  "gmCreateInvite": "Create invite code",
+  "gmInviteCopied": "Invite code copied.",
+  "gmCopyInvite": "Copy code",
+  "gmInviteCreated": "Invite code created.",
+  "gmInviteCreateFailed": "Could not create an invite code.",
+  "groupsJoinByInvite": "Join with invite code",
+  "groupsInviteCodeHint": "Enter invite code",
+  "groupsInviteAccept": "Join group",
+  "groupsInviteAccepted": "You joined the group.",
+  "groupsInviteFailed": "This invite code is invalid, expired, revoked, or already used.",
+  "gmRevokeInvite": "Revoke invite",
+  "gmInviteRevoked": "Invite revoked.",
+  "gmInviteRevokeFailed": "Could not revoke the invite.",
+  "groupHideAction": "Hide group",
+  "groupsHiddenTitle": "Hidden groups",
+  "groupsHiddenEmpty": "You have no hidden groups.",
+  "groupUnhideAction": "Show",
+  "groupHidden": "Group hidden from your list.",
+  "groupUnhidden": "Group restored to your list.",
+  "gmReadOnlyTitle": "Announcement-only mode",
+  "gmReadOnlyDescription": "Only the owner and moderators can send messages.",
+  "gmReadOnlyEnabled": "Announcement-only mode enabled.",
+  "gmReadOnlyDisabled": "Announcement-only mode disabled.",
+  "gmReadOnlySaveFailed": "Could not change group mode.",
+  "gmReadOnlyCannotSend": "This group is in announcement-only mode. Only the owner and moderators can send.",
+  "gmActivityTitle": "Group activity",
+  "gmActivityLoadFailed": "Could not load activity history.",
+  "gmActivityEmpty": "No activity has been recorded yet.",
+  "gmActivityApproved": "Join request approved",
+  "gmActivityRejected": "Join request rejected",
+  "gmActivityPromoted": "Member promoted to moderator",
+  "gmActivityDemoted": "Moderator changed to member",
+  "gmActivityRemoved": "Member removed",
+  "gmActivityInviteCreated": "New invite created",
+  "gmActivityInviteRevoked": "Invite revoked",
+  "gmActivityOther": "Group management activity",
+  "gmDeleteGroup": "Delete group",
+  "gmDeleteGroupTitle": "Confirm group deletion",
+  "gmDeleteGroupBody": "The group, messages, members, join requests, and invitations will be permanently deleted. This cannot be undone.",
+  "gmDeleteGroupSuccess": "Group deleted.",
+  "gmDeleteGroupFailed": "Could not delete the group. Make sure the backend deletion function is deployed.",
+  "chatReplyUnavailable": "Message unavailable",
+  "friendsTab": "Friends",
+  "groupsDiscoverAction": "Discover groups",
+  "groupsManagedAction": "Groups I manage",
+  "managedEmpty": "You don't manage any groups yet. Create a group and it will appear here.",
+  "discoverTitle": "Discover groups",
+  "discoverSearchHint": "Search by group name or ID",
+  "discoverAllCategories": "All",
+  "discoverEmpty": "No public groups to show right now.",
+  "discoverEmptySearch": "No public group matches your search.",
+  "discoverLoadFailed": "Could not load groups. Check your connection.",
+  "discoverIdNotFound": "No group was found with that ID. Private groups can only be joined with an invite.",
+  "discoverLookUpById": "Look up the group with ID {id}",
+  "@discoverLookUpById": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverShowMore": "Show more",
+  "findFriendsTitle": "Find friends",
+  "findFriendsHint": "Name or 8-digit user ID",
+  "findFriendsPrompt": "Search for people by name or by their user ID, then send a friend request.",
+  "findFriendsNoResults": "No one found. People who hide themselves from discovery can only be found by their exact user ID.",
+  "findFriendsSearchFailed": "Search failed. Check your connection and try again.",
+  "findFriendsAdd": "Add",
+  "findFriendsRequested": "Requested",
+  "findFriendsAlready": "Friends",
+  "findFriendsRequestSent": "Friend request sent.",
+  "friendsAccept": "Accept",
+  "friendsDecline": "Decline",
+  "friendsEmpty": "You have no friends yet. Tap “Find friends” to add someone.",
+  "friendsEmptySearch": "No friend matches your search.",
+  "friendsFindAction": "Find friends",
+  "friendsLoadFailed": "Could not load your friends. Check your connection.",
+  "friendsRemove": "Remove friend",
+  "friendsRemoveTitle": "Remove {name}?",
+  "@friendsRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsRemoveBody": "They will no longer be in your friends list. You can send a new request later.",
+  "friendsRemoved": "Friend removed.",
+  "friendsRequestsTitle": "Friend requests ({count})",
+  "@friendsRequestsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupInfoTitle": "Group information",
+  "groupInfoId": "Group ID",
+  "groupInfoCopyId": "Copy ID",
+  "groupInfoIdCopied": "Group ID copied.",
+  "groupInfoLimit": "Up to {limit} members",
+  "@groupInfoLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "groupInfoLoadFailed": "Could not check your membership. Check your connection.",
+  "groupInfoOpen": "Open chat",
+  "groupInfoPublicNote": "Only public information is shown here. Messages are visible to members only.",
+  "groupInfoRejected": "Your previous request was declined. You can send a new one.",
+  "groupInfoRequestCancelled": "Request cancelled.",
+  "groupInfoCancelRequest": "Cancel request",
+  "groupLeaveAction": "Leave group",
+  "groupLeaveTitle": "Leave this group?",
+  "groupLeaveBody": "Leave “{name}”? It will disappear from your groups, and you can come back only if you are accepted again or invited.",
+  "@groupLeaveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupLeft": "You left the group.",
+  "groupLeaveFailed": "Could not leave the group. Check your connection and try again.",
+  "groupOwnerLeaveTitle": "You own this group",
+  "groupOwnerLeaveBody": "An owner cannot simply leave. Hand the group to another member and then leave, or delete it for everyone.",
+  "groupOwnerTransferAction": "Transfer and leave",
+  "groupTransferTitle": "Choose the new owner",
+  "groupTransferNoMembers": "There is no other member to hand the group to. Invite someone first, or delete the group.",
+  "groupTransferLoadFailed": "Could not load the members. Check your connection and try again.",
+  "groupTransferConfirmTitle": "Transfer ownership?",
+  "groupTransferConfirmBody": "{name} will become the owner and you will leave the group. You cannot undo this yourself.",
+  "@groupTransferConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupTransferConfirmAction": "Transfer and leave",
+  "groupTransferSuccess": "Ownership transferred. You left the group.",
+  "groupTransferFailed": "Could not transfer ownership. Make sure the backend function is deployed.",
+  "gmDangerZoneTitle": "Leave or delete",
+  "gmTransferLeaveButton": "Transfer ownership and leave",
+  "createGroupCategoryTitle": "Category",
+  "createGroupCategoryHint": "Helps people find the group in Discover.",
+  "categoryGeneral": "General",
+  "categoryFitness": "Fitness",
+  "categorySports": "Sports",
+  "categoryGames": "Games",
+  "categoryEducation": "Education",
+  "categorySocial": "Social",
+  "categoryOther": "Other",
+  "privacySection": "Privacy",
+  "privacyDiscoverableTitle": "Appear in user discovery",
+  "privacyDiscoverableBody": "When off, people cannot find you by name. Anyone who has your exact user ID can still find you.",
+  "privacyDiscoverableOn": "You now appear in user discovery.",
+  "privacyDiscoverableOff": "You are now hidden from user discovery."
+}
