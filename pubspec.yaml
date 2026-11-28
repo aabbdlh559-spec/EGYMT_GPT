@@ -18,7 +18,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ">=2.12.0 <3.0.0"
+  sdk: ">=2.12.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -30,7 +30,7 @@ dependencies:
   #state management
   flutter_bloc: ^7.2.0
   equatable: ^2.0.3
-  percent_indicator: ^2.1.9+1
+  percent_indicator: ^4.2.3
 
   flutter_svg: ^0.22.0
   cached_network_image: ^3.1.0
