@@ -10,6 +10,7 @@ class SingleItemStoriesStatusWidget extends StatelessWidget {
   final UserEntity user;
   final VoidCallback? onTap;
   final PresenceData? presence;
+  final Widget? trailing;
 
   /// False hides the online / last-seen line (presence is not enabled yet).
   final bool showPresence;
@@ -19,6 +20,7 @@ class SingleItemStoriesStatusWidget extends StatelessWidget {
     required this.user,
     this.onTap,
     this.presence,
+    this.trailing,
     this.showPresence = true,
   }) : super(key: key);
 
@@ -72,6 +74,10 @@ class SingleItemStoriesStatusWidget extends StatelessWidget {
               ],
             ),
           ),
+          if (trailing != null) ...[
+            SizedBox(width: 8),
+            trailing!,
+          ],
         ],
       ),
     ),
