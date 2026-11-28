@@ -42,6 +42,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+          # GitHub's app token cannot create or update workflow files.
+          # Keep workflow files out of this project import commit.
+          git reset -- .github/workflows/
           if git diff --cached --quiet; then
             echo "No extracted project changes to commit."
             exit 0
