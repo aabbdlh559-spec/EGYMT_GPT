@@ -62,6 +62,8 @@ class EgymtField extends StatelessWidget {
   final bool autofocus;
   final VoidCallback? onTap;
   final ValueChanged<String>? onChanged;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
 
   const EgymtField({
     Key? key,
@@ -75,6 +77,8 @@ class EgymtField extends StatelessWidget {
     this.autofocus = false,
     this.onTap,
     this.onChanged,
+    this.textInputAction,
+    this.onSubmitted,
   }) : super(key: key);
 
   @override
@@ -89,6 +93,8 @@ class EgymtField extends StatelessWidget {
         controller: controller,
         obscureText: obscure,
         keyboardType: keyboardType,
+        textInputAction: textInputAction,
+        onSubmitted: onSubmitted,
         readOnly: readOnly,
         autofocus: autofocus,
         onTap: onTap,
