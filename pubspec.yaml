@@ -5,14 +5,6 @@ description: A new Flutter project.
 # pub.dev using `pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-# The following defines the version and build number for your application.
-# A version number is three numbers separated by dots, like 1.2.43
-# followed by an optional build number separated by a +.
-# Both the version and the builder number may be overridden in flutter
-# build by specifying --build-name and --build-number, respectively.
-# In Android, build-name is used as versionName while build-number used as versionCode.
-# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
-# In iOS, CFBundleShortVersionString is used as CFBundleVersion.
 version: 1.0.0+1
 
 environment:
@@ -23,26 +15,15 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  #serive locator
   get_it: ^7.0.0
-  #state management
   flutter_bloc: ^7.2.0
   equatable: ^2.0.3
   percent_indicator: ^4.2.3
-
   flutter_svg: ^0.22.0
-  cached_network_image: ^3.1.0
-
+  cached_network_image: ^3.4.1
   intl: ^0.19.0
-
-  # Saves the chosen language on the device (survives restarts and sign-out).
   shared_preferences: ^2.0.15
-
-  # Google account linking. The button is shown only when the build enables it
-  # (see lib/features/data/auth/google_auth_gateway.dart).
   google_sign_in: ^5.4.4
-
-  #firebase
   firebase_core: ^2.15.1
   firebase_auth: ^4.7.3
   cloud_firestore: ^4.8.0
@@ -50,11 +31,7 @@ dependencies:
   firebase_storage: ^11.2.6
   lottie: ^1.1.0
   image_picker: ^0.8.4
-  #message shape bubble
   bubble: ^1.2.1
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style.
   cupertino_icons: ^1.0.3
 
 dev_dependencies:
@@ -62,21 +39,11 @@ dev_dependencies:
     sdk: flutter
 
 dependency_overrides:
-  # Fix legacy transitive packages that fail with the project's Dart SDK.
   file: 6.1.4
   platform: 3.1.3
 
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter.
 flutter:
-
-  # The following line ensures that the Material Icons font is
-  # included with the application.
   uses-material-design: true
   generate: true
-
-  # To add assets to your application, add an assets section, like this:
   assets:
     - assets/.
