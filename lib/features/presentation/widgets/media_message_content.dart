@@ -149,7 +149,7 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
           ),
           Expanded(
             child: Text(
-              'رسالة صوتية',
+              context.l10n.mediaVoicePreview,
               style: TextStyle(color: widget.foreground, fontSize: 14),
             ),
           ),
