@@ -135,9 +135,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
           .collection('users').doc(widget.myUid)
           .collection('blocked').doc(widget.otherUid).get();
       if (blocked.exists) {
-        _showMessage(Localizations.localeOf(context).languageCode == 'ar'
-            ? 'أنت حاظر هذا المستخدم. ألغِ الحظر أولًا.'
-            : 'You blocked this user. Unblock them first.');
+        _showMessage(context.l10n.mediaBlocked);
         return;
       }
     } catch (_) {
@@ -492,7 +490,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
             ),
           ),
           SizedBox(width: 3),
-          Text('لم يتم إرسال الرسالة', style: TextStyle(color: egError, fontSize: 10)),
+          Text(context.l10n.mediaNotSent, style: TextStyle(color: egError, fontSize: 10)),
         ],
       ),
     );
@@ -813,7 +811,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
       if (picked == null || !mounted) return;
       await _sendMediaFile(File(picked.path), 'IMAGE');
     } catch (error) {
-      _showMessage('تعذر اختيار الصورة: $error');
+      _showMessage(context.l10n.mediaPickFailed(error.toString()));
     }
   }
 
@@ -824,7 +822,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
         final path = await _voiceRecorder.stop();
         if (mounted) setState(() => _recordingVoice = false);
         if (path == null || path.isEmpty) {
-          _showMessage('لم يتم حفظ التسجيل الصوتي');
+          _showMessage(context.l10n.mediaVoiceNotSaved);
           return;
         }
         await _sendMediaFile(File(path), 'AUDIO');
@@ -833,7 +831,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
 
       final allowed = await _voiceRecorder.hasPermission();
       if (!allowed) {
-        _showMessage('اسمح للتطبيق باستخدام الميكروفون أولًا');
+        _showMessage(context.l10n.mediaMicPermission);
         return;
       }
       final directory = await getTemporaryDirectory();
@@ -845,7 +843,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
       if (mounted) setState(() => _recordingVoice = true);
     } catch (error) {
       if (mounted) setState(() => _recordingVoice = false);
-      _showMessage('تعذر تسجيل الصوت: $error');
+      _showMessage(context.l10n.mediaRecordFailed(error.toString()));
     }
   }
 
@@ -857,18 +855,18 @@ class _DirectChatViewState extends State<_DirectChatView> {
           .collection('users').doc(widget.myUid)
           .collection('blocked').doc(widget.otherUid).get();
       if (blocked.exists) {
-        _showMessage('أنت حاظر هذا المستخدم. ألغِ الحظر أولًا.');
+        _showMessage(context.l10n.mediaBlocked);
         return;
       }
       final url = await StorageProviderRemoteDataSource.uploadFile(file: file);
-      final error = await context.read<DirectChatCubit>().sendMedia(content: url, type: type);
+      final error = await context.read<DirectChatCubit>().sendMedia(content: url, type: type, previewText: type == 'IMAGE' ? context.l10n.mediaImagePreview : context.l10n.mediaVoicePreview);
       if (error != null) {
         _showError(error);
       } else {
-        _showMessage(type == 'IMAGE' ? 'تم إرسال الصورة' : 'تم إرسال الرسالة الصوتية');
+        _showMessage(type == 'IMAGE' ? context.l10n.mediaImageSent : context.l10n.mediaVoiceSent);
       }
     } catch (error) {
-      _showMessage('تعذر إرسال الوسائط: $error');
+      _showMessage(context.l10n.mediaSendFailed(error.toString()));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -887,12 +885,12 @@ class _DirectChatViewState extends State<_DirectChatView> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             IconButton(
-              tooltip: 'إرسال صورة',
+              tooltip: context.l10n.mediaImageLabel,
               onPressed: _sending || _recordingVoice || _editing != null ? null : _pickAndSendImage,
               icon: Icon(Icons.image_outlined, color: egOrange),
             ),
             IconButton(
-              tooltip: _recordingVoice ? 'إيقاف وإرسال التسجيل' : 'تسجيل رسالة صوتية',
+              tooltip: _recordingVoice ? context.l10n.mediaVoiceStopLabel : context.l10n.mediaVoiceRecordLabel,
               onPressed: _sending || _editing != null ? null : _toggleVoiceRecording,
               icon: Icon(_recordingVoice ? Icons.stop_circle : Icons.mic_none,
                   color: _recordingVoice ? egError : egOrange),
