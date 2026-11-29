@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -223,9 +225,10 @@ class _SingleChatPageState extends State<SingleChatPage> {
           return;
         }
       }
-    } catch (_) {
-      _showMessage(context.l10n.chatActionFailed);
-      return;
+    } catch (error) {
+      // If the device is offline, the cached read may not be available.
+      // Attempt the message write anyway; Firestore Rules remain authoritative.
+      print("Group send pre-check unavailable; attempting queued write: $error");
     }
 
     setState(() => _sending = true);
@@ -247,6 +250,12 @@ class _SingleChatPageState extends State<SingleChatPage> {
     } else {
       error = await chat.sendTextMessage(
         textMessageEntity: TextMessageEntity(
+          messageId: FirebaseFirestore.instance
+              .collection('groupChatChannel')
+              .doc(widget.singleChatEntity.groupId)
+              .collection('messages')
+              .doc()
+              .id,
           time: Timestamp.now(),
           senderId: widget.singleChatEntity.uid,
           content: text,
@@ -258,13 +267,13 @@ class _SingleChatPageState extends State<SingleChatPage> {
       );
 
       if (error == null) {
-        await context.read<GroupCubit>().updateGroup(
+        unawaited(context.read<GroupCubit>().updateGroup(
           groupEntity: GroupEntity(
             groupId: widget.singleChatEntity.groupId,
             lastMessage: text,
             creationTime: Timestamp.now(),
           ),
-        );
+        ));
       }
     }
 
@@ -295,7 +304,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
       controller: _scrollController,
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       itemCount: state.messages.length,
-      itemBuilder: (_, index) => _messageBubble(state.messages[index]),
+      itemBuilder: (_, index) => _messageBubble(state.messages[index], state),
     );
   }
 
@@ -424,6 +433,39 @@ class _SingleChatPageState extends State<SingleChatPage> {
     );
   }
 
+  Widget _groupDeliveryStatus(TextMessageEntity message, ChatLoaded state) {
+    if (message.senderId != widget.singleChatEntity.uid) return SizedBox.shrink();
+    final id = message.messageId ?? '';
+    if (id.isEmpty) return SizedBox.shrink();
+    if (state.failedMessageIds.contains(id)) {
+      return Padding(
+        padding: EdgeInsetsDirectional.only(top: 2, start: 3, end: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => context.read<ChatCubit>().retryMessage(id),
+              child: Padding(
+                padding: EdgeInsets.all(3),
+                child: Icon(Icons.replay_circle_filled, size: 15, color: egError),
+              ),
+            ),
+            SizedBox(width: 3),
+            Text('لم يتم إرسال الرسالة', style: TextStyle(color: egError, fontSize: 10)),
+          ],
+        ),
+      );
+    }
+    if (message.pending) {
+      return Padding(
+        padding: EdgeInsetsDirectional.only(top: 2, start: 3, end: 3),
+        child: Icon(Icons.schedule, size: 13, color: egMuted),
+      );
+    }
+    return SizedBox.shrink();
+  }
+
   Widget _messageReactionBar(TextMessageEntity message) {
     final messageId = message.messageId;
     if (messageId == null || messageId.isEmpty) return SizedBox.shrink();
@@ -483,7 +525,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
     );
   }
 
-  Widget _messageBubble(TextMessageEntity message) {
+  Widget _messageBubble(TextMessageEntity message, ChatLoaded state) {
     final isMe = message.senderId == widget.singleChatEntity.uid;
     final text = message.content ?? "";
     final time = message.time == null ? "" : formatClock(context, message.time!.toDate());
@@ -537,6 +579,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
                   ),
                 ),
               ),
+              _groupDeliveryStatus(message, state),
               _messageReactionBar(message),
             ],
           ),
