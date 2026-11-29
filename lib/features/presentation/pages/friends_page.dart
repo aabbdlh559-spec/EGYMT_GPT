@@ -11,6 +11,7 @@ import 'package:self_host_group_chat_app/features/presentation/pages/find_friend
 import 'package:self_host_group_chat_app/features/presentation/widgets/common.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/single_item_user_widget.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/recent_direct_chats_section.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -157,7 +158,11 @@ class _FriendsPageState extends State<FriendsPage> {
     final chatEnabled = ProposedRulesFeatures.directChat;
     return Scaffold(
       backgroundColor: egBlack,
-      body: StreamBuilder<List<UserEntity>>(
+      body: Column(
+        children: [
+          RecentDirectChatsSection(uid: widget.uid),
+          Expanded(
+            child: StreamBuilder<List<UserEntity>>(
         stream: _requests,
         builder: (context, requestSnap) {
           final senders = requestSnap.data ?? <UserEntity>[];
@@ -258,6 +263,9 @@ class _FriendsPageState extends State<FriendsPage> {
             },
           );
         },
+            ),
+          ),
+        ],
       ),
     );
   }
