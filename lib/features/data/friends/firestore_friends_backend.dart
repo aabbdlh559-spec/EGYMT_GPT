@@ -95,15 +95,32 @@ class FirestoreFriendsBackend implements FriendsBackend {
       throw ArgumentError('Invalid friend request participants');
     }
     final ref = _requests.doc(friendRequestId(fromUid, toUid));
-    await db.runTransaction((transaction) async {
-      final existing = await transaction.get(ref);
-      if (existing.exists) return;
-      transaction.set(ref, {
+    // A transaction read of a missing friendRequests document is denied by
+    // the current rules (reads are allowed only when the stored fromUid/toUid
+    // identifies the signed-in user). Create directly instead. If a pending
+    // request already exists, the rules deny an overwrite; verify that it is
+    // the same request and treat that case as idempotent.
+    try {
+      await ref.set({
         'fromUid': fromUid,
         'toUid': toUid,
         'createdAt': FieldValue.serverTimestamp(),
       });
-    });
+    } on FirebaseException catch (error) {
+      if (error.code != 'permission-denied') rethrow;
+      try {
+        final existing = await ref.get();
+        final data = existing.data();
+        if (existing.exists &&
+            data?['fromUid'] == fromUid &&
+            data?['toUid'] == toUid) {
+          return;
+        }
+      } on FirebaseException {
+        // Preserve the original write error below.
+      }
+      rethrow;
+    }
   }
 
   @override
