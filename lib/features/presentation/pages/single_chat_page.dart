@@ -306,7 +306,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
     );
   }
 
-  Widget _memberSenderHeader(TextMessageEntity message) {
+  Widget _memberSenderHeader(TextMessageEntity message, bool isMe) {
     final senderUid = (message.senderId ?? '').trim();
     final fallbackName = (message.senderName ?? '').trim();
     if (senderUid.isEmpty) {
@@ -375,7 +375,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
           child: Column(
             crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: [
-              if (!isMe) _memberSenderHeader(message),
+              _memberSenderHeader(message, isMe),
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: maxWidth),
                 child: Container(
