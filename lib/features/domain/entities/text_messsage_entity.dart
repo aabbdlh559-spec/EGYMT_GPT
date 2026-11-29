@@ -51,6 +51,25 @@ class TextMessageEntity extends Equatable {
     this.pending = false,
   });
 
+  TextMessageEntity copyWith({bool? pending}) {
+    return TextMessageEntity(
+      recipientId: recipientId,
+      senderId: senderId,
+      senderName: senderName,
+      type: type,
+      time: time,
+      content: content,
+      receiverName: receiverName,
+      messageId: messageId,
+      status: status,
+      edited: edited,
+      pinned: pinned,
+      replyTo: replyTo,
+      forwardedFrom: forwardedFrom,
+      pending: pending ?? this.pending,
+    );
+  }
+
   // Nullable fields are compared as they are. Using `!` here crashed on null values.
   @override
   List<Object?> get props => [
