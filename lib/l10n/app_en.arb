@@ -437,29 +437,29 @@
   "mediaVoiceStopLabel": "Stop and send voice message",
   "mediaVoiceNotSaved": "The voice recording was not saved",
   "mediaMicPermission": "Allow microphone access first",
-  "mediaPickFailed": "Could not select image: {error}"
-  "@mediaPickFailed": {,
-    "placeholders": {,
-      "error": {,
-        "type": "String",
-      },
-    },
+  "mediaPickFailed": "Could not select image: {error}",
+  "@mediaPickFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
-  "mediaRecordFailed": "Could not record audio: {error}"
-  "@mediaRecordFailed": {,
-    "placeholders": {,
-      "error": {,
-        "type": "String",
-      },
-    },
+  "mediaRecordFailed": "Could not record audio: {error}",
+  "@mediaRecordFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
-  "mediaSendFailed": "Could not send media: {error}"
-  "@mediaSendFailed": {,
-    "placeholders": {,
-      "error": {,
-        "type": "String",
-      },
-    },
+  "mediaSendFailed": "Could not send media: {error}",
+  "@mediaSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "mediaImageQueued": "Image added to the send queue",
   "mediaVoiceQueued": "Voice note added to the send queue",
@@ -468,13 +468,13 @@
   "mediaImageSent": "Image sent",
   "mediaVoiceSent": "Voice message sent",
   "mediaBlocked": "You blocked this user. Unblock them first.",
-  "mediaPlaybackFailed": "Could not play the voice message: {error}"
-  "@mediaPlaybackFailed": {,
-    "placeholders": {,
-      "error": {,
-        "type": "String",
-      },
-    },
+  "mediaPlaybackFailed": "Could not play the voice message: {error}",
+  "@mediaPlaybackFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "mediaNotSent": "Message not sent"
 }
