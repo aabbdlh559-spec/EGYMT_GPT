@@ -15,8 +15,6 @@ class PublicUserProfilePage extends StatelessWidget {
     required this.currentUid,
   }) : super(key: key);
 
-  bool get _isArabic => false;
-
   @override
   Widget build(BuildContext context) {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
@@ -94,6 +92,17 @@ class PublicUserProfilePage extends StatelessWidget {
                   label: arabic ? 'مراسلة' : 'Message',
                   onTap: () async {
                     try {
+                      final block = await blockedRef.get();
+                      if (block.exists) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(arabic
+                                ? 'أزل الحظر أولًا لتتمكن من مراسلته'
+                                : 'Unblock this user first to message them'),
+                          ));
+                        }
+                        return;
+                      }
                       final myDoc = await FirebaseFirestore.instance
                           .collection('users').doc(currentUid).get();
                       if (!context.mounted) return;
