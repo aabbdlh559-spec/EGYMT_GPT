@@ -43,8 +43,9 @@ dependency_overrides:
   file: 6.1.4
   platform: 3.1.3
   win32: 5.15.0
-  # Fix old Android v1 embedding compile error in lifecycle 2.0.17.
+  # Keep Android plugins compatible with Flutter's v2 embedding.
   flutter_plugin_android_lifecycle: 2.0.29
+  google_sign_in_android: 6.2.1
 
 flutter:
   uses-material-design: true
