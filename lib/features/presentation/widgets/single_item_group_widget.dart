@@ -9,6 +9,8 @@ class SingleItemGroupWidget extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onHide;
   final VoidCallback? onLeave;
+  final VoidCallback? onPin;
+  final bool isPinned;
 
   const SingleItemGroupWidget({
     Key? key,
@@ -16,6 +18,8 @@ class SingleItemGroupWidget extends StatelessWidget {
     required this.onTap,
     this.onHide,
     this.onLeave,
+    this.onPin,
+    this.isPinned = false,
   }) : super(key: key);
 
   @override
@@ -52,15 +56,23 @@ class SingleItemGroupWidget extends StatelessWidget {
                 ],
               ),
             ),
-            if (onHide != null || onLeave != null)
+            if (onHide != null || onLeave != null || onPin != null)
               PopupMenuButton<String>(
                 onSelected: (value) {
                   if (value == 'hide') onHide?.call();
                   if (value == 'leave') onLeave?.call();
+                  if (value == 'pin' || value == 'unpin') onPin?.call();
                 },
                 itemBuilder: (_) => [
                   if (onHide != null)
                     PopupMenuItem(value: 'hide', child: Text(context.l10n.groupHideAction)),
+                  if (onPin != null)
+                    PopupMenuItem(
+                      value: isPinned ? 'unpin' : 'pin',
+                      child: Text(Localizations.localeOf(context).languageCode == 'ar'
+                          ? (isPinned ? 'إلغاء تثبيت المجموعة' : 'تثبيت المجموعة')
+                          : (isPinned ? 'Unpin group' : 'Pin group')),
+                    ),
                   if (onLeave != null)
                     PopupMenuItem(value: 'leave', child: Text(context.l10n.groupLeaveAction)),
                 ],
