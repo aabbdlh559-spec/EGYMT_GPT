@@ -430,6 +430,8 @@ class _DirectChatViewState extends State<_DirectChatView> {
                       MediaMessageContent(
                         type: message.type ?? '',
                         url: message.content ?? '',
+                        channelId: DirectChatService.chatIdFor(widget.myUid, widget.otherUid),
+                        channelType: 'direct',
                         foreground: textColor,
                         accent: subColor,
                       )
@@ -858,7 +860,12 @@ class _DirectChatViewState extends State<_DirectChatView> {
         _showMessage(context.l10n.mediaBlocked);
         return;
       }
-      final url = await StorageProviderRemoteDataSource.uploadFile(file: file);
+      final chatId = DirectChatService.chatIdFor(widget.myUid, widget.otherUid);
+      final url = await StorageProviderRemoteDataSource.uploadChatMedia(
+        file: file,
+        channelId: chatId,
+        channelType: 'direct',
+      );
       final error = await context.read<DirectChatCubit>().sendMedia(content: url, type: type, previewText: type == 'IMAGE' ? context.l10n.mediaImagePreview : context.l10n.mediaVoicePreview);
       if (error != null) {
         _showError(error);
