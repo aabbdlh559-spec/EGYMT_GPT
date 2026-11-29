@@ -377,6 +377,5 @@
   },
   "mediaNotSent": "لم يتم إرسال الرسالة",
   "notificationsTitle": "الإشعارات",
-  "notificationsEmpty": "لا توجد رسائل جديدة",
-  "profilePhotoCropTitle": "قص صورة البروفايل"
+  "notificationsEmpty": "لا توجد رسائل جديدة"
 }
