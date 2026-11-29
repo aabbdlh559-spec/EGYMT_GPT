@@ -15,9 +15,9 @@ Widget _app(Widget child) {
 }
 
 void main() {
-  test('features that need unpublished rules stay off until the rules are published', () {
-    // Flip these only after firestore.rules.proposed is reviewed, tested and published.
-    expect(ProposedRulesFeatures.directChat, isFalse);
+  test('direct chat is enabled by its rules; presence remains disabled', () {
+    // Direct chat rules are in firestore.rules. Presence still needs the proposed rules.
+    expect(ProposedRulesFeatures.directChat, isTrue);
     expect(ProposedRulesFeatures.presence, isFalse);
   });
 
