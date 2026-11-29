@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -74,6 +75,10 @@ class _DirectChatViewState extends State<_DirectChatView> {
 
   bool _sending = false;
   bool _recordingVoice = false;
+  File? _voicePreviewFile;
+  bool _voicePreviewPlaying = false;
+  final AudioPlayer _voicePreviewPlayer = AudioPlayer();
+  StreamSubscription<PlayerState>? _voicePreviewStateSubscription;
   final ImagePicker _mediaPicker = ImagePicker();
   final AudioRecorder _voiceRecorder = AudioRecorder();
   bool _searchMode = false;
@@ -84,11 +89,22 @@ class _DirectChatViewState extends State<_DirectChatView> {
   Timer? _typingTimer;
 
   @override
+  void initState() {
+    super.initState();
+    _voicePreviewStateSubscription = _voicePreviewPlayer.onPlayerStateChanged.listen((state) {
+      if (!mounted) return;
+      setState(() => _voicePreviewPlaying = state == PlayerState.playing);
+    });
+  }
+
+  @override
   void dispose() {
     _typingTimer?.cancel();
     _controller.dispose();
     _searchController.dispose();
     _scrollController.dispose();
+    _voicePreviewStateSubscription?.cancel();
+    unawaited(_voicePreviewPlayer.dispose());
     unawaited(_voiceRecorder.dispose());
     super.dispose();
   }
@@ -823,11 +839,15 @@ class _DirectChatViewState extends State<_DirectChatView> {
       if (_recordingVoice) {
         final path = await _voiceRecorder.stop();
         if (mounted) setState(() => _recordingVoice = false);
-        if (path == null || path.isEmpty) {
+        if (path == null || path.isEmpty || !await File(path).exists()) {
           _showMessage(context.l10n.mediaVoiceNotSaved);
           return;
         }
-        await _sendMediaFile(File(path), 'AUDIO');
+        setState(() {
+          _voicePreviewFile = File(path);
+          _voicePreviewPlaying = false;
+        });
+        _showMessage('تم تسجيل الصوت. استمع إليه ثم أرسله.');
         return;
       }
 
@@ -849,7 +869,42 @@ class _DirectChatViewState extends State<_DirectChatView> {
     }
   }
 
-  Future<void> _sendMediaFile(File file, String type) async {
+  Future<void> _toggleVoicePreview() async {
+    final file = _voicePreviewFile;
+    if (file == null || !await file.exists()) return;
+    try {
+      if (_voicePreviewPlaying) {
+        await _voicePreviewPlayer.pause();
+      } else {
+        await _voicePreviewPlayer.play(DeviceFileSource(file.path));
+      }
+    } catch (error) {
+      _showMessage('تعذر تشغيل التسجيل: $error');
+    }
+  }
+
+  Future<void> _discardVoicePreview() async {
+    final file = _voicePreviewFile;
+    await _voicePreviewPlayer.stop();
+    if (mounted) {
+      setState(() {
+        _voicePreviewFile = null;
+        _voicePreviewPlaying = false;
+      });
+    }
+    if (file != null && await file.exists()) {
+      try { await file.delete(); } catch (_) {}
+    }
+  }
+
+  Future<void> _sendVoicePreview() async {
+    final file = _voicePreviewFile;
+    if (file == null) return;
+    final sent = await _sendMediaFile(file, 'AUDIO');
+    if (sent) await _discardVoicePreview();
+  }
+
+  Future<bool> _sendMediaFile(File file, String type) async {
     if (_sending) return;
     setState(() => _sending = true);
     try {
@@ -858,7 +913,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
           .collection('blocked').doc(widget.otherUid).get();
       if (blocked.exists) {
         _showMessage(context.l10n.mediaBlocked);
-        return;
+        return false;
       }
       final chatId = DirectChatService.chatIdFor(widget.myUid, widget.otherUid);
       final url = await StorageProviderRemoteDataSource.uploadChatMedia(
@@ -871,15 +926,19 @@ class _DirectChatViewState extends State<_DirectChatView> {
         _showError(error);
       } else {
         _showMessage(type == 'IMAGE' ? context.l10n.mediaImageSent : context.l10n.mediaVoiceSent);
+        return true;
       }
+      return false;
     } catch (error) {
       _showMessage(context.l10n.mediaSendFailed(error.toString()));
+      return false;
     } finally {
       if (mounted) setState(() => _sending = false);
     }
   }
 
   Widget _composer() {
+    final previewFile = _voicePreviewFile;
     return SafeArea(
       top: false,
       child: Container(
@@ -893,48 +952,85 @@ class _DirectChatViewState extends State<_DirectChatView> {
           children: [
             IconButton(
               tooltip: context.l10n.mediaImageLabel,
-              onPressed: _sending || _recordingVoice || _editing != null ? null : _pickAndSendImage,
+              onPressed: _sending || _recordingVoice || previewFile != null || _editing != null ? null : _pickAndSendImage,
               icon: Icon(Icons.image_outlined, color: egOrange),
             ),
-            IconButton(
-              tooltip: _recordingVoice ? context.l10n.mediaVoiceStopLabel : context.l10n.mediaVoiceRecordLabel,
-              onPressed: _sending || _editing != null ? null : _toggleVoiceRecording,
-              icon: Icon(_recordingVoice ? Icons.stop_circle : Icons.mic_none,
-                  color: _recordingVoice ? egError : egOrange),
-            ),
-            Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: egSurface,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: egBorder),
+            if (previewFile == null)
+              IconButton(
+                tooltip: _recordingVoice ? context.l10n.mediaVoiceStopLabel : context.l10n.mediaVoiceRecordLabel,
+                onPressed: _sending || _editing != null ? null : _toggleVoiceRecording,
+                icon: Icon(_recordingVoice ? Icons.stop_circle : Icons.mic_none,
+                    color: _recordingVoice ? egError : egOrange),
+              ),
+            if (previewFile != null)
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: egSurface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: egBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: _sending ? null : _toggleVoicePreview,
+                        icon: Icon(_voicePreviewPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
+                            color: egOrange, size: 30),
+                      ),
+                      Expanded(
+                        child: Text('تسجيل صوتي جاهز للإرسال',
+                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: egText, fontSize: 13)),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: _sending ? null : _discardVoicePreview,
+                        icon: Icon(Icons.close, color: egMuted),
+                      ),
+                    ],
+                  ),
                 ),
-                child: TextField(
-                  controller: _controller,
-                  maxLines: null,
-                  minLines: 1,
-                  cursorColor: egOrange,
-                  style: TextStyle(color: egText, fontSize: 15),
-                  onChanged: _onTextChanged,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    hintText: _editing != null ? context.l10n.chatEditMessageHint : context.l10n.chatTypeMessage,
-                    hintStyle: TextStyle(color: egMuted),
-                    contentPadding: EdgeInsets.symmetric(vertical: 13),
+              )
+            else
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: egSurface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: egBorder),
+                  ),
+                  child: TextField(
+                    controller: _controller,
+                    enabled: !_sending && !_recordingVoice,
+                    maxLines: null,
+                    minLines: 1,
+                    cursorColor: egOrange,
+                    style: TextStyle(color: egText, fontSize: 15),
+                    onChanged: _onTextChanged,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: _editing != null ? context.l10n.chatEditMessageHint : context.l10n.chatTypeMessage,
+                      hintStyle: TextStyle(color: egMuted),
+                      contentPadding: EdgeInsets.symmetric(vertical: 13),
+                    ),
                   ),
                 ),
               ),
-            ),
             SizedBox(width: 8),
             IconButton(
-              tooltip: context.l10n.chatSend,
-              icon: Icon(_editing != null ? Icons.check : Icons.send_rounded, color: egOrange),
-              onPressed: _sending ? null : _submit,
+              tooltip: previewFile != null ? 'إرسال التسجيل' : context.l10n.chatSend,
+              icon: Icon(Icons.send_rounded, color: egOrange),
+              onPressed: _sending
+                  ? null
+                  : (previewFile != null ? _sendVoicePreview : _submit),
             ),
           ],
         ),
       ),
     );
   }
+
 }
