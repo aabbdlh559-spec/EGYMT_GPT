@@ -341,6 +341,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
             )),
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
               children: [
                 EgymtAvatar(imageUrl: profileUrl, size: 28),
                 SizedBox(width: 7),
