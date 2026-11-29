@@ -11,7 +11,7 @@ class GroupCapabilities {
   static const bool memberRoleChange = false;
   static const bool groupEdit = false;
   static const bool messageEdit = false;
-  static const bool messageDelete = false;
+  static const bool messageDelete = true;
   // Leaving uses the member's own delete (allowed for non-owners by the rules) and
   // the transferOwnership Cloud Function for owners. Deleting uses deleteGroup.
   static const bool leaveGroup = true;
