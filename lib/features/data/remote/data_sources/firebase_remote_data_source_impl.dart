@@ -233,7 +233,7 @@ class FirebaseRemoteDataSourceImpl implements FirebaseRemoteDataSource {
         .doc(uid)
         .get();
     final joinedAt = memberSnapshot.data()?['joinedAt'];
-    if (!memberSnapshot.exists || joinedAt is! Timestamp) {
+    if (!memberSnapshot.exists) {
       throw StateError('Group membership is required to read messages');
     }
 
