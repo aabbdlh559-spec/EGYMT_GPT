@@ -7,6 +7,7 @@ import 'package:self_host_group_chat_app/features/presentation/cubit/auth/auth_c
 import 'package:self_host_group_chat_app/features/presentation/cubit/chat/chat_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/group/group_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/locale/locale_cubit.dart';
+import 'package:self_host_group_chat_app/features/presentation/cubit/theme/egymt_theme_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/startup_gate.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
@@ -22,13 +23,16 @@ void main() async {
   // flashes the wrong language or direction after a restart or a sign-out.
   final localeCubit = LocaleCubit();
   await localeCubit.restore();
-  runApp(MyApp(localeCubit: localeCubit));
+  final themeCubit = EgymtThemeCubit();
+  await themeCubit.restore();
+  runApp(MyApp(localeCubit: localeCubit, themeCubit: themeCubit));
 }
 
 class MyApp extends StatelessWidget {
   final LocaleCubit localeCubit;
+  final EgymtThemeCubit themeCubit;
 
-  const MyApp({Key? key, required this.localeCubit}) : super(key: key);
+  const MyApp({Key? key, required this.localeCubit, required this.themeCubit}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +53,12 @@ class MyApp extends StatelessWidget {
           create: (_) => di.sl<ChatCubit>(),
         ),
         BlocProvider<LocaleCubit>.value(value: localeCubit),
+        BlocProvider<EgymtThemeCubit>.value(value: themeCubit),
       ],
       // Rebuilds the whole app when the language changes. Directionality (RTL/LTR)
       // follows the locale automatically, so no manual direction wrapper is needed.
-      child: BlocBuilder<LocaleCubit, Locale>(
+      child: BlocBuilder<EgymtThemeCubit, EgymtThemeChoice>(
+        builder: (context, themeChoice) => BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) => MaterialApp(
           title: AppConst.appName,
           onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
@@ -68,6 +74,7 @@ class MyApp extends StatelessWidget {
           ],
           home: StartupGate(),
           onGenerateRoute: OnGenerateRoute.route,
+        ),
         ),
       ),
     );
