@@ -164,8 +164,22 @@ class _FriendsPageState extends State<FriendsPage> {
           return StreamBuilder<List<UserEntity>>(
             stream: _friends,
             builder: (context, friendSnap) {
-              if (friendSnap.hasError) return loadErrorView(l10n.friendsLoadFailed);
-              if (!friendSnap.hasData) return EgymtLoading();
+              if (friendSnap.hasError) {
+                return Column(
+                  children: [
+                    _header(senders),
+                    Expanded(child: loadErrorView(l10n.friendsLoadFailed)),
+                  ],
+                );
+              }
+              if (!friendSnap.hasData) {
+                return Column(
+                  children: [
+                    _header(senders),
+                    Expanded(child: EgymtLoading()),
+                  ],
+                );
+              }
               final friends = FriendLists.filter(friendSnap.data!, searchText);
               if (friends.isEmpty) {
                 return Column(
