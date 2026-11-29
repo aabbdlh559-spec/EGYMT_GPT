@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:self_host_group_chat_app/features/data/groups/firestore_groups_backend.dart';
@@ -41,6 +43,8 @@ class _GroupsPageState extends State<GroupsPage> {
   late final GroupService _service;
   late final Stream<List<GroupEntity>> _groups;
   late final Stream<List<HiddenGroup>> _hidden;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _pinSubscription;
+  Set<String> _pinnedGroupIds = <String>{};
 
   @override
   void initState() {
@@ -48,9 +52,21 @@ class _GroupsPageState extends State<GroupsPage> {
     _service = widget.service ?? GroupService(FirestoreGroupsBackend(FirebaseFirestore.instance));
     _groups = _service.watchMyGroups(widget.uid);
     _hidden = _service.watchHiddenGroups(widget.uid);
+    _pinSubscription = FirebaseFirestore.instance.collection('users').doc(widget.uid)
+        .snapshots().listen((doc) {
+      final raw = doc.data()?['pinnedGroupIds'];
+      final ids = raw is List ? raw.whereType<String>().toSet() : <String>{};
+      if (mounted) setState(() => _pinnedGroupIds = ids);
+    });
     // Very old groups may lack the owner's own membership record. Adding it keeps
     // those groups in the owner's list; it never changes or removes anything.
     _service.restoreOwnerMemberships(widget.uid);
+  }
+
+  @override
+  void dispose() {
+    _pinSubscription?.cancel();
+    super.dispose();
   }
 
   void _message(String text) {
@@ -69,6 +85,22 @@ class _GroupsPageState extends State<GroupsPage> {
         uid: widget.uid,
       ),
     );
+  }
+
+  Future<void> _togglePinned(GroupEntity group) async {
+    final pin = !_pinnedGroupIds.contains(group.groupId);
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(widget.uid).update({
+        'pinnedGroupIds': pin
+            ? FieldValue.arrayUnion([group.groupId])
+            : FieldValue.arrayRemove([group.groupId]),
+      });
+      _message(Localizations.localeOf(context).languageCode == 'ar'
+          ? (pin ? 'تم تثبيت المجموعة' : 'تم إلغاء تثبيت المجموعة')
+          : (pin ? 'Group pinned' : 'Group unpinned'));
+    } catch (_) {
+      _message(context.l10n.groupsLoadFailed);
+    }
   }
 
   Future<void> _hide(GroupEntity group) async {
@@ -244,7 +276,11 @@ class _GroupsPageState extends State<GroupsPage> {
         builder: (context, snapshot) {
           if (snapshot.hasError) return loadErrorView(l10n.groupsLoadFailed);
           if (!snapshot.hasData) return EgymtLoading();
-          final groups = GroupSearch.filter(snapshot.data!, searchText);
+          final filteredGroups = GroupSearch.filter(snapshot.data!, searchText);
+          final groups = <GroupEntity>[
+            ...filteredGroups.where((group) => _pinnedGroupIds.contains(group.groupId)),
+            ...filteredGroups.where((group) => !_pinnedGroupIds.contains(group.groupId)),
+          ];
           if (groups.isEmpty) {
             return Column(
               children: [
@@ -269,6 +305,8 @@ class _GroupsPageState extends State<GroupsPage> {
                 onTap: () => _open(group),
                 onHide: () => _hide(group),
                 onLeave: () => _leave(group),
+                isPinned: _pinnedGroupIds.contains(group.groupId),
+                onPin: () => _togglePinned(group),
               );
             },
           );
