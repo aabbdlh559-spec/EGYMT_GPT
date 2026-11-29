@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -18,6 +19,9 @@ import 'on_generate_route.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  // Keep Firestore's local disk cache enabled so previously fetched data can
+  // be read while offline and pending writes can sync after reconnection.
+  FirebaseFirestore.instance.settings = Settings(persistenceEnabled: true);
   await di.init();
   // Read the language saved on this device before the first frame, so the app never
   // flashes the wrong language or direction after a restart or a sign-out.
