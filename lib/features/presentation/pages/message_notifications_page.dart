@@ -19,7 +19,7 @@ class MessageNotificationsPage extends StatelessWidget {
     final l10n = context.l10n;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Scaffold(
-      appBar: AppBar(title: Text(isArabic ? 'الإشعارات' : 'Notifications')),
+      appBar: AppBar(title: Text(context.l10n.notificationsTitle)),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
             .collection('directChats')
@@ -43,7 +43,7 @@ class MessageNotificationsPage extends StatelessWidget {
           if (docs.isEmpty) {
             return EgymtEmptyState(
               icon: Icons.notifications_none,
-              message: isArabic ? 'لا توجد رسائل جديدة' : 'No new messages',
+              message: context.l10n.notificationsEmpty,
             );
           }
           return ListView.separated(
