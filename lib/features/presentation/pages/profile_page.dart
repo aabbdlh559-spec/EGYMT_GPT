@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:image_cropper/image_cropper.dart';
 import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/remote/models/user_model.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
@@ -65,29 +64,10 @@ class _ProfilePageState extends State<ProfilePage> {
       final pickedFile = await picker.getImage(source: ImageSource.gallery);
       if (pickedFile == null || !mounted) return;
 
-      // Let the user choose which part of a portrait/landscape image becomes
-      // the square avatar instead of silently cropping its centre.
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: pickedFile.path,
-        aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
-        compressQuality: 90,
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: l10n.profilePhotoCropTitle,
-            toolbarColor: egCharcoal,
-            toolbarWidgetColor: egOrange,
-            activeControlsWidgetColor: egOrange,
-            lockAspectRatio: true,
-          ),
-          IOSUiSettings(
-            title: l10n.profilePhotoCropTitle,
-            aspectRatioLockEnabled: true,
-          ),
-        ],
-      );
-      if (croppedFile == null || !mounted) return;
-
-      final selected = File(croppedFile.path);
+      // Upload the selected gallery image directly. Bypassing the native
+      // crop activity avoids the Android crash that closes the whole app
+      // after confirming the crop. The avatar is clipped to a circle in UI.
+      final selected = File(pickedFile.path);
       setState(() => _uploadingImage = true);
 
       // Upload only the cropped avatar. Keep the previous saved URL until the
