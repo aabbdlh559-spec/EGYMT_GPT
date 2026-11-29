@@ -443,10 +443,9 @@ class _DirectChatViewState extends State<_DirectChatView> {
                 ),
               ),
             ),
-            Align(
-              alignment: alignment,
-              child: _directReactionBar(message),
-            ),
+            // Match group chat: place the reaction row directly below the
+            // bubble and let the parent Column align it to the sender side.
+            _directReactionBar(message),
           ],
         ),
       ),
