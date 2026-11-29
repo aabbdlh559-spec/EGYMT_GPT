@@ -140,41 +140,84 @@ class _GroupsPageState extends State<GroupsPage> {
     );
   }
 
+  Widget _actionTile({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: egCharcoal,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: egBorder),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: egOrange, size: 22),
+            SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: egText, fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _actions() {
     final l10n = context.l10n;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        alignment: WrapAlignment.center,
+      padding: EdgeInsets.fromLTRB(16, 8, 16, 10),
+      child: GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: NeverScrollableScrollPhysics(),
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 2.65,
         children: [
-          OutlinedButton.icon(
-            onPressed: () =>
-                push(context: context, widget: DiscoverGroupsPage(uid: widget.uid, service: _service)),
-            icon: Icon(Icons.travel_explore),
-            label: Text(l10n.groupsDiscoverAction),
+          _actionTile(
+            icon: Icons.travel_explore,
+            title: l10n.groupsDiscoverAction,
+            onTap: () => push(
+              context: context,
+              widget: DiscoverGroupsPage(uid: widget.uid, service: _service),
+            ),
           ),
-          OutlinedButton.icon(
-            onPressed: () =>
-                push(context: context, widget: ManagedGroupsPage(uid: widget.uid, service: _service)),
-            icon: Icon(Icons.admin_panel_settings_outlined),
-            label: Text(l10n.groupsManagedAction),
+          _actionTile(
+            icon: Icons.admin_panel_settings_outlined,
+            title: l10n.groupsManagedAction,
+            onTap: () => push(
+              context: context,
+              widget: ManagedGroupsPage(uid: widget.uid, service: _service),
+            ),
           ),
-          OutlinedButton.icon(
-            onPressed: () =>
-                joinGroupByInvite(context, backend: _service.backend, uid: widget.uid),
-            icon: Icon(Icons.vpn_key_outlined),
-            label: Text(l10n.groupsJoinByInvite),
+          _actionTile(
+            icon: Icons.vpn_key_outlined,
+            title: l10n.groupsJoinByInvite,
+            onTap: () => joinGroupByInvite(
+              context,
+              backend: _service.backend,
+              uid: widget.uid,
+            ),
           ),
           StreamBuilder<List<HiddenGroup>>(
             stream: _hidden,
             builder: (context, snapshot) {
               final count = snapshot.data?.length ?? 0;
-              return OutlinedButton.icon(
-                onPressed: _showHiddenGroups,
-                icon: Icon(Icons.visibility_off_outlined),
-                label: Text('${l10n.groupsHiddenTitle} ($count)'),
+              return _actionTile(
+                icon: Icons.visibility_off_outlined,
+                title: '${l10n.groupsHiddenTitle} ($count)',
+                onTap: _showHiddenGroups,
               );
             },
           ),
