@@ -53,6 +53,9 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Run Flutter tests
+        run: flutter test
+
       - name: Build debug APK
         run: flutter build apk --debug
 
