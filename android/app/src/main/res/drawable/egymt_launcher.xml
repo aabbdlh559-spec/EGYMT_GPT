@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <solid android:color="#111114" />
+            <stroke android:width="2dp" android:color="#FF8A00" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/egymt_mark" />
+</layer-list>
