@@ -476,5 +476,7 @@
       }
     }
   },
-  "mediaNotSent": "Message not sent"
+  "mediaNotSent": "Message not sent",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "No new messages"
 }
