@@ -42,9 +42,15 @@ class FirestoreGroupsBackend implements GroupsBackend {
             .whereType<String>()
             .toSet())
         .transform(StreamTransformer<Set<String>, Set<String>>.fromHandlers(
+      // Do not replace a previously received membership set with an empty set
+      // when Firestore briefly rejects/reconnects the collection-group query.
+      // GroupService uses these ids to decide visibility; emitting an empty set
+      // here made invite-joined groups disappear from the UI after a transient
+      // permission/network error. Keep the last good value until the query emits
+      // again. If the initial query fails, the stream remains silent and the
+      // public/owned fallback stream still works.
       handleError: (error, stackTrace, sink) {
         print('[EGYMT groups] membership collectionGroup query failed: $error');
-        sink.add(<String>{});
       },
     ));
 
