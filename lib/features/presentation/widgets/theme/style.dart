@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 // EGYMT selectable color palettes. The selected palette is updated by ThemeCubit
 // and restored from SharedPreferences before the app's first frame.
-enum EgymtThemeChoice { orange, monochrome, blue }
+enum EgymtThemeChoice { orange, monochrome, blue, pink }
 
 class EgymtPalette {
   static EgymtThemeChoice current = EgymtThemeChoice.orange;
@@ -25,6 +25,8 @@ class EgymtPalette {
         return const Color(0xFF258BFF);
       case EgymtThemeChoice.orange:
         return const Color(0xFFFF6A13);
+      case EgymtThemeChoice.pink:
+        return const Color(0xFFFF4F9A);
     }
   }
   static Color get primarySoft {
@@ -35,6 +37,8 @@ class EgymtPalette {
         return const Color(0xFF79B8FF);
       case EgymtThemeChoice.orange:
         return const Color(0xFFFFA25E);
+      case EgymtThemeChoice.pink:
+        return const Color(0xFFFF9FC5);
     }
   }
   static Color get text => const Color(0xFFEDEDED);
