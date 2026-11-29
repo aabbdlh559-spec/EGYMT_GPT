@@ -116,7 +116,7 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.mediaPlaybackFailed(error.toString()))),
+          SnackBar(content: Text('تعذر تشغيل الملف الصوتي')),
         );
       }
     }
