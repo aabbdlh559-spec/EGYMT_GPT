@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
 /// Displays media URLs stored in message.content. Existing TEXT messages keep
 /// using their normal text bubble; this widget is only used for IMAGE/AUDIO.
@@ -67,7 +68,7 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر تشغيل الرسالة الصوتية: $error')),
+          SnackBar(content: Text(context.l10n.mediaPlaybackFailed(error.toString()))),
         );
       }
     }
