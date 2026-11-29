@@ -219,7 +219,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
         await _voicePreviewPlayer.play(DeviceFileSource(file.path));
       }
     } catch (error) {
-      _showMessage('تعذر تشغيل التسجيل: $error');
+      _showMessage(context.l10n.mediaPlaybackFailed(error.toString()));
     }
   }
 
@@ -245,7 +245,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
   }
 
   Future<bool> _sendMediaFile(File file, String type) async {
-    if (_sending) return;
+    if (_sending) return false;
     setState(() => _sending = true);
     try {
       final channelId = widget.singleChatEntity.groupId;
@@ -333,7 +333,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
                             color: egOrange, size: 30),
                       ),
                       Expanded(
-                        child: Text('تسجيل صوتي جاهز للإرسال',
+                        child: Text(context.l10n.mediaVoicePreview,
                             maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: egText, fontSize: 13)),
                       ),
