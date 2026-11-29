@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,6 +39,10 @@ class _SingleChatPageState extends State<SingleChatPage> {
   TextMessageEntity? _editing;
   bool _sending = false;
   bool _recordingVoice = false;
+  File? _voicePreviewFile;
+  bool _voicePreviewPlaying = false;
+  final AudioPlayer _voicePreviewPlayer = AudioPlayer();
+  StreamSubscription<PlayerState>? _voicePreviewStateSubscription;
   final ImagePicker _mediaPicker = ImagePicker();
   final AudioRecorder _voiceRecorder = AudioRecorder();
   final Map<String, Stream<DocumentSnapshot<Map<String, dynamic>>>> _memberProfileStreams = {};
@@ -47,6 +52,10 @@ class _SingleChatPageState extends State<SingleChatPage> {
     super.initState();
     _messageController.addListener(_onComposerChanged);
     context.read<ChatCubit>().getMessages(channelId: widget.singleChatEntity.groupId);
+    _voicePreviewStateSubscription = _voicePreviewPlayer.onPlayerStateChanged.listen((state) {
+      if (!mounted) return;
+      setState(() => _voicePreviewPlaying = state == PlayerState.playing);
+    });
   }
 
   void _onComposerChanged() {
@@ -58,6 +67,8 @@ class _SingleChatPageState extends State<SingleChatPage> {
     _messageController.removeListener(_onComposerChanged);
     _messageController.dispose();
     _scrollController.dispose();
+    _voicePreviewStateSubscription?.cancel();
+    unawaited(_voicePreviewPlayer.dispose());
     unawaited(_voiceRecorder.dispose());
     super.dispose();
   }
@@ -168,11 +179,15 @@ class _SingleChatPageState extends State<SingleChatPage> {
       if (_recordingVoice) {
         final path = await _voiceRecorder.stop();
         if (mounted) setState(() => _recordingVoice = false);
-        if (path == null || path.isEmpty) {
+        if (path == null || path.isEmpty || !await File(path).exists()) {
           _showMessage(context.l10n.mediaVoiceNotSaved);
           return;
         }
-        await _sendMediaFile(File(path), 'AUDIO');
+        setState(() {
+          _voicePreviewFile = File(path);
+          _voicePreviewPlaying = false;
+        });
+        _showMessage('تم تسجيل الصوت. استمع إليه ثم أرسله.');
         return;
       }
 
@@ -194,7 +209,42 @@ class _SingleChatPageState extends State<SingleChatPage> {
     }
   }
 
-  Future<void> _sendMediaFile(File file, String type) async {
+  Future<void> _toggleVoicePreview() async {
+    final file = _voicePreviewFile;
+    if (file == null || !await file.exists()) return;
+    try {
+      if (_voicePreviewPlaying) {
+        await _voicePreviewPlayer.pause();
+      } else {
+        await _voicePreviewPlayer.play(DeviceFileSource(file.path));
+      }
+    } catch (error) {
+      _showMessage('تعذر تشغيل التسجيل: $error');
+    }
+  }
+
+  Future<void> _discardVoicePreview() async {
+    final file = _voicePreviewFile;
+    await _voicePreviewPlayer.stop();
+    if (mounted) {
+      setState(() {
+        _voicePreviewFile = null;
+        _voicePreviewPlaying = false;
+      });
+    }
+    if (file != null && await file.exists()) {
+      try { await file.delete(); } catch (_) {}
+    }
+  }
+
+  Future<void> _sendVoicePreview() async {
+    final file = _voicePreviewFile;
+    if (file == null) return;
+    final sent = await _sendMediaFile(file, 'AUDIO');
+    if (sent) await _discardVoicePreview();
+  }
+
+  Future<bool> _sendMediaFile(File file, String type) async {
     if (_sending) return;
     setState(() => _sending = true);
     try {
@@ -230,8 +280,10 @@ class _SingleChatPageState extends State<SingleChatPage> {
         ),
       ));
       _showMessage(type == 'IMAGE' ? context.l10n.mediaImageQueued : context.l10n.mediaVoiceQueued);
+      return true;
     } catch (error) {
       _showMessage(context.l10n.mediaSendFailed(error.toString()));
+      return false;
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -239,6 +291,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
 
   Widget _sendMessageTextField() {
     final hasText = _messageController.text.trim().isNotEmpty;
+    final previewFile = _voicePreviewFile;
     return SafeArea(
       top: false,
       child: Container(
@@ -252,49 +305,84 @@ class _SingleChatPageState extends State<SingleChatPage> {
           children: [
             IconButton(
               tooltip: context.l10n.mediaImageLabel,
-              onPressed: _sending || _recordingVoice ? null : _pickAndSendImage,
+              onPressed: _sending || _recordingVoice || previewFile != null ? null : _pickAndSendImage,
               icon: Icon(Icons.image_outlined, color: egOrange),
             ),
-            IconButton(
-              tooltip: _recordingVoice ? context.l10n.mediaVoiceStopLabel : context.l10n.mediaVoiceRecordLabel,
-              onPressed: _sending ? null : _toggleVoiceRecording,
-              icon: Icon(_recordingVoice ? Icons.stop_circle : Icons.mic_none,
-                  color: _recordingVoice ? egError : egOrange),
-            ),
-            Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: egSurface,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: egBorder),
-                ),
-                child: TextField(
-                  controller: _messageController,
-                  enabled: !_sending,
-                  maxLines: null,
-                  minLines: 1,
-                  cursorColor: egOrange,
-                  style: TextStyle(color: egText, fontSize: 15),
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    hintText: _editing == null ? context.l10n.chatTypeMessage : context.l10n.chatEditMessageHint,
-                    hintStyle: TextStyle(color: egMuted),
-                    contentPadding: EdgeInsets.symmetric(vertical: 13),
+            if (previewFile == null)
+              IconButton(
+                tooltip: _recordingVoice ? context.l10n.mediaVoiceStopLabel : context.l10n.mediaVoiceRecordLabel,
+                onPressed: _sending ? null : _toggleVoiceRecording,
+                icon: Icon(_recordingVoice ? Icons.stop_circle : Icons.mic_none,
+                    color: _recordingVoice ? egError : egOrange),
+              ),
+            if (previewFile != null)
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: egSurface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: egBorder),
                   ),
-                  onSubmitted: (_) => _sendMessage(),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: _sending ? null : _toggleVoicePreview,
+                        icon: Icon(_voicePreviewPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
+                            color: egOrange, size: 30),
+                      ),
+                      Expanded(
+                        child: Text('تسجيل صوتي جاهز للإرسال',
+                            maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: egText, fontSize: 13)),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        onPressed: _sending ? null : _discardVoicePreview,
+                        icon: Icon(Icons.close, color: egMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: egSurface,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: egBorder),
+                  ),
+                  child: TextField(
+                    controller: _messageController,
+                    enabled: !_sending && !_recordingVoice,
+                    maxLines: null,
+                    minLines: 1,
+                    cursorColor: egOrange,
+                    style: TextStyle(color: egText, fontSize: 15),
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: _editing == null ? context.l10n.chatTypeMessage : context.l10n.chatEditMessageHint,
+                      hintStyle: TextStyle(color: egMuted),
+                      contentPadding: EdgeInsets.symmetric(vertical: 13),
+                    ),
+                    onSubmitted: (_) => _sendMessage(),
+                  ),
                 ),
               ),
-            ),
             SizedBox(width: 8),
             GestureDetector(
-              onTap: _sending || !hasText ? null : _sendMessage,
+              onTap: _sending
+                  ? null
+                  : (previewFile != null ? _sendVoicePreview : (!hasText ? null : _sendMessage)),
               child: AnimatedContainer(
                 duration: Duration(milliseconds: 200),
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: hasText && !_sending ? egOrange : egSurface,
+                  color: (previewFile != null || hasText) && !_sending ? egOrange : egSurface,
                   shape: BoxShape.circle,
                 ),
                 child: _sending
@@ -303,8 +391,8 @@ class _SingleChatPageState extends State<SingleChatPage> {
                         child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(egOrange)),
                       )
                     : Icon(
-                        _editing == null ? Icons.send_rounded : Icons.check,
-                        color: hasText ? Colors.black : egMuted,
+                        previewFile != null ? Icons.send_rounded : (_editing == null ? Icons.send_rounded : Icons.check),
+                        color: (previewFile != null || hasText) ? Colors.black : egMuted,
                         size: 20,
                       ),
               ),
