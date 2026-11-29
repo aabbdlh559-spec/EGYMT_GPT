@@ -478,5 +478,6 @@
   },
   "mediaNotSent": "Message not sent",
   "notificationsTitle": "Notifications",
-  "notificationsEmpty": "No new messages"
+  "notificationsEmpty": "No new messages",
+  "profilePhotoCropTitle": "Crop profile photo"
 }
