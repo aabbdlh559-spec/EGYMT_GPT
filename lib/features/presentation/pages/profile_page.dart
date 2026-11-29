@@ -193,15 +193,21 @@ class _ProfilePageState extends State<ProfilePage> {
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: l10n.profileCopyId,
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: egOrange,
+                      side: BorderSide(color: egOrange.withOpacity(0.55)),
+                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      visualDensity: VisualDensity.compact,
+                    ),
                     onPressed: user.publicId.isEmpty
                         ? null
                         : () {
                             Clipboard.setData(ClipboardData(text: user.publicId));
                             _snack(l10n.profileIdCopied);
                           },
-                    icon: Icon(Icons.copy, color: egOrange),
+                    icon: Icon(Icons.copy, size: 17),
+                    label: Text(l10n.profileCopyId, style: TextStyle(fontSize: 12)),
                   ),
                 ],
               ),
