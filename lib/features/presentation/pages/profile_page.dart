@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/remote/models/user_model.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
@@ -64,27 +65,45 @@ class _ProfilePageState extends State<ProfilePage> {
       final pickedFile = await picker.getImage(source: ImageSource.gallery);
       if (pickedFile == null || !mounted) return;
 
-      final selected = File(pickedFile.path);
-      setState(() {
-        _image = selected;
-        _uploadingImage = true;
-      });
+      // Let the user choose which part of a portrait/landscape image becomes
+      // the square avatar instead of silently cropping its centre.
+      final croppedFile = await ImageCropper().cropImage(
+        sourcePath: pickedFile.path,
+        aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
+        compressQuality: 90,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'قص صورة البروفايل',
+            toolbarColor: egCharcoal,
+            toolbarWidgetColor: egOrange,
+            activeControlsWidgetColor: egOrange,
+            lockAspectRatio: true,
+          ),
+          IOSUiSettings(
+            title: 'قص صورة البروفايل',
+            aspectRatioLockEnabled: true,
+          ),
+        ],
+      );
+      if (croppedFile == null || !mounted) return;
 
-      // A local preview is not a delivered profile photo. The existing remote URL is
-      // kept until Firebase Storage confirms a durable upload.
+      final selected = File(croppedFile.path);
+      setState(() => _uploadingImage = true);
+
+      // Upload only the cropped avatar. Keep the previous saved URL until the
+      // new upload has completed successfully.
       final uploadedUrl = await StorageProviderRemoteDataSource.uploadFile(file: selected);
       if (!mounted) return;
       setState(() {
+        _image = selected;
         _profileUrl = uploadedUrl;
         _uploadingImage = false;
       });
       _snack(l10n.profilePhotoUploaded);
-    } catch (_) {
+    } catch (error) {
+      print('[EGYMT profile] image selection/upload failed: $error');
       if (!mounted) return;
-      setState(() {
-        _image = null;
-        _uploadingImage = false;
-      });
+      setState(() => _uploadingImage = false);
       _snack(l10n.profilePhotoFailed);
     }
   }
@@ -142,7 +161,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               width: 96,
                               height: 96,
                               child: profileWidget(
-                                imageUrl: user.profileUrl.isEmpty ? null : user.profileUrl,
+                                imageUrl: (_profileUrl ?? user.profileUrl).isEmpty ? null : (_profileUrl ?? user.profileUrl),
                                 image: _image,
                               ),
                             ),
@@ -262,7 +281,12 @@ class _ProfilePageState extends State<ProfilePage> {
               profileUrl: _profileUrl ?? '',
             ),
           );
-      _snack(saved ? l10n.profileSaved : l10n.profileSaveFailed);
+      if (saved) {
+        setState(() => _image = null);
+        _snack(l10n.profileSaved);
+      } else {
+        _snack(l10n.profileSaveFailed);
+      }
     } finally {
       if (mounted) setState(() => _savingProfile = false);
     }
