@@ -31,8 +31,19 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
         .where('members', arrayContains: widget.uid)
         .snapshots()
         .asyncMap((snapshot) async {
+      final profile = await _db.collection('users').doc(widget.uid).get();
+      final rawPinned = profile.data()?['pinnedChatUids'];
+      final pinned = rawPinned is List ? rawPinned.whereType<String>().toSet() : <String>{};
+      String otherUid(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+        final members = doc.data()['members'];
+        if (members is! List) return '';
+        return members.whereType<String>().firstWhere((id) => id != widget.uid, orElse: () => '');
+      }
       final ordered = snapshot.docs.toList()
         ..sort((a, b) {
+          final ap = pinned.contains(otherUid(a));
+          final bp = pinned.contains(otherUid(b));
+          if (ap != bp) return ap ? -1 : 1;
           final aTime = a.data()['lastTime'];
           final bTime = b.data()['lastTime'];
           if (aTime is Timestamp && bTime is Timestamp) return bTime.compareTo(aTime);
@@ -49,7 +60,7 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
           orElse: () => '',
         );
         if (other.isNotEmpty && !ids.contains(other)) ids.add(other);
-        if (ids.length == 5) break;
+        if (ids.length == 10) break;
       }
       final profiles = await Future.wait(ids.map((id) => _db.collection('users').doc(id).get()));
       return profiles.where((doc) => doc.exists).map<UserEntity>((doc) => UserModel.fromSnapshot(doc)).toList();
