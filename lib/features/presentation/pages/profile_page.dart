@@ -61,7 +61,11 @@ class _ProfilePageState extends State<ProfilePage> {
     if (_uploadingImage) return;
     final l10n = context.l10n;
     try {
-      final pickedFile = await picker.getImage(source: ImageSource.gallery);
+      final pickedFile = await picker.getImage(
+        source: ImageSource.gallery,
+        imageQuality: 82,
+        maxWidth: 1200,
+      );
       if (pickedFile == null || !mounted) return;
 
       // Upload the selected gallery image directly. Bypassing the native
