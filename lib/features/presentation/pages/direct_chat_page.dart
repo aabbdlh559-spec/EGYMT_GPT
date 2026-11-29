@@ -445,9 +445,37 @@ class _DirectChatViewState extends State<_DirectChatView> {
             ),
             // Match group chat: place the reaction row directly below the
             // bubble and let the parent Column align it to the sender side.
+            _directFailedStatus(message, id, state),
             _directReactionBar(message),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _directFailedStatus(TextMessageEntity message, String id, DirectChatLoaded state) {
+    if (message.senderId != widget.myUid || !state.failedIds.contains(id) || id.isEmpty) {
+      return SizedBox.shrink();
+    }
+    return Padding(
+      padding: EdgeInsetsDirectional.only(top: 2, start: 3, end: 3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () async {
+              final error = await context.read<DirectChatCubit>().retry(id);
+              if (error != null) _showError(error);
+            },
+            child: Padding(
+              padding: EdgeInsets.all(3),
+              child: Icon(Icons.replay_circle_filled, size: 15, color: egError),
+            ),
+          ),
+          SizedBox(width: 3),
+          Text('لم يتم إرسال الرسالة', style: TextStyle(color: egError, fontSize: 10)),
+        ],
       ),
     );
   }
@@ -579,13 +607,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
 
   Widget _statusIcon(TextMessageEntity message, String id, DirectChatLoaded state) {
     if (state.failedIds.contains(id)) {
-      return GestureDetector(
-        onTap: () async {
-          final error = await context.read<DirectChatCubit>().retry(id);
-          if (error != null) _showError(error);
-        },
-        child: Icon(Icons.error_outline, size: 14, color: egError),
-      );
+      return Icon(Icons.schedule, size: 13, color: egError);
     }
     if (message.pending) {
       return Icon(Icons.schedule, size: 13, color: Colors.black54);
