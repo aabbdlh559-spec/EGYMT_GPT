@@ -431,57 +431,52 @@ class _SingleChatPageState extends State<SingleChatPage> {
       stream: _messageReactions(messageId).snapshots(),
       builder: (context, snapshot) {
         final counts = <String, int>{};
-        final mine = snapshot.data?.docs
-            .where((doc) => doc.id == widget.singleChatEntity.uid)
-            .map((doc) => doc.data()['emoji'])
-            .whereType<String>()
-            .firstOrNull;
-        for (final doc in snapshot.data?.docs ?? const []) {
+        String? mine;
+        for (final doc in snapshot.data?.docs ?? <QueryDocumentSnapshot<Map<String, dynamic>>>[]) {
           final emoji = doc.data()['emoji'];
+          if (doc.id == widget.singleChatEntity.uid && emoji is String) mine = emoji;
           if (emoji is String && _reactionChoices.contains(emoji)) {
             counts[emoji] = (counts[emoji] ?? 0) + 1;
           }
         }
-        return Padding(
-          padding: EdgeInsetsDirectional.only(top: 3, start: 2, end: 2),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (counts.isNotEmpty)
-                Flexible(
-                  child: Wrap(
-                    spacing: 5,
-                    runSpacing: 4,
-                    children: counts.entries.map((entry) {
-                      final selected = mine == entry.key;
-                      return InkWell(
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(top: 3, start: 2, end: 2),
+            child: Wrap(
+              spacing: 5,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ...counts.entries.map((entry) {
+                  final selected = mine == entry.key;
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => _toggleReaction(messageId, entry.key),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: selected ? egOrange.withOpacity(0.22) : egSurface,
                         borderRadius: BorderRadius.circular(18),
-                        onTap: () => _toggleReaction(messageId, entry.key),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: selected ? egOrange.withOpacity(0.22) : egSurface,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: selected ? egOrange : egBorder),
-                          ),
-                          child: Text(
-                            '${entry.key} ${entry.value}',
-                            style: TextStyle(color: egText, fontSize: 12),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+                        border: Border.all(color: selected ? egOrange : egBorder),
+                      ),
+                      child: Text(
+                        '${entry.key} ${entry.value}',
+                        style: TextStyle(color: egText, fontSize: 12),
+                      ),
+                    ),
+                  );
+                }),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  constraints: BoxConstraints(minWidth: 30, minHeight: 30),
+                  padding: EdgeInsets.zero,
+                  tooltip: 'React',
+                  icon: Icon(Icons.add_reaction_outlined, size: 19, color: egMuted),
+                  onPressed: () => _showReactionPicker(message),
                 ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                constraints: BoxConstraints(minWidth: 30, minHeight: 30),
-                padding: EdgeInsets.zero,
-                tooltip: 'React',
-                icon: Icon(Icons.add_reaction_outlined, size: 19, color: egMuted),
-                onPressed: () => _showReactionPicker(message),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
