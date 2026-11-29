@@ -108,7 +108,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         titleSpacing: 16,
         leading: IconButton(
-          icon: Icon(Icons.account_circle_outlined),
+          icon: Icon(Icons.settings_outlined),
           tooltip: AppLocalizations.of(context)!.accountTitle,
           onPressed: () => push(context: context, widget: AccountPage(uid: widget.uid)),
         ),
