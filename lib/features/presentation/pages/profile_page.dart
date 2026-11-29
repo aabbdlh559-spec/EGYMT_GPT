@@ -73,14 +73,14 @@ class _ProfilePageState extends State<ProfilePage> {
         compressQuality: 90,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'قص صورة البروفايل',
+            toolbarTitle: l10n.profilePhotoCropTitle,
             toolbarColor: egCharcoal,
             toolbarWidgetColor: egOrange,
             activeControlsWidgetColor: egOrange,
             lockAspectRatio: true,
           ),
           IOSUiSettings(
-            title: 'قص صورة البروفايل',
+            title: l10n.profilePhotoCropTitle,
             aspectRatioLockEnabled: true,
           ),
         ],
