@@ -87,12 +87,22 @@ class FirestoreFriendsBackend implements FriendsBackend {
     return UserModel.fromSnapshot(snapshot.docs.first);
   }
 
+  /// Idempotent request write: tapping Add again while a request is already
+  /// pending does not attempt a forbidden update of an existing request doc.
   @override
-  Future<void> sendRequest({required String fromUid, required String toUid}) {
-    return _requests.doc(friendRequestId(fromUid, toUid)).set({
-      'fromUid': fromUid,
-      'toUid': toUid,
-      'createdAt': FieldValue.serverTimestamp(),
+  Future<void> sendRequest({required String fromUid, required String toUid}) async {
+    if (fromUid.isEmpty || toUid.isEmpty || fromUid == toUid) {
+      throw ArgumentError('Invalid friend request participants');
+    }
+    final ref = _requests.doc(friendRequestId(fromUid, toUid));
+    await db.runTransaction((transaction) async {
+      final existing = await transaction.get(ref);
+      if (existing.exists) return;
+      transaction.set(ref, {
+        'fromUid': fromUid,
+        'toUid': toUid,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 
