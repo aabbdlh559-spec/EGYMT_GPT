@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:record/record.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_errors.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_service.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/message_rules.dart';
@@ -15,6 +20,7 @@ import 'package:self_host_group_chat_app/features/domain/entities/text_messsage_
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/direct_chat/direct_chat_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/media_message_content.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -67,6 +73,9 @@ class _DirectChatViewState extends State<_DirectChatView> {
   final ScrollController _scrollController = ScrollController();
 
   bool _sending = false;
+  bool _recordingVoice = false;
+  final ImagePicker _mediaPicker = ImagePicker();
+  final AudioRecorder _voiceRecorder = AudioRecorder();
   bool _searchMode = false;
   ReplyPreview? _replyTo;
   TextMessageEntity? _editing;
@@ -80,6 +89,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
     _controller.dispose();
     _searchController.dispose();
     _scrollController.dispose();
+    unawaited(_voiceRecorder.dispose());
     super.dispose();
   }
 
@@ -418,10 +428,18 @@ class _DirectChatViewState extends State<_DirectChatView> {
                         ),
                       ),
                     if (message.replyTo != null) _replyQuote(message, isMe),
-                    Text(
-                      message.content ?? "",
-                      style: TextStyle(color: textColor, fontSize: 15, height: 1.35),
-                    ),
+                    if (message.type == 'IMAGE' || message.type == 'AUDIO')
+                      MediaMessageContent(
+                        type: message.type ?? '',
+                        url: message.content ?? '',
+                        foreground: textColor,
+                        accent: subColor,
+                      )
+                    else
+                      Text(
+                        message.content ?? "",
+                        style: TextStyle(color: textColor, fontSize: 15, height: 1.35),
+                      ),
                     SizedBox(height: 4),
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -784,6 +802,78 @@ class _DirectChatViewState extends State<_DirectChatView> {
     );
   }
 
+  Future<void> _pickAndSendImage() async {
+    if (_sending || _recordingVoice) return;
+    try {
+      final picked = await _mediaPicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 82,
+        maxWidth: 1600,
+      );
+      if (picked == null || !mounted) return;
+      await _sendMediaFile(File(picked.path), 'IMAGE');
+    } catch (error) {
+      _showMessage('تعذر اختيار الصورة: $error');
+    }
+  }
+
+  Future<void> _toggleVoiceRecording() async {
+    if (_sending) return;
+    try {
+      if (_recordingVoice) {
+        final path = await _voiceRecorder.stop();
+        if (mounted) setState(() => _recordingVoice = false);
+        if (path == null || path.isEmpty) {
+          _showMessage('لم يتم حفظ التسجيل الصوتي');
+          return;
+        }
+        await _sendMediaFile(File(path), 'AUDIO');
+        return;
+      }
+
+      final allowed = await _voiceRecorder.hasPermission();
+      if (!allowed) {
+        _showMessage('اسمح للتطبيق باستخدام الميكروفون أولًا');
+        return;
+      }
+      final directory = await getTemporaryDirectory();
+      final path = '${directory.path}/egymt_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      await _voiceRecorder.start(
+        const RecordConfig(encoder: AudioEncoder.aacLc),
+        path: path,
+      );
+      if (mounted) setState(() => _recordingVoice = true);
+    } catch (error) {
+      if (mounted) setState(() => _recordingVoice = false);
+      _showMessage('تعذر تسجيل الصوت: $error');
+    }
+  }
+
+  Future<void> _sendMediaFile(File file, String type) async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      final blocked = await FirebaseFirestore.instance
+          .collection('users').doc(widget.myUid)
+          .collection('blocked').doc(widget.otherUid).get();
+      if (blocked.exists) {
+        _showMessage('أنت حاظر هذا المستخدم. ألغِ الحظر أولًا.');
+        return;
+      }
+      final url = await StorageProviderRemoteDataSource.uploadFile(file: file);
+      final error = await context.read<DirectChatCubit>().sendMedia(content: url, type: type);
+      if (error != null) {
+        _showError(error);
+      } else {
+        _showMessage(type == 'IMAGE' ? 'تم إرسال الصورة' : 'تم إرسال الرسالة الصوتية');
+      }
+    } catch (error) {
+      _showMessage('تعذر إرسال الوسائط: $error');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   Widget _composer() {
     return SafeArea(
       top: false,
@@ -796,6 +886,17 @@ class _DirectChatViewState extends State<_DirectChatView> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
+            IconButton(
+              tooltip: 'إرسال صورة',
+              onPressed: _sending || _recordingVoice || _editing != null ? null : _pickAndSendImage,
+              icon: Icon(Icons.image_outlined, color: egOrange),
+            ),
+            IconButton(
+              tooltip: _recordingVoice ? 'إيقاف وإرسال التسجيل' : 'تسجيل رسالة صوتية',
+              onPressed: _sending || _editing != null ? null : _toggleVoiceRecording,
+              icon: Icon(_recordingVoice ? Icons.stop_circle : Icons.mic_none,
+                  color: _recordingVoice ? egError : egOrange),
+            ),
             Expanded(
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 16),
