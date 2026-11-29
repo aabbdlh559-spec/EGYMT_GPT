@@ -16,10 +16,11 @@ class ChatLoading extends ChatState {
 
 class ChatLoaded extends ChatState {
   final List<TextMessageEntity> messages;
+  final Set<String> failedMessageIds;
 
-  ChatLoaded({required this.messages});
+  ChatLoaded({required this.messages, this.failedMessageIds = const <String>{}});
   @override
-  List<Object> get props => [messages];
+  List<Object> get props => [messages, failedMessageIds];
 }
 
 class ChatFailure extends ChatState {
