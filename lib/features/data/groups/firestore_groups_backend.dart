@@ -29,14 +29,46 @@ class FirestoreGroupsBackend implements GroupsBackend {
 
   @override
   Stream<Set<String>> watchMemberGroupIds(String uid) {
-    return db
+    // The collection-group membership query is the source of truth for groups
+    // joined by invitation/approval. If Firestore rejects that query (for
+    // example because the deployed rules/index are out of sync), keep the
+    // user's own public groups visible rather than failing the whole page.
+    final memberships = db
         .collectionGroup('members')
         .where('uid', isEqualTo: uid)
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map((doc) => doc.reference.parent.parent?.id)
             .whereType<String>()
-            .toSet());
+            .toSet())
+        .transform(StreamTransformer<Set<String>, Set<String>>.fromHandlers(
+      handleError: (error, stackTrace, sink) {
+        print('[EGYMT groups] membership collectionGroup query failed: $error');
+        sink.add(<String>{});
+      },
+    ));
+
+    // Owner-created approval groups can be safely queried by owner and
+    // joinMode: the Firestore rules allow reads of approval groups. This is a
+    // secure fallback for the creator's own groups only; invite-only groups
+    // still require the membership query and are never exposed by this query.
+    final ownedApprovalGroups = _groups
+        .where('uid', isEqualTo: uid)
+        .where('joinMode', isEqualTo: 'approval')
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.id).toSet())
+        .transform(StreamTransformer<Set<String>, Set<String>>.fromHandlers(
+      handleError: (error, stackTrace, sink) {
+        print('[EGYMT groups] owned approval groups query failed: $error');
+        sink.add(<String>{});
+      },
+    ));
+
+    return StreamCombine.latest2<Set<String>, Set<String>, Set<String>>(
+      memberships,
+      ownedApprovalGroups,
+      (memberIds, ownedIds) => <String>{...memberIds, ...ownedIds},
+    );
   }
 
   @override
