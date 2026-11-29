@@ -117,7 +117,7 @@
   "profileCopyId": "نسخ المعرّف",
   "profileIdCopied": "تم نسخ المعرّف",
   "profileUsernameHint": "اسم المستخدم",
-  "profileStatusHint": "الحالة",
+  "profileStatusHint": "نبذة عنك / الحالة",
   "profileNameInvalid": "الاسم مطلوب ويجب ألا يتجاوز 40 حرفاً.",
   "profileSaved": "تم تحديث الملف الشخصي",
   "profileSaveFailed": "تعذّر حفظ الملف الشخصي. تحقّق من اتصالك.",
