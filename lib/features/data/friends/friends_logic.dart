@@ -98,101 +98,14 @@ class UserSearchQuery {
 
   factory UserSearchQuery.parse(String input) {
     final text = _asciiDigits(input.trim());
-    // Accept an ID pasted with common visual separators, while not treating
+    // Accept a public ID pasted with spaces, #, or hyphens without treating
     // arbitrary names containing digits as an ID lookup.
-    final idCandidate = text.replaceAll(RegExp(r'[\s#-]'), '');
-    if (RegExp(r'^[0-9]{8}
-  /// Converts Arabic-Indic and extended Arabic-Indic digits to 0-9, so an ID typed
-  /// on an Arabic keyboard still matches. Uses code points, not Arabic literals.
-  static String _asciiDigits(String value) {
-    final buffer = StringBuffer();
-    for (final unit in value.runes) {
-      if (unit >= 0x0660 && unit <= 0x0669) {
-        buffer.writeCharCode(0x30 + unit - 0x0660);
-      } else if (unit >= 0x06F0 && unit <= 0x06F9) {
-        buffer.writeCharCode(0x30 + unit - 0x06F0);
-      } else {
-        buffer.writeCharCode(unit);
-      }
-    }
-    return buffer.toString();
-  }
-}
-
-/// The public directory entry of a user (`userDirectory/{uid}`): the only profile
-/// data that name-based user discovery can see. Returns null when the user must
-/// not be listed: they hid themselves, or have no name / ID yet.
-class UserDirectoryEntry {
-  UserDirectoryEntry._();
-
-  /// Changes whenever the published entry would change (or stop existing), so the
-  /// app writes the directory only when it has to.
-  static String signature(UserEntity user) {
-    final entry = forUser(user);
-    if (entry == null) return 'none';
-    return '${entry['name']}|${entry['publicId']}|${entry['profileUrl']}';
-  }
-
-  static Map<String, dynamic>? forUser(UserEntity user) {
-    final name = user.name.trim();
-    if (user.uid.isEmpty || !user.discoverable) return null;
-    if (name.isEmpty || user.publicId.length != 8) return null;
-    return <String, dynamic>{
-      'uid': user.uid,
-      'name': name.length > 80 ? name.substring(0, 80) : name,
-      'nameLower': (name.length > 80 ? name.substring(0, 80) : name).toLowerCase(),
-      'publicId': user.publicId,
-      'profileUrl': user.profileUrl,
-    };
-  }
-}
-).hasMatch(idCandidate)
-        && RegExp(r'^[0-9\\s#-]+
-  /// Converts Arabic-Indic and extended Arabic-Indic digits to 0-9, so an ID typed
-  /// on an Arabic keyboard still matches. Uses code points, not Arabic literals.
-  static String _asciiDigits(String value) {
-    final buffer = StringBuffer();
-    for (final unit in value.runes) {
-      if (unit >= 0x0660 && unit <= 0x0669) {
-        buffer.writeCharCode(0x30 + unit - 0x0660);
-      } else if (unit >= 0x06F0 && unit <= 0x06F9) {
-        buffer.writeCharCode(0x30 + unit - 0x06F0);
-      } else {
-        buffer.writeCharCode(unit);
-      }
-    }
-    return buffer.toString();
-  }
-}
-
-/// The public directory entry of a user (`userDirectory/{uid}`): the only profile
-/// data that name-based user discovery can see. Returns null when the user must
-/// not be listed: they hid themselves, or have no name / ID yet.
-class UserDirectoryEntry {
-  UserDirectoryEntry._();
-
-  /// Changes whenever the published entry would change (or stop existing), so the
-  /// app writes the directory only when it has to.
-  static String signature(UserEntity user) {
-    final entry = forUser(user);
-    if (entry == null) return 'none';
-    return '${entry['name']}|${entry['publicId']}|${entry['profileUrl']}';
-  }
-
-  static Map<String, dynamic>? forUser(UserEntity user) {
-    final name = user.name.trim();
-    if (user.uid.isEmpty || !user.discoverable) return null;
-    if (name.isEmpty || user.publicId.length != 8) return null;
-    return <String, dynamic>{
-      'uid': user.uid,
-      'name': name.length > 80 ? name.substring(0, 80) : name,
-      'nameLower': (name.length > 80 ? name.substring(0, 80) : name).toLowerCase(),
-      'publicId': user.publicId,
-      'profileUrl': user.profileUrl,
-    };
-  }
-}
-).hasMatch(text)) {
+    final idCandidate = text.replaceAll(' ', '').replaceAll('#', '').replaceAll('-', '').replaceAll('\t', '');
+    final onlyIdCharacters = text.runes.every((unit) =>
+        (unit >= 0x30 && unit <= 0x39) || unit == 0x20 || unit == 0x23 || unit == 0x2D || unit == 0x09);
+    final eightDigits = idCandidate.length == 8 &&
+        idCandidate.codeUnits.every((unit) => unit >= 0x30 && unit <= 0x39);
+    if (eightDigits && onlyIdCharacters) {
       return UserSearchQuery._(idCandidate, idCandidate);
     }
     return UserSearchQuery._(text.toLowerCase(), null);
