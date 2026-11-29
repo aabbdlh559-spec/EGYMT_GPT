@@ -100,7 +100,7 @@ class UserSearchQuery {
     final text = _asciiDigits(input.trim());
     // Accept an ID pasted with common visual separators, while not treating
     // arbitrary names containing digits as an ID lookup.
-    final idCandidate = text.replaceAll(RegExp(r'[\\s#-]'), '');
+    final idCandidate = text.replaceAll(RegExp(r'[\s#-]'), '');
     if (RegExp(r'^[0-9]{8}
   /// Converts Arabic-Indic and extended Arabic-Indic digits to 0-9, so an ID typed
   /// on an Arabic keyboard still matches. Uses code points, not Arabic literals.
