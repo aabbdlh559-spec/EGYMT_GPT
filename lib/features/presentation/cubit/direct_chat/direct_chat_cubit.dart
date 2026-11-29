@@ -149,6 +149,7 @@ class DirectChatCubit extends Cubit<DirectChatState> {
   Future<DirectChatError?> sendMedia({
     required String content,
     required String type,
+    required String previewText,
   }) async {
     final chatId = _chatId;
     if (chatId == null) return DirectChatError.notReady;
@@ -164,6 +165,7 @@ class DirectChatCubit extends Cubit<DirectChatState> {
         senderName: myName,
         content: content,
         type: type,
+        previewText: previewText,
         time: Timestamp.now(),
       );
       setTyping(false);
