@@ -14,6 +14,7 @@ import 'package:self_host_group_chat_app/features/domain/entities/user_entity.da
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/friends_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/groups_page.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/message_notifications_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/customTabBar.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
@@ -41,6 +42,60 @@ class _HomePageState extends State<HomePage> {
 
   int _currentPageIndex = 0;
   bool _isSearch = false;
+
+  Widget _messageNotificationsButton() {
+    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
+    final chats = FirebaseFirestore.instance
+        .collection('directChats')
+        .where('members', arrayContains: widget.uid)
+        .snapshots();
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: chats,
+      builder: (context, snapshot) {
+        var count = 0;
+        if (snapshot.hasData) {
+          count = snapshot.data!.docs.where((doc) {
+            final data = doc.data();
+            final message = data['lastMessage'];
+            return data['lastSenderId'] != widget.uid &&
+                message is String &&
+                message.trim().isNotEmpty;
+          }).length;
+        }
+        return IconButton(
+          tooltip: isArabic ? 'الإشعارات' : 'Notifications',
+          onPressed: () => push(
+            context: context,
+            widget: MessageNotificationsPage(uid: widget.uid),
+          ),
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(Icons.notifications_none),
+              if (count > 0)
+                PositionedDirectional(
+                  top: -3,
+                  end: -5,
+                  child: Container(
+                    constraints: BoxConstraints(minWidth: 17, minHeight: 17),
+                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: egOrange,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      count > 9 ? '9+' : '$count',
+                      style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   Widget _gamesComingSoonPage() {
     final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
@@ -121,6 +176,7 @@ class _HomePageState extends State<HomePage> {
               )
             : EgymtLogo(size: 30, showWordmark: true),
         actions: [
+          _messageNotificationsButton(),
           IconButton(
             tooltip: _isSearch ? AppLocalizations.of(context)!.dcCloseSearch : AppLocalizations.of(context)!.searchHint,
             icon: Icon(_isSearch ? Icons.close : Icons.search),
