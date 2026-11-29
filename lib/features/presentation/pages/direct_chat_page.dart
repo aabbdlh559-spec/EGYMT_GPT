@@ -386,56 +386,68 @@ class _DirectChatViewState extends State<_DirectChatView> {
     final time = message.time == null ? "" : formatClock(context, message.time!.toDate());
     final textColor = isMe ? Colors.black : egText;
     final subColor = isMe ? Colors.black54 : egMuted;
+    final alignment = isMe ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart;
 
     return Align(
-      alignment: isMe ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: GestureDetector(
-        onLongPress: () => _showActions(message, state),
-        child: Container(
-          margin: EdgeInsets.symmetric(vertical: 4),
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
-          decoration: BoxDecoration(
-            color: isMe ? egOrange : egSurface,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if ((message.forwardedFrom ?? '').isNotEmpty)
-                Padding(
-                  padding: EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    context.l10n.dcForwardedFrom(message.forwardedFrom!),
-                    style: TextStyle(color: subColor, fontSize: 11, fontStyle: FontStyle.italic),
-                  ),
+      alignment: alignment,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GestureDetector(
+              onLongPress: () => _showActions(message, state),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+                decoration: BoxDecoration(
+                  color: isMe ? egOrange : egSurface,
+                  borderRadius: BorderRadius.circular(16),
                 ),
-              if (message.replyTo != null) _replyQuote(message, isMe),
-              Text(
-                message.content ?? "",
-                style: TextStyle(color: textColor, fontSize: 15, height: 1.35),
-              ),
-              SizedBox(height: 4),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (message.pinned) ...[
-                    Icon(Icons.push_pin, size: 11, color: subColor),
-                    SizedBox(width: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if ((message.forwardedFrom ?? '').isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          context.l10n.dcForwardedFrom(message.forwardedFrom!),
+                          style: TextStyle(color: subColor, fontSize: 11, fontStyle: FontStyle.italic),
+                        ),
+                      ),
+                    if (message.replyTo != null) _replyQuote(message, isMe),
+                    Text(
+                      message.content ?? "",
+                      style: TextStyle(color: textColor, fontSize: 15, height: 1.35),
+                    ),
+                    SizedBox(height: 4),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (message.pinned) ...[
+                          Icon(Icons.push_pin, size: 11, color: subColor),
+                          SizedBox(width: 4),
+                        ],
+                        if (message.edited)
+                          Text("${context.l10n.chatEditedLabel} · ", style: TextStyle(color: subColor, fontSize: 11)),
+                        Text(time, style: TextStyle(color: subColor, fontSize: 11)),
+                        if (isMe) ...[
+                          SizedBox(width: 4),
+                          _statusIcon(message, id, state),
+                        ],
+                      ],
+                    ),
                   ],
-                  if (message.edited)
-                    Text("${context.l10n.chatEditedLabel} · ", style: TextStyle(color: subColor, fontSize: 11)),
-                  Text(time, style: TextStyle(color: subColor, fontSize: 11)),
-                  if (isMe) ...[
-                    SizedBox(width: 4),
-                    _statusIcon(message, id, state),
-                  ],
-                ],
+                ),
               ),
-              _directReactionBar(message),
-            ],
-          ),
+            ),
+            Align(
+              alignment: alignment,
+              child: _directReactionBar(message),
+            ),
+          ],
         ),
       ),
     );
