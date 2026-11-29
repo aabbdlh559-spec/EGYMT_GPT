@@ -107,7 +107,9 @@ service cloud.firestore {
         // A member can read the roster; a non-member can read only their own
         // membership document so the join flow can safely detect an existing role.
         allow read: if isGroupMember(groupId)
-          || (signedIn() && request.auth.uid == memberId);
+          // Collection-group membership lookups are constrained by uid.
+          // Authorize only documents whose stored uid is the signed-in user.
+          || (signedIn() && resource.data.uid == request.auth.uid);
 
         // The owner creates the initial owner record. New members are added
         // only by a group moderator after their request has been approved.
