@@ -177,7 +177,7 @@ class FirebaseRemoteDataSourceImpl implements FirebaseRemoteDataSource {
         .collection("messages");
 
     //MessageId
-    final messageId = messagesRef.doc().id;
+    final messageId = textMessageEntity.messageId ?? messagesRef.doc().id;
 
     final newMessage = TextMessageModel(
       content: textMessageEntity.content,
@@ -253,7 +253,7 @@ class FirebaseRemoteDataSourceImpl implements FirebaseRemoteDataSource {
           .orderBy('time')
           .snapshots();
     } else {
-      messageStream = messagesRef.orderBy('time').snapshots();
+      messageStream = messagesRef.orderBy('time').snapshots(includeMetadataChanges: true);
     }
     yield* messageStream.map((querySnap) => querySnap.docs
         .map((queryDoc) => TextMessageModel.fromSnapshot(queryDoc))
