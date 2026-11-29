@@ -270,7 +270,7 @@ service cloud.firestore {
           && request.resource.data.content.size() > 0
           && request.resource.data.content.size() <= 4000
           && request.resource.data.time is timestamp
-          && request.resource.data.type == 'TEXT'
+          && request.resource.data.type in ['TEXT', 'IMAGE', 'AUDIO']
           && (get(/databases/$(database)/documents/groups/$(groupId)).data.readOnly != true
             || isGroupModerator(groupId));
         // A member may edit or delete only their own group messages.
@@ -420,7 +420,7 @@ service cloud.firestore {
           && request.resource.data.content.size() > 0
           && request.resource.data.content.size() <= 4000
           && request.resource.data.time is timestamp
-          && request.resource.data.type == 'TEXT'
+          && request.resource.data.type in ['TEXT', 'IMAGE', 'AUDIO']
           && request.resource.data.status == 'SENT'
           && request.resource.data.edited == false
           && request.resource.data.pinned == false
