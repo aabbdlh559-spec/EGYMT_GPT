@@ -111,7 +111,10 @@ void main() {
         of: find.text('Group joined'),
         matching: find.byType(SingleItemGroupWidget),
       );
-      await tester.tap(find.descendant(of: tile, matching: find.byType(PopupMenuButton<String>)));
+      await tester.tap(find.descendant(
+          of: tile,
+          matching: find.byWidgetPredicate((widget) => widget is PopupMenuButton<String>),
+        ));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Leave group'));
       await tester.pumpAndSettle();
