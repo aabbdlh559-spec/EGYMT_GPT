@@ -131,7 +131,7 @@
   "profileCopyId": "Copy ID",
   "profileIdCopied": "ID copied",
   "profileUsernameHint": "Username",
-  "profileStatusHint": "Status",
+  "profileStatusHint": "Bio / Status",
   "profileNameInvalid": "The name is required and must be 40 characters or fewer.",
   "profileSaved": "Profile updated",
   "profileSaveFailed": "Could not save the profile. Check your connection.",
