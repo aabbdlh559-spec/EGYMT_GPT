@@ -87,6 +87,11 @@ void main() {
       expect(_names(await service.search('me', '33333333')), ['Sara']);
     });
 
+    test('finds IDs pasted with separators or Arabic digits', () async {
+      expect(_names(await service.search('me', '33-333-333')), ['Sara']);
+      expect(_names(await service.search('me', '٣٣٣٣٣٣٣٣')), ['Sara']);
+    });
+
     test('hidden users are not found by name or browsing', () async {
       expect(await service.search('me', 'Gh'), isEmpty);
     });
