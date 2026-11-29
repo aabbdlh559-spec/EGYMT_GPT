@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // EGYMT profile photos, chat images, and voice notes are stored in
+    // Documents/. Reads require authentication; clients may only create new
+    // media files and cannot overwrite or delete uploaded files.
+    match /Documents/{fileName} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.size <= 12 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|audio/.*|application/octet-stream');
+      allow update, delete: if false;
+    }
+  }
+}

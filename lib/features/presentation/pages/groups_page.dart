@@ -45,6 +45,7 @@ class _GroupsPageState extends State<GroupsPage> {
   late final Stream<List<HiddenGroup>> _hidden;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _pinSubscription;
   Set<String> _pinnedGroupIds = <String>{};
+  bool _actionsExpanded = true;
 
   @override
   void initState() {
@@ -208,15 +209,41 @@ class _GroupsPageState extends State<GroupsPage> {
   Widget _actions() {
     final l10n = context.l10n;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 10),
-      child: GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: NeverScrollableScrollPhysics(),
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 2.65,
+      padding: EdgeInsets.fromLTRB(16, 4, 16, 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
+          Align(
+            alignment: Alignment.center,
+            child: IconButton(
+              tooltip: _actionsExpanded
+                  ? (Localizations.localeOf(context).languageCode == 'ar'
+                      ? 'إخفاء الخيارات'
+                      : 'Hide options')
+                  : (Localizations.localeOf(context).languageCode == 'ar'
+                      ? 'إظهار الخيارات'
+                      : 'Show options'),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => setState(() => _actionsExpanded = !_actionsExpanded),
+              icon: AnimatedRotation(
+                turns: _actionsExpanded ? 0 : 0.5,
+                duration: Duration(milliseconds: 220),
+                child: Icon(Icons.keyboard_arrow_up_rounded, color: egText, size: 28),
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: Duration(milliseconds: 220),
+            curve: Curves.easeInOut,
+            child: _actionsExpanded
+                ? GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    childAspectRatio: 2.65,
+                    children: [
           _actionTile(
             icon: Icons.travel_explore,
             title: l10n.groupsDiscoverAction,
@@ -252,6 +279,10 @@ class _GroupsPageState extends State<GroupsPage> {
                 onTap: _showHiddenGroups,
               );
             },
+          ),
+                    ],
+                  )
+                : SizedBox.shrink(),
           ),
         ],
       ),

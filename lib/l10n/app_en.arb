@@ -16,7 +16,6 @@
   "startupCouldNotConnect": "Could not connect",
   "startupCheckConnection": "Check your internet connection and try again.",
   "groupsTab": "Groups",
-  "profileTab": "Profile",
   "accountTitle": "Account",
   "languageSection": "Language",
   "languageEnglish": "English",
@@ -432,5 +431,53 @@
   "privacyDiscoverableTitle": "Appear in user discovery",
   "privacyDiscoverableBody": "When off, people cannot find you by name. Anyone who has your exact user ID can still find you.",
   "privacyDiscoverableOn": "You now appear in user discovery.",
-  "privacyDiscoverableOff": "You are now hidden from user discovery."
+  "privacyDiscoverableOff": "You are now hidden from user discovery.",
+  "mediaImageLabel": "Send image",
+  "mediaVoiceRecordLabel": "Record voice message",
+  "mediaVoiceStopLabel": "Stop and send voice message",
+  "mediaVoiceNotSaved": "The voice recording was not saved",
+  "mediaMicPermission": "Allow microphone access first",
+  "mediaPickFailed": "Could not select image: {error}",
+  "@mediaPickFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaRecordFailed": "Could not record audio: {error}",
+  "@mediaRecordFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaSendFailed": "Could not send media: {error}",
+  "@mediaSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaImageQueued": "Image added to the send queue",
+  "mediaVoiceQueued": "Voice note added to the send queue",
+  "mediaImagePreview": "Image",
+  "mediaVoicePreview": "Voice message",
+  "mediaImageSent": "Image sent",
+  "mediaVoiceSent": "Voice message sent",
+  "mediaBlocked": "You blocked this user. Unblock them first.",
+  "mediaPlaybackFailed": "Could not play the voice message: {error}",
+  "@mediaPlaybackFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaNotSent": "Message not sent",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "No new messages",
+  "profilePhotoCropTitle": "Crop profile photo"
 }

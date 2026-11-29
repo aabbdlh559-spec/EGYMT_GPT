@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:record/record.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/groups/group_capabilities.dart';
 import 'package:self_host_group_chat_app/features/data/groups/group_permissions.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/group_entity.dart';
@@ -14,6 +19,7 @@ import 'package:self_host_group_chat_app/features/presentation/cubit/group/group
 import 'package:self_host_group_chat_app/features/presentation/pages/group_management_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/public_user_profile_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/media_message_content.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -31,6 +37,9 @@ class _SingleChatPageState extends State<SingleChatPage> {
   ReplyPreview? _replyTo;
   TextMessageEntity? _editing;
   bool _sending = false;
+  bool _recordingVoice = false;
+  final ImagePicker _mediaPicker = ImagePicker();
+  final AudioRecorder _voiceRecorder = AudioRecorder();
   final Map<String, Stream<DocumentSnapshot<Map<String, dynamic>>>> _memberProfileStreams = {};
 
   @override
@@ -49,6 +58,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
     _messageController.removeListener(_onComposerChanged);
     _messageController.dispose();
     _scrollController.dispose();
+    unawaited(_voiceRecorder.dispose());
     super.dispose();
   }
 
@@ -137,6 +147,92 @@ class _SingleChatPageState extends State<SingleChatPage> {
     );
   }
 
+  Future<void> _pickAndSendImage() async {
+    if (_sending || _recordingVoice) return;
+    try {
+      final picked = await _mediaPicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 82,
+        maxWidth: 1600,
+      );
+      if (picked == null || !mounted) return;
+      await _sendMediaFile(File(picked.path), 'IMAGE');
+    } catch (error) {
+      _showMessage(context.l10n.mediaPickFailed(error.toString()));
+    }
+  }
+
+  Future<void> _toggleVoiceRecording() async {
+    if (_sending) return;
+    try {
+      if (_recordingVoice) {
+        final path = await _voiceRecorder.stop();
+        if (mounted) setState(() => _recordingVoice = false);
+        if (path == null || path.isEmpty) {
+          _showMessage(context.l10n.mediaVoiceNotSaved);
+          return;
+        }
+        await _sendMediaFile(File(path), 'AUDIO');
+        return;
+      }
+
+      final allowed = await _voiceRecorder.hasPermission();
+      if (!allowed) {
+        _showMessage(context.l10n.mediaMicPermission);
+        return;
+      }
+      final directory = await getTemporaryDirectory();
+      final path = '${directory.path}/egymt_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      await _voiceRecorder.start(
+        const RecordConfig(encoder: AudioEncoder.aacLc),
+        path: path,
+      );
+      if (mounted) setState(() => _recordingVoice = true);
+    } catch (error) {
+      if (mounted) setState(() => _recordingVoice = false);
+      _showMessage(context.l10n.mediaRecordFailed(error.toString()));
+    }
+  }
+
+  Future<void> _sendMediaFile(File file, String type) async {
+    if (_sending) return;
+    setState(() => _sending = true);
+    try {
+      final url = await StorageProviderRemoteDataSource.uploadFile(file: file);
+      final channelId = widget.singleChatEntity.groupId;
+      final messageId = FirebaseFirestore.instance
+          .collection('groupChatChannel')
+          .doc(channelId)
+          .collection('messages')
+          .doc()
+          .id;
+      final error = await context.read<ChatCubit>().sendTextMessage(
+        channelId: channelId,
+        textMessageEntity: TextMessageEntity(
+          messageId: messageId,
+          time: Timestamp.now(),
+          senderId: widget.singleChatEntity.uid,
+          senderName: widget.singleChatEntity.username,
+          content: url,
+          type: type,
+        ),
+      );
+      if (error != null) throw StateError(error);
+      unawaited(context.read<GroupCubit>().updateGroup(
+        groupEntity: GroupEntity(
+          groupId: channelId,
+          lastMessage: type == 'IMAGE' ? context.l10n.mediaImagePreview : context.l10n.mediaVoicePreview,
+          creationTime: Timestamp.now(),
+        ),
+      ));
+      _showMessage(type == 'IMAGE' ? context.l10n.mediaImageQueued : context.l10n.mediaVoiceQueued);
+    } catch (error) {
+      _showMessage(context.l10n.mediaSendFailed(error.toString()));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   Widget _sendMessageTextField() {
     final hasText = _messageController.text.trim().isNotEmpty;
     return SafeArea(
@@ -150,6 +246,17 @@ class _SingleChatPageState extends State<SingleChatPage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
+            IconButton(
+              tooltip: context.l10n.mediaImageLabel,
+              onPressed: _sending || _recordingVoice ? null : _pickAndSendImage,
+              icon: Icon(Icons.image_outlined, color: egOrange),
+            ),
+            IconButton(
+              tooltip: _recordingVoice ? context.l10n.mediaVoiceStopLabel : context.l10n.mediaVoiceRecordLabel,
+              onPressed: _sending ? null : _toggleVoiceRecording,
+              icon: Icon(_recordingVoice ? Icons.stop_circle : Icons.mic_none,
+                  color: _recordingVoice ? egError : egOrange),
+            ),
             Expanded(
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 16),
@@ -452,7 +559,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
               ),
             ),
             SizedBox(width: 3),
-            Text('لم يتم إرسال الرسالة', style: TextStyle(color: egError, fontSize: 10)),
+            Text(context.l10n.mediaNotSent, style: TextStyle(color: egError, fontSize: 10)),
           ],
         ),
       );
@@ -559,10 +666,18 @@ class _SingleChatPageState extends State<SingleChatPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (message.replyTo != null) _replyQuote(message.replyTo!, isMe),
-                      Text(
-                        text,
-                        style: TextStyle(color: isMe ? Colors.black : egText, fontSize: 15, height: 1.35),
-                      ),
+                      if (message.type == 'IMAGE' || message.type == 'AUDIO')
+                        MediaMessageContent(
+                          type: message.type ?? '',
+                          url: text,
+                          foreground: isMe ? Colors.black : egText,
+                          accent: isMe ? Colors.black : egOrange,
+                        )
+                      else
+                        Text(
+                          text,
+                          style: TextStyle(color: isMe ? Colors.black : egText, fontSize: 15, height: 1.35),
+                        ),
                       SizedBox(height: 4),
                       Row(
                         mainAxisSize: MainAxisSize.min,

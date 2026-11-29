@@ -32,6 +32,9 @@ dependencies:
   lottie: ^1.1.0
   image_picker: ^0.8.4
   image_cropper: ^8.0.2
+  record: ^6.0.0
+  audioplayers: ^6.1.0
+  path_provider: ^2.1.5
   bubble: ^1.2.1
   cupertino_icons: ^1.0.3
 

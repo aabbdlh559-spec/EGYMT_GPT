@@ -94,6 +94,43 @@ class DirectChatService {
     await batch.commit().timeout(sendTimeout);
   }
 
+  /// Sends an uploaded image or voice note as a media message.
+  /// The URL is stored in the existing content field to keep old TEXT documents
+  /// and message parsing backwards-compatible.
+  Future<void> sendMedia({
+    required String chatId,
+    required String messageId,
+    required String senderId,
+    required String senderName,
+    required String content,
+    required String type,
+    required String previewText,
+    required Timestamp time,
+  }) async {
+    if (content.trim().isEmpty || previewText.trim().isEmpty || !['IMAGE', 'AUDIO'].contains(type)) {
+      throw ArgumentError('Invalid media message');
+    }
+    final chatRef = _chatRef(chatId);
+    final messageRef = chatRef.collection('messages').doc(messageId);
+    final message = TextMessageModel(
+      messageId: messageId,
+      senderId: senderId,
+      senderName: senderName,
+      content: content.trim(),
+      type: type,
+      time: time,
+    ).toDirectDocument();
+
+    final batch = _firestore.batch();
+    batch.set(messageRef, message);
+    batch.update(chatRef, {
+      'lastMessage': previewText.trim(),
+      'lastTime': time,
+      'lastSenderId': senderId,
+    });
+    await batch.commit().timeout(sendTimeout);
+  }
+
   /// Edits the text of a message. The rules allow this only for the sender.
   Future<void> editMessage({
     required String chatId,

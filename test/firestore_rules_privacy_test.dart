@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 String _block(String rules, String path) {
   final start = rules.indexOf('match $path');
   expect(start, greaterThanOrEqualTo(0), reason: 'missing rules for $path');
-  final open = rules.indexOf('{', start);
+  final lineEnd = rules.indexOf('\n', start);
+  final open = rules.lastIndexOf('{', lineEnd < 0 ? rules.length : lineEnd);
   var depth = 0;
   for (var i = open; i < rules.length; i++) {
     if (rules[i] == '{') depth++;
@@ -62,6 +63,11 @@ void main() {
       test('groups cannot be deleted from the client', () {
         final block = _block(rules, '/groups/{groupId}');
         expect(block, contains('allow delete: if false'));
+      });
+
+      test('chat message rules accept only the supported text and media types', () {
+        expect(rules, contains("type in ['TEXT', 'IMAGE', 'AUDIO']"));
+        expect(rules, isNot(contains("request.resource.data.type == 'TEXT'")));
       });
 
       test('private groups are readable only by their members', () {

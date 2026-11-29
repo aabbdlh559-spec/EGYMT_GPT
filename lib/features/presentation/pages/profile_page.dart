@@ -73,14 +73,14 @@ class _ProfilePageState extends State<ProfilePage> {
         compressQuality: 90,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'قص صورة البروفايل',
+            toolbarTitle: l10n.profilePhotoCropTitle,
             toolbarColor: egCharcoal,
             toolbarWidgetColor: egOrange,
             activeControlsWidgetColor: egOrange,
             lockAspectRatio: true,
           ),
           IOSUiSettings(
-            title: 'قص صورة البروفايل',
+            title: l10n.profilePhotoCropTitle,
             aspectRatioLockEnabled: true,
           ),
         ],
@@ -94,6 +94,17 @@ class _ProfilePageState extends State<ProfilePage> {
       // new upload has completed successfully.
       final uploadedUrl = await StorageProviderRemoteDataSource.uploadFile(file: selected);
       if (!mounted) return;
+
+      // Persist the avatar immediately. Previously the UI said the photo was
+      // uploaded, but the user had to press the separate Save button before the
+      // profile URL reached Firestore.
+      final saved = await context.read<UserCubit>().getUpdateUser(
+            user: UserEntity(uid: widget.uid, profileUrl: uploadedUrl),
+          );
+      if (!saved) {
+        throw StateError('The photo uploaded but the profile URL could not be saved');
+      }
+      if (!mounted) return;
       setState(() {
         _image = selected;
         _profileUrl = uploadedUrl;
@@ -104,7 +115,9 @@ class _ProfilePageState extends State<ProfilePage> {
       print('[EGYMT profile] image selection/upload failed: $error');
       if (!mounted) return;
       setState(() => _uploadingImage = false);
-      _snack(l10n.profilePhotoFailed);
+      final detail = error.toString();
+      final shortDetail = detail.length > 110 ? detail.substring(0, 110) : detail;
+      _snack('${l10n.profilePhotoFailed}: $shortDetail');
     }
   }
 

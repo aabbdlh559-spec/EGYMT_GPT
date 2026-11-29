@@ -145,6 +145,37 @@ class DirectChatCubit extends Cubit<DirectChatState> {
     return null;
   }
 
+  /// Sends media after it has been uploaded to shared storage.
+  Future<DirectChatError?> sendMedia({
+    required String content,
+    required String type,
+    required String previewText,
+  }) async {
+    final chatId = _chatId;
+    if (chatId == null) return DirectChatError.notReady;
+    if (content.trim().isEmpty || !['IMAGE', 'AUDIO'].contains(type)) {
+      return DirectChatError.sendFailed;
+    }
+    final messageId = service.newMessageId(chatId);
+    try {
+      await service.sendMedia(
+        chatId: chatId,
+        messageId: messageId,
+        senderId: myUid,
+        senderName: myName,
+        content: content,
+        type: type,
+        previewText: previewText,
+        time: Timestamp.now(),
+      );
+      setTyping(false);
+      return null;
+    } catch (error) {
+      print('Sending direct media failed: $error');
+      return DirectChatError.sendFailed;
+    }
+  }
+
   /// Retries the same document id, avoiding duplicate messages.
   Future<DirectChatError?> retry(String messageId) async {
     final chatId = _chatId;
