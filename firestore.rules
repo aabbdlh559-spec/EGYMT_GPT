@@ -264,7 +264,7 @@ service cloud.firestore {
           );
         allow create: if isGroupMember(groupId)
           && request.resource.data.senderId == request.auth.uid
-          && !blockedEitherWay()
+          // Group posts remain available; block rules apply to private chats only.
           && request.resource.data.messageId == messageId
           && request.resource.data.content is string
           && request.resource.data.content.size() > 0
