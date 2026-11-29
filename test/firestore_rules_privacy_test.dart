@@ -64,6 +64,11 @@ void main() {
         expect(block, contains('allow delete: if false'));
       });
 
+      test('chat message rules accept only the supported text and media types', () {
+        expect(rules, contains("type in ['TEXT', 'IMAGE', 'AUDIO']"));
+        expect(rules, isNot(contains("request.resource.data.type == 'TEXT'")));
+      });
+
       test('private groups are readable only by their members', () {
         final block = _block(rules, '/groups/{groupId}');
         expect(block, contains("resource.data.joinMode == 'approval'"));
