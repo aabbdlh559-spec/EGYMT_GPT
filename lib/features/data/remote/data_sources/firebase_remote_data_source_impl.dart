@@ -192,6 +192,9 @@ class FirebaseRemoteDataSourceImpl implements FirebaseRemoteDataSource {
       edited: false,
       pinned: false,
     ).toDocument();
+    // Use server time so messages are not filtered out by joinedAt when a
+    // device clock is behind the server clock.
+    newMessage['time'] = FieldValue.serverTimestamp();
 
     await messagesRef.doc(messageId).set(newMessage);
   }
