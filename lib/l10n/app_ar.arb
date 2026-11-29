@@ -336,29 +336,29 @@
   "mediaVoiceStopLabel": "إيقاف وإرسال التسجيل",
   "mediaVoiceNotSaved": "لم يتم حفظ التسجيل الصوتي",
   "mediaMicPermission": "اسمح للتطبيق باستخدام الميكروفون أولًا",
-  "mediaPickFailed": "تعذر اختيار الصورة: {error}"
-  "@mediaPickFailed": {,
-    "placeholders": {,
-      "error": {,
-        "type": "String",
-      },
-    },
+  "mediaPickFailed": "تعذر اختيار الصورة: {error}",
+  "@mediaPickFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
-  "mediaRecordFailed": "تعذر تسجيل الصوت: {error}"
-  "@mediaRecordFailed": {,
-    "placeholders": {,
-      "error": {,
-        "type": "String",
-      },
-    },
+  "mediaRecordFailed": "تعذر تسجيل الصوت: {error}",
+  "@mediaRecordFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
-  "mediaSendFailed": "تعذر إرسال الوسائط: {error}"
-  "@mediaSendFailed": {,
-    "placeholders": {,
-      "error": {,
-        "type": "String",
-      },
-    },
+  "mediaSendFailed": "تعذر إرسال الوسائط: {error}",
+  "@mediaSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "mediaImageQueued": "تمت إضافة الصورة إلى الإرسال",
   "mediaVoiceQueued": "تمت إضافة التسجيل إلى الإرسال",
@@ -367,13 +367,13 @@
   "mediaImageSent": "تم إرسال الصورة",
   "mediaVoiceSent": "تم إرسال الرسالة الصوتية",
   "mediaBlocked": "أنت حاظر هذا المستخدم. ألغِ الحظر أولًا.",
-  "mediaPlaybackFailed": "تعذر تشغيل الرسالة الصوتية: {error}"
-  "@mediaPlaybackFailed": {,
-    "placeholders": {,
-      "error": {,
-        "type": "String",
-      },
-    },
+  "mediaPlaybackFailed": "تعذر تشغيل الرسالة الصوتية: {error}",
+  "@mediaPlaybackFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "mediaNotSent": "لم يتم إرسال الرسالة"
 }
