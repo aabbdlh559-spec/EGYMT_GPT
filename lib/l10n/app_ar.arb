@@ -375,5 +375,7 @@
       }
     }
   },
-  "mediaNotSent": "لم يتم إرسال الرسالة"
+  "mediaNotSent": "لم يتم إرسال الرسالة",
+  "notificationsTitle": "الإشعارات",
+  "notificationsEmpty": "لا توجد رسائل جديدة"
 }
