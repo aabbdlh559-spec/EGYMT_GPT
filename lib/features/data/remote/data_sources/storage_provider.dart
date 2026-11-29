@@ -20,9 +20,9 @@ class StorageProviderRemoteDataSource {
   /// Existing Firebase Storage upload, kept for profile avatars until avatar
   /// migration is implemented separately.
   static Future<String> uploadFile({required File file}) async {
-    if (!await file.exists()) throw StateError('الملف المحدد غير موجود على الجهاز');
+    if (!await file.exists()) throw StateError('The selected file does not exist on this device');
     final length = await file.length();
-    if (length == 0) throw StateError('الملف المحدد فارغ');
+    if (length == 0) throw StateError('The selected file is empty');
     final originalName = getNameOnly(file.path);
     final extension = originalName.contains('.') ? originalName.split('.').last.toLowerCase() : '';
     final contentType = _contentType(extension);
@@ -34,12 +34,12 @@ class StorageProviderRemoteDataSource {
         uploadTimeout,
         onTimeout: () async {
           await task.cancel();
-          throw TimeoutException('انتهت مهلة رفع الملف بعد 90 ثانية');
+          throw TimeoutException('File upload timed out after 90 seconds');
         },
       );
       return await snapshot.ref.getDownloadURL().timeout(
         const Duration(seconds: 20),
-        onTimeout: () => throw TimeoutException('تم رفع الملف لكن تعذر الحصول على رابط التنزيل'),
+        onTimeout: () => throw TimeoutException('File uploaded but its download URL could not be retrieved'),
       );
     } on FirebaseException {
       rethrow;
@@ -54,21 +54,21 @@ class StorageProviderRemoteDataSource {
     required String channelId,
     required String channelType,
   }) async {
-    if (!await file.exists()) throw StateError('الملف المحدد غير موجود على الجهاز');
+    if (!await file.exists()) throw StateError('The selected file does not exist on this device');
     final size = await file.length();
-    if (size <= 0) throw StateError('الملف المحدد فارغ');
-    if (size > _maxBytes) throw StateError('حجم الملف يتجاوز 50 ميجابايت');
+    if (size <= 0) throw StateError('The selected file is empty');
+    if (size > _maxBytes) throw StateError('File size exceeds 50 MB');
 
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) throw StateError('يجب تسجيل الدخول قبل إرسال الوسائط');
+    if (user == null) throw StateError('Sign in before sending media');
     final idToken = await user.getIdToken();
-    if (idToken == null || idToken.isEmpty) throw StateError('تعذر التحقق من حسابك');
+    if (idToken == null || idToken.isEmpty) throw StateError('Could not verify your account');
 
     final fileName = getNameOnly(file.path);
     final extension = fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
     final contentType = _contentType(extension);
     if (!contentType.startsWith('image/') && !contentType.startsWith('audio/')) {
-      throw StateError('نوع الملف غير مدعوم للرفع');
+      throw StateError('This file type is not supported for upload');
     }
 
     final client = http.Client();
@@ -91,12 +91,12 @@ class StorageProviderRemoteDataSource {
       ).timeout(const Duration(seconds: 30));
       final createBody = jsonDecode(createResponse.body);
       if (createResponse.statusCode < 200 || createResponse.statusCode >= 300) {
-        throw StateError('تعذر تجهيز رابط الرفع: ${createBody['error'] ?? createResponse.statusCode}');
+        throw StateError('Could not prepare upload URL: ${createBody['error'] ?? createResponse.statusCode}');
       }
       final signedUrl = createBody['signedUrl'] as String?;
       final path = createBody['path'] as String?;
       if (signedUrl == null || signedUrl.isEmpty || path == null || path.isEmpty) {
-        throw StateError('رد رابط الرفع غير مكتمل');
+        throw StateError('Upload URL response is incomplete');
       }
 
       final request = http.StreamedRequest('PUT', Uri.parse(signedUrl));
@@ -110,7 +110,7 @@ class StorageProviderRemoteDataSource {
       final response = await responseFuture.timeout(const Duration(minutes: 4));
       final responseBody = await response.stream.bytesToString();
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw StateError('فشل رفع الملف إلى التخزين (${response.statusCode}): $responseBody');
+        throw StateError('Storage upload failed (${response.statusCode}): $responseBody');
       }
       return '$mediaPrefix$path';
     } finally {
@@ -128,9 +128,9 @@ class StorageProviderRemoteDataSource {
     if (!content.startsWith(mediaPrefix)) return content;
     final path = content.substring(mediaPrefix.length);
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) throw StateError('يجب تسجيل الدخول لعرض الوسائط');
+    if (user == null) throw StateError('Sign in to view media');
     final idToken = await user.getIdToken();
-    if (idToken == null || idToken.isEmpty) throw StateError('تعذر التحقق من حسابك');
+    if (idToken == null || idToken.isEmpty) throw StateError('Could not verify your account');
 
     final response = await http.post(
       Uri.parse(_functionUrl),
@@ -148,10 +148,10 @@ class StorageProviderRemoteDataSource {
     ).timeout(const Duration(seconds: 30));
     final body = jsonDecode(response.body);
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw StateError('تعذر تجهيز رابط عرض الملف: ${body['error'] ?? response.statusCode}');
+      throw StateError('Could not prepare media viewing URL: ${body['error'] ?? response.statusCode}');
     }
     final signedUrl = body['signedUrl'] as String?;
-    if (signedUrl == null || signedUrl.isEmpty) throw StateError('رابط عرض الملف غير موجود');
+    if (signedUrl == null || signedUrl.isEmpty) throw StateError('Media viewing URL is missing');
     return signedUrl;
   }
 
