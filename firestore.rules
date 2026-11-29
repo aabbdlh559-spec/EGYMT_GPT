@@ -110,9 +110,11 @@ service cloud.firestore {
         // stored uid field lets Firestore prove that query is limited to the
         // signed-in user's own membership documents.
         allow read: if isGroupMember(groupId)
-          || (signedIn()
-            && request.auth.uid == memberId
-            && resource.data.uid == request.auth.uid);
+          // The collection-group query filters by uid == request.auth.uid.
+          // Do not require memberId == uid here: Firestore cannot prove that
+          // path condition for a collection-group query, so the whole query
+          // would be rejected even for the user's own membership documents.
+          || (signedIn() && resource.data.uid == request.auth.uid);
 
         // The owner creates the initial owner record. New members are added
         // only by a group moderator after their request has been approved.
