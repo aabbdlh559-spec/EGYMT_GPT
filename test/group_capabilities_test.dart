@@ -11,7 +11,7 @@ void main() {
       expect(GroupCapabilities.memberRoleChange, isFalse);
       expect(GroupCapabilities.groupEdit, isFalse);
       expect(GroupCapabilities.messageEdit, isFalse);
-      expect(GroupCapabilities.messageDelete, isFalse);
+      expect(GroupCapabilities.messageDelete, isTrue);
     });
 
     test('leaving and deleting are on: they use member self-delete and trusted Cloud Functions', () {
@@ -19,11 +19,12 @@ void main() {
       expect(GroupCapabilities.deleteGroup, isTrue);
     });
 
-    test('unsupported edit and delete controls remain hidden', () {
+    test('unsupported edit controls remain hidden while permitted message deletion is available', () {
       expect(policy.canEditDetails(isOwner: true, role: 'owner'), isFalse);
       expect(policy.canEditDetails(isOwner: false, role: 'moderator'), isFalse);
       expect(policy.canEditMessage(isMine: true), isFalse);
-      expect(policy.canDeleteMessage(isMine: true, isModerator: true), isFalse);
+      expect(policy.canDeleteMessage(isMine: true, isModerator: false), isTrue);
+      expect(policy.canDeleteMessage(isMine: false, isModerator: true), isTrue);
     });
   });
 
@@ -56,7 +57,7 @@ void main() {
     test('the current rules allow roster reads but not member changes', () {
       const policy = GroupActionPolicy();
       expect(policy.listsMembers, isTrue);
-      expect(policy.deletesMessages, isFalse);
+      expect(policy.deletesMessages, isTrue);
       expect(
         policy.canRemoveMember(actorRole: 'owner', targetRole: 'member', isSelf: false),
         isFalse,
