@@ -10,6 +10,7 @@ import 'package:self_host_group_chat_app/features/domain/entities/text_messsage_
 import 'package:self_host_group_chat_app/features/presentation/cubit/chat/chat_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/group/group_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/group_management_page.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/public_user_profile_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
@@ -28,6 +29,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
   ReplyPreview? _replyTo;
   TextMessageEntity? _editing;
   bool _sending = false;
+  final Map<String, Stream<DocumentSnapshot<Map<String, dynamic>>>> _memberProfileStreams = {};
 
   @override
   void initState() {
@@ -297,6 +299,67 @@ class _SingleChatPageState extends State<SingleChatPage> {
     );
   }
 
+  Stream<DocumentSnapshot<Map<String, dynamic>>> _memberProfileStream(String uid) {
+    return _memberProfileStreams.putIfAbsent(
+      uid,
+      () => FirebaseFirestore.instance.collection('users').doc(uid).snapshots(),
+    );
+  }
+
+  Widget _memberSenderHeader(TextMessageEntity message) {
+    final senderUid = (message.senderId ?? '').trim();
+    final fallbackName = (message.senderName ?? '').trim();
+    if (senderUid.isEmpty) {
+      if (fallbackName.isEmpty) return SizedBox.shrink();
+      return Padding(
+        padding: EdgeInsetsDirectional.only(bottom: 4, start: 4, end: 4),
+        child: Text(
+          fallbackName,
+          style: TextStyle(color: egOrangeSoft, fontSize: 12, fontWeight: FontWeight.w700),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsetsDirectional.only(bottom: 4, start: 2, end: 2),
+      child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        stream: _memberProfileStream(senderUid),
+        builder: (context, snapshot) {
+          final data = snapshot.data?.data();
+          final name = (data?['name'] as String? ?? '').trim();
+          final profileUrl = data?['profileUrl'] as String?;
+          final displayName = name.isEmpty
+              ? (fallbackName.isEmpty ? context.l10n.unnamedUser : fallbackName)
+              : name;
+          return InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => PublicUserProfilePage(
+                profileUid: senderUid,
+                currentUid: widget.singleChatEntity.uid,
+              ),
+            )),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                EgymtAvatar(imageUrl: profileUrl, size: 28),
+                SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: egOrangeSoft, fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _messageBubble(TextMessageEntity message) {
     final isMe = message.senderId == widget.singleChatEntity.uid;
     final text = message.content ?? "";
@@ -312,14 +375,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
           child: Column(
             crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: [
-              if (!isMe && (message.senderName ?? "").isNotEmpty)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(bottom: 3, start: 4, end: 4),
-                  child: Text(
-                    message.senderName!,
-                    style: TextStyle(color: egOrangeSoft, fontSize: 12, fontWeight: FontWeight.w700),
-                  ),
-                ),
+              if (!isMe) _memberSenderHeader(message),
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: maxWidth),
                 child: Container(
