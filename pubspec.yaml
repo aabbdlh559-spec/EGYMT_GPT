@@ -29,6 +29,7 @@ dependencies:
   cloud_firestore: ^4.8.0
   cloud_functions: ^4.3.3
   firebase_storage: ^11.2.6
+  http: 1.2.2
   lottie: ^1.1.0
   image_picker: ^0.8.4
   image_cropper: ^8.0.2
