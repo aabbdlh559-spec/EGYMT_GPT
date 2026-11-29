@@ -266,7 +266,9 @@ class _AccountPageState extends State<AccountPage> {
         ? const Color(0xFFFF6A13)
         : choice == EgymtThemeChoice.blue
             ? const Color(0xFF258BFF)
-            : const Color(0xFFF4F4F4);
+            : choice == EgymtThemeChoice.pink
+                ? const Color(0xFFFF4F9A)
+                : const Color(0xFFF4F4F4);
     return Material(
       color: egSurface,
       borderRadius: BorderRadius.circular(14),
@@ -337,6 +339,12 @@ class _AccountPageState extends State<AccountPage> {
           _themeChoiceTile(
             label: isArabic ? 'الأسود والأزرق' : 'Black & Blue',
             choice: EgymtThemeChoice.blue,
+            selected: selected,
+          ),
+          SizedBox(height: 10),
+          _themeChoiceTile(
+            label: isArabic ? 'الأسود والوردي' : 'Black & Pink',
+            choice: EgymtThemeChoice.pink,
             selected: selected,
           ),
         ],
