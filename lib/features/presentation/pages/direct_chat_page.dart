@@ -59,6 +59,7 @@ class _DirectChatView extends StatefulWidget {
 }
 
 class _DirectChatViewState extends State<_DirectChatView> {
+  static const List<String> _directReactionChoices = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
   late final Stream<PresenceData?> _presenceStream =
       PresenceRepository().watch(widget.otherUid);
   final TextEditingController _controller = TextEditingController();
@@ -432,10 +433,105 @@ class _DirectChatViewState extends State<_DirectChatView> {
                   ],
                 ],
               ),
+              _directReactionBar(message),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  CollectionReference<Map<String, dynamic>> _directReactions(String messageId) {
+    final chatId = DirectChatService.chatIdFor(widget.myUid, widget.otherUid);
+    return FirebaseFirestore.instance.collection('directChats').doc(chatId)
+        .collection('messages').doc(messageId).collection('reactions');
+  }
+
+  Future<void> _toggleDirectReaction(String messageId, String emoji) async {
+    if (messageId.isEmpty) return;
+    final ref = _directReactions(messageId).doc(widget.myUid);
+    try {
+      final current = await ref.get();
+      if (current.exists && current.data()?['emoji'] == emoji) {
+        await ref.delete();
+      } else {
+        await ref.set({'uid': widget.myUid, 'emoji': emoji, 'createdAt': FieldValue.serverTimestamp()});
+      }
+    } catch (_) {
+      _showMessage(context.l10n.chatActionFailed);
+    }
+  }
+
+  void _showDirectReactionPicker(String messageId) {
+    if (messageId.isEmpty) return;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: egSurface,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          child: Wrap(
+            alignment: WrapAlignment.spaceEvenly,
+            spacing: 12,
+            runSpacing: 12,
+            children: _directReactionChoices.map((emoji) => InkWell(
+              borderRadius: BorderRadius.circular(28),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _toggleDirectReaction(messageId, emoji);
+              },
+              child: Padding(padding: EdgeInsets.all(10), child: Text(emoji, style: TextStyle(fontSize: 30))),
+            )).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _directReactionBar(TextMessageEntity message) {
+    final messageId = message.messageId ?? '';
+    if (messageId.isEmpty) return SizedBox.shrink();
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: _directReactions(messageId).snapshots(),
+      builder: (context, snapshot) {
+        final counts = <String, int>{};
+        String? mine;
+        for (final doc in snapshot.data?.docs ?? <QueryDocumentSnapshot<Map<String, dynamic>>>[]) {
+          final emoji = doc.data()['emoji'];
+          if (doc.id == widget.myUid && emoji is String) mine = emoji;
+          if (emoji is String && _directReactionChoices.contains(emoji)) counts[emoji] = (counts[emoji] ?? 0) + 1;
+        }
+        return Padding(
+          padding: EdgeInsets.only(top: 3),
+          child: Wrap(
+            spacing: 5,
+            runSpacing: 4,
+            children: [
+              ...counts.entries.map((entry) => InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => _toggleDirectReaction(messageId, entry.key),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: mine == entry.key ? egOrange.withOpacity(0.22) : egSurface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: mine == entry.key ? egOrange : egBorder),
+                  ),
+                  child: Text('${entry.key} ${entry.value}', style: TextStyle(color: egText, fontSize: 12)),
+                ),
+              )),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                constraints: BoxConstraints(minWidth: 30, minHeight: 30),
+                padding: EdgeInsets.zero,
+                tooltip: 'React',
+                icon: Icon(Icons.add_reaction_outlined, size: 19, color: egMuted),
+                onPressed: () => _showDirectReactionPicker(messageId),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
