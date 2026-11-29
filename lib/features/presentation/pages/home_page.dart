@@ -14,9 +14,9 @@ import 'package:self_host_group_chat_app/features/domain/entities/user_entity.da
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/friends_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/groups_page.dart';
-import 'package:self_host_group_chat_app/features/presentation/pages/profile_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/customTabBar.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 
 class HomePage extends StatefulWidget {
   final String uid;
@@ -36,11 +36,40 @@ class _HomePageState extends State<HomePage> {
   List<Widget> get pages => [
         GroupsPage(uid: widget.uid, query: _searchTextController.text),
         FriendsPage(uid: widget.uid, query: _searchTextController.text),
-        ProfilePage(uid: widget.uid),
+        _gamesComingSoonPage(),
       ];
 
   int _currentPageIndex = 0;
   bool _isSearch = false;
+
+  Widget _gamesComingSoonPage() {
+    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(28),
+        child: EgymtCard(
+          padding: EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.sports_esports_outlined, size: 56, color: egOrange),
+              SizedBox(height: 18),
+              Text(
+                isArabic ? 'الألعاب' : 'Games',
+                style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
+              ),
+              SizedBox(height: 12),
+              Text(
+                isArabic ? 'ستتوفر في التحديث الجديد' : 'Coming in the next update',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: egMuted, fontSize: 15, height: 1.5),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -114,7 +143,7 @@ class _HomePageState extends State<HomePage> {
                 labels: [
                   AppLocalizations.of(context)!.groupsTab,
                   AppLocalizations.of(context)!.friendsTab,
-                  AppLocalizations.of(context)!.profileTab,
+                  context.watch<LocaleCubit>().state.languageCode == 'ar' ? 'الألعاب' : 'Games',
                 ],
                 tabClickListener: (index) {
                   setState(() {
