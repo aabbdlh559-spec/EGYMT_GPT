@@ -198,8 +198,12 @@ class _SingleChatPageState extends State<SingleChatPage> {
     if (_sending) return;
     setState(() => _sending = true);
     try {
-      final url = await StorageProviderRemoteDataSource.uploadFile(file: file);
       final channelId = widget.singleChatEntity.groupId;
+      final url = await StorageProviderRemoteDataSource.uploadChatMedia(
+        file: file,
+        channelId: channelId,
+        channelType: 'group',
+      );
       final messageId = FirebaseFirestore.instance
           .collection('groupChatChannel')
           .doc(channelId)
@@ -670,6 +674,8 @@ class _SingleChatPageState extends State<SingleChatPage> {
                         MediaMessageContent(
                           type: message.type ?? '',
                           url: text,
+                          channelId: widget.singleChatEntity.groupId,
+                          channelType: 'group',
                           foreground: isMe ? Colors.black : egText,
                           accent: isMe ? Colors.black : egOrange,
                         )
