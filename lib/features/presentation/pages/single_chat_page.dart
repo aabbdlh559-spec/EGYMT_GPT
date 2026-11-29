@@ -559,7 +559,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
               ),
             ),
             SizedBox(width: 3),
-            Text('لم يتم إرسال الرسالة', style: TextStyle(color: egError, fontSize: 10)),
+            Text(context.l10n.mediaNotSent, style: TextStyle(color: egError, fontSize: 10)),
           ],
         ),
       );
