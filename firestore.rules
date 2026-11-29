@@ -35,6 +35,19 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid;
       allow delete: if false;
 
+      // A user's block list is private and writable only by that user.
+      match /blocked/{blockedUid} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && blockedUid != userId
+          && request.resource.data.keys().hasOnly(['blockedUid', 'createdAt'])
+          && request.resource.data.blockedUid == blockedUid
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if signedIn() && request.auth.uid == userId;
+      }
+
       match /hiddenGroups/{groupId} {
         allow read: if signedIn() && request.auth.uid == userId;
         allow create: if signedIn()
@@ -251,6 +264,7 @@ service cloud.firestore {
           );
         allow create: if isGroupMember(groupId)
           && request.resource.data.senderId == request.auth.uid
+          && !blockedEitherWay()
           && request.resource.data.messageId == messageId
           && request.resource.data.content is string
           && request.resource.data.content.size() > 0
@@ -322,6 +336,13 @@ service cloud.firestore {
       function isMember() {
         return signedIn()
           && request.auth.uid in get(/databases/$(database)/documents/directChats/$(chatId)).data.members;
+      }
+
+      function blockedEitherWay() {
+        let members = get(/databases/$(database)/documents/directChats/$(chatId)).data.members;
+        let otherUid = members[0] == request.auth.uid ? members[1] : members[0];
+        return exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(otherUid))
+          || exists(/databases/$(database)/documents/users/$(otherUid)/blocked/$(request.auth.uid));
       }
 
       function validStatusStep(from, to) {
