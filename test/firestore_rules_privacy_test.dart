@@ -54,6 +54,11 @@ void main() {
         expect(block, isNot(contains('phone')));
       });
 
+      test('membership collection-group query is restricted to the signed-in uid', () {
+        final block = _block(rules, '/members/{memberId}');
+        expect(block, contains('resource.data.uid == request.auth.uid'));
+      });
+
       test('groups cannot be deleted from the client', () {
         final block = _block(rules, '/groups/{groupId}');
         expect(block, contains('allow delete: if false'));
