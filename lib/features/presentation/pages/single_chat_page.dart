@@ -158,7 +158,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
       if (picked == null || !mounted) return;
       await _sendMediaFile(File(picked.path), 'IMAGE');
     } catch (error) {
-      _showMessage('تعذر اختيار الصورة: $error');
+      _showMessage(context.l10n.mediaPickFailed(error.toString()));
     }
   }
 
@@ -169,7 +169,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
         final path = await _voiceRecorder.stop();
         if (mounted) setState(() => _recordingVoice = false);
         if (path == null || path.isEmpty) {
-          _showMessage('لم يتم حفظ التسجيل الصوتي');
+          _showMessage(context.l10n.mediaVoiceNotSaved);
           return;
         }
         await _sendMediaFile(File(path), 'AUDIO');
@@ -178,7 +178,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
 
       final allowed = await _voiceRecorder.hasPermission();
       if (!allowed) {
-        _showMessage('اسمح للتطبيق باستخدام الميكروفون أولًا');
+        _showMessage(context.l10n.mediaMicPermission);
         return;
       }
       final directory = await getTemporaryDirectory();
@@ -190,7 +190,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
       if (mounted) setState(() => _recordingVoice = true);
     } catch (error) {
       if (mounted) setState(() => _recordingVoice = false);
-      _showMessage('تعذر تسجيل الصوت: $error');
+      _showMessage(context.l10n.mediaRecordFailed(error.toString()));
     }
   }
 
@@ -221,13 +221,13 @@ class _SingleChatPageState extends State<SingleChatPage> {
       unawaited(context.read<GroupCubit>().updateGroup(
         groupEntity: GroupEntity(
           groupId: channelId,
-          lastMessage: type == 'IMAGE' ? 'صورة' : 'رسالة صوتية',
+          lastMessage: type == 'IMAGE' ? context.l10n.mediaImagePreview : context.l10n.mediaVoicePreview,
           creationTime: Timestamp.now(),
         ),
       ));
-      _showMessage(type == 'IMAGE' ? 'تمت إضافة الصورة إلى الإرسال' : 'تمت إضافة التسجيل إلى الإرسال');
+      _showMessage(type == 'IMAGE' ? context.l10n.mediaImageQueued : context.l10n.mediaVoiceQueued);
     } catch (error) {
-      _showMessage('تعذر إرسال الوسائط: $error');
+      _showMessage(context.l10n.mediaSendFailed(error.toString()));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -247,12 +247,12 @@ class _SingleChatPageState extends State<SingleChatPage> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             IconButton(
-              tooltip: 'إرسال صورة',
+              tooltip: context.l10n.mediaImageLabel,
               onPressed: _sending || _recordingVoice ? null : _pickAndSendImage,
               icon: Icon(Icons.image_outlined, color: egOrange),
             ),
             IconButton(
-              tooltip: _recordingVoice ? 'إيقاف وإرسال التسجيل' : 'تسجيل رسالة صوتية',
+              tooltip: _recordingVoice ? context.l10n.mediaVoiceStopLabel : context.l10n.mediaVoiceRecordLabel,
               onPressed: _sending ? null : _toggleVoiceRecording,
               icon: Icon(_recordingVoice ? Icons.stop_circle : Icons.mic_none,
                   color: _recordingVoice ? egError : egOrange),
