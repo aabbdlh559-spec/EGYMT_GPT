@@ -7,6 +7,7 @@ import 'package:self_host_group_chat_app/features/data/users/user_directory_serv
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/auth/auth_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/locale/locale_cubit.dart';
+import 'package:self_host_group_chat_app/features/presentation/cubit/theme/egymt_theme_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/link_account_dialog.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/profile_page.dart';
@@ -255,6 +256,94 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
+  Widget _themeChoiceTile({
+    required String label,
+    required EgymtThemeChoice choice,
+    required EgymtThemeChoice selected,
+  }) {
+    final active = choice == selected;
+    final accent = choice == EgymtThemeChoice.orange
+        ? const Color(0xFFFF6A13)
+        : choice == EgymtThemeChoice.blue
+            ? const Color(0xFF258BFF)
+            : const Color(0xFFF4F4F4);
+    return Material(
+      color: egSurface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: active ? null : () => context.read<EgymtThemeCubit>().setTheme(choice),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: active ? egOrange : egBorder, width: active ? 1.5 : 1),
+          ),
+          child: Row(
+            children: [
+              Icon(active ? Icons.radio_button_checked : Icons.radio_button_off,
+                  color: active ? egOrange : egMuted, size: 20),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(label, style: TextStyle(
+                  color: active ? egOrange : egText,
+                  fontWeight: FontWeight.w600,
+                )),
+              ),
+              Container(
+                width: 19,
+                height: 19,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF080808),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: egBorder),
+                ),
+              ),
+              SizedBox(width: 5),
+              Container(
+                width: 19,
+                height: 19,
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: egBorder),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _themeCard(Locale locale, EgymtThemeChoice selected) {
+    final isArabic = locale.languageCode == 'ar';
+    return EgymtCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _themeChoiceTile(
+            label: isArabic ? 'الأسود والبرتقالي' : 'Black & Orange',
+            choice: EgymtThemeChoice.orange,
+            selected: selected,
+          ),
+          SizedBox(height: 10),
+          _themeChoiceTile(
+            label: isArabic ? 'الأسود والأبيض' : 'Black & White',
+            choice: EgymtThemeChoice.monochrome,
+            selected: selected,
+          ),
+          SizedBox(height: 10),
+          _themeChoiceTile(
+            label: isArabic ? 'الأسود والأزرق' : 'Black & Blue',
+            choice: EgymtThemeChoice.blue,
+            selected: selected,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _securityCard() {
     final l10n = context.l10n;
     final firebaseUser = FirebaseAuth.instance.currentUser;
@@ -331,6 +420,12 @@ class _AccountPageState extends State<AccountPage> {
                           onTap: () => _changeLanguage('ar'),
                         ),
                       ],
+                    ),
+                    SizedBox(height: 28),
+                    EgymtSectionTitle(locale.languageCode == 'ar' ? 'ألوان التطبيق' : 'App colors'),
+                    SizedBox(height: 10),
+                    BlocBuilder<EgymtThemeCubit, EgymtThemeChoice>(
+                      builder: (context, selectedTheme) => _themeCard(locale, selectedTheme),
                     ),
                     SizedBox(height: 28),
                     EgymtSectionTitle(l10n.securitySection),
