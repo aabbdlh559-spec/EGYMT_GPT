@@ -138,15 +138,22 @@ class DirectChatCubit extends Cubit<DirectChatState> {
     );
     _outbox[outgoing.messageId] = outgoing;
     setTyping(false);
-    return _write(chatId, outgoing);
+    _emitLoaded();
+    // Firestore stores the write locally and syncs it when connectivity returns.
+    // Do not keep the composer waiting for the server acknowledgement.
+    unawaited(_write(chatId, outgoing));
+    return null;
   }
 
-  /// Writes a timed-out message again. Same id, so it cannot be duplicated.
+  /// Retries the same document id, avoiding duplicate messages.
   Future<DirectChatError?> retry(String messageId) async {
     final chatId = _chatId;
     final outgoing = _outbox[messageId];
     if (chatId == null || outgoing == null) return DirectChatError.cannotResend;
-    return _write(chatId, outgoing);
+    _failed.remove(messageId);
+    _emitLoaded();
+    unawaited(_write(chatId, outgoing));
+    return null;
   }
 
   Future<DirectChatError?> _write(String chatId, _Outgoing outgoing) async {
@@ -164,14 +171,16 @@ class DirectChatCubit extends Cubit<DirectChatState> {
       );
       return null;
     } on TimeoutException {
-      // Firestore keeps the write queued. It is marked as failed only in the UI.
-      _failed.add(outgoing.messageId);
+      // A timeout is not a failure: Firestore still owns the offline queued write.
+      // Keep the clock/pending state and let Firestore retry on reconnect.
       _emitLoaded();
       return null;
     } catch (error) {
       print("Sending direct message failed: $error");
-      _outbox.remove(outgoing.messageId);
-      return DirectChatError.sendFailed;
+      // Keep the local copy visible and let the user retry it explicitly.
+      _failed.add(outgoing.messageId);
+      _emitLoaded();
+      return null;
     }
   }
 
@@ -304,9 +313,27 @@ class DirectChatCubit extends Cubit<DirectChatState> {
   void _emitLoaded() {
     final chatId = _chatId;
     if (isClosed || chatId == null) return;
+    final merged = List<TextMessageEntity>.from(_messages);
+    final visibleIds = merged.map((m) => m.messageId).whereType<String>().toSet();
+    for (final entry in _outbox.entries) {
+      if (visibleIds.contains(entry.key)) continue;
+      final outgoing = entry.value;
+      merged.add(TextMessageEntity(
+        messageId: outgoing.messageId,
+        senderId: myUid,
+        senderName: myName,
+        content: outgoing.content,
+        type: 'TEXT',
+        time: outgoing.time,
+        replyTo: outgoing.replyTo,
+        pending: !_failed.contains(entry.key),
+      ));
+    }
+    merged.sort((a, b) => (a.time?.millisecondsSinceEpoch ?? 0)
+        .compareTo(b.time?.millisecondsSinceEpoch ?? 0));
     emit(DirectChatLoaded(
       chatId: chatId,
-      messages: List<TextMessageEntity>.unmodifiable(_messages),
+      messages: List<TextMessageEntity>.unmodifiable(merged),
       otherTyping: _otherTyping,
       failedIds: Set<String>.unmodifiable(_failed),
     ));
