@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:self_host_group_chat_app/features/data/groups/group_capabilities.dart';
 
 void main() {
-  group('with the published rules (default flags)', () {
+  group('with the current firestore.rules capability flags', () {
     const policy = GroupActionPolicy();
 
-    test('every operation that firestore.rules refuses is switched off', () {
-      expect(GroupCapabilities.memberList, isFalse);
+    test('member roster is enabled while unsupported management actions stay off', () {
+      expect(GroupCapabilities.memberList, isTrue);
       expect(GroupCapabilities.memberRemoval, isFalse);
       expect(GroupCapabilities.memberRoleChange, isFalse);
       expect(GroupCapabilities.groupEdit, isFalse);
@@ -19,7 +19,7 @@ void main() {
       expect(GroupCapabilities.deleteGroup, isTrue);
     });
 
-    test('nobody sees edit or delete controls, whatever their role', () {
+    test('unsupported edit and delete controls remain hidden', () {
       expect(policy.canEditDetails(isOwner: true, role: 'owner'), isFalse);
       expect(policy.canEditDetails(isOwner: false, role: 'moderator'), isFalse);
       expect(policy.canEditMessage(isMine: true), isFalse);
@@ -27,7 +27,7 @@ void main() {
     });
   });
 
-  group('once the matching rules are published (flags on)', () {
+  group('once matching management rules are published (flags on)', () {
     const policy = GroupActionPolicy(GroupCapabilitySet(
       groupEdit: true,
       messageEdit: true,
@@ -53,9 +53,9 @@ void main() {
   });
 
   group('member management', () {
-    test('with the published rules nobody can remove members or change roles', () {
+    test('the current rules allow roster reads but not member changes', () {
       const policy = GroupActionPolicy();
-      expect(policy.listsMembers, isFalse);
+      expect(policy.listsMembers, isTrue);
       expect(policy.deletesMessages, isFalse);
       expect(
         policy.canRemoveMember(actorRole: 'owner', targetRole: 'member', isSelf: false),
@@ -67,7 +67,7 @@ void main() {
       );
     });
 
-    test('with the rules published, role permissions still apply', () {
+    test('with member management rules published, role permissions still apply', () {
       const policy = GroupActionPolicy(GroupCapabilitySet(
         memberList: true,
         memberRemoval: true,
