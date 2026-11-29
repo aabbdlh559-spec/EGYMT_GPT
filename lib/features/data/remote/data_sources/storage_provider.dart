@@ -99,7 +99,7 @@ class StorageProviderRemoteDataSource {
         throw StateError('رد رابط الرفع غير مكتمل');
       }
 
-      final request = http.StreamedRequest('POST', Uri.parse(signedUrl));
+      final request = http.StreamedRequest('PUT', Uri.parse(signedUrl));
       request.headers['apikey'] = _publishableKey;
       request.headers['Content-Type'] = contentType;
       request.headers['x-upsert'] = 'false';
