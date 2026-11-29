@@ -289,6 +289,29 @@ service cloud.firestore {
             request.auth.uid == resource.data.senderId
             || isGroupModerator(groupId)
           );
+
+        // Each member may set one reaction per message. Reactions are stored
+        // separately so the original message and its edit permissions stay intact.
+        match /reactions/{userId} {
+          function validReaction() {
+            return request.resource.data.keys().hasOnly(['uid', 'emoji', 'createdAt'])
+              && request.resource.data.uid == request.auth.uid
+              && request.resource.data.emoji in ['👍', '❤️', '😂', '😮', '😢', '🙏']
+              && request.resource.data.createdAt == request.time;
+          }
+
+          allow read: if isGroupMember(groupId);
+          allow create: if isGroupMember(groupId)
+            && request.auth.uid == userId
+            && exists(/databases/$(database)/documents/groupChatChannel/$(groupId)/messages/$(messageId))
+            && validReaction();
+          allow update: if isGroupMember(groupId)
+            && request.auth.uid == userId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'createdAt'])
+            && validReaction();
+          allow delete: if isGroupMember(groupId)
+            && request.auth.uid == userId;
+        }
       }
     }
 
