@@ -30,6 +30,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   PresenceTracker? _presenceTracker;
+  late final Stream<QuerySnapshot<Map<String, dynamic>>> _messageChats;
   StreamSubscription<UserEntity?>? _directorySync;
   TextEditingController _searchTextController = TextEditingController();
   PageController _pageController = PageController(initialPage: 0);
@@ -45,12 +46,8 @@ class _HomePageState extends State<HomePage> {
 
   Widget _messageNotificationsButton() {
     final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
-    final chats = FirebaseFirestore.instance
-        .collection('directChats')
-        .where('members', arrayContains: widget.uid)
-        .snapshots();
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: chats,
+      stream: _messageChats,
       builder: (context, snapshot) {
         var count = 0;
         if (snapshot.hasData) {
@@ -129,6 +126,10 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    _messageChats = FirebaseFirestore.instance
+        .collection('directChats')
+        .where('members', arrayContains: widget.uid)
+        .snapshots();
     // Presence starts only while this signed-in screen is open.
     // Presence writes are refused by the published rules, so the tracker stays off
     // until the flag is enabled (see ProposedRulesFeatures).
