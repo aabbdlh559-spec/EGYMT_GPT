@@ -35,7 +35,22 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> appStarted() async {
     try {
       final auth = FirebaseAuth.instance;
-      User? user = auth.currentUser ?? await auth.authStateChanges().first;
+
+      // Firebase Auth restores its persisted user locally. Emit the signed-in
+      // state immediately so the app can open without waiting for Firestore.
+      // Profile repair is background work and may complete after reconnecting.
+      final cachedUser = auth.currentUser;
+      if (cachedUser != null) {
+        emit(Authenticated(uid: cachedUser.uid));
+        _ensureProfile(cachedUser.uid, email: cachedUser.email).catchError(
+          (Object error) {
+            print('Offline profile sync deferred: $error');
+          },
+        );
+        return;
+      }
+
+      User? user = await auth.authStateChanges().first;
       if (user == null) {
         final credential = await auth.signInAnonymously();
         user = credential.user;
@@ -44,8 +59,12 @@ class AuthCubit extends Cubit<AuthState> {
         emit(UnAuthenticated(reason: 'No user returned by Firebase Auth'));
         return;
       }
-      await _ensureProfile(user.uid, email: user.email);
+
+      // Authentication succeeded; do not hold the first screen on Firestore.
       emit(Authenticated(uid: user.uid));
+      _ensureProfile(user.uid, email: user.email).catchError((Object error) {
+        print('Profile sync deferred until connection is available: $error');
+      });
     } on FirebaseAuthException catch (error) {
       print("Firebase Auth failed [${error.code}]: ${error.message}");
       emit(UnAuthenticated(reason: 'Firebase Auth: ${error.code}'));
