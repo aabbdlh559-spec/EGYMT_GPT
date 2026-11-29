@@ -1,36 +1,21 @@
 import 'package:self_host_group_chat_app/features/data/groups/group_permissions.dart';
 
-/// Group actions that the PUBLISHED Firestore rules (firestore.rules) do not allow.
+/// Group actions controlled by the rules in firestore.rules.
 ///
-/// Each flag stays false until its rule change is approved and published
-/// (see PROPOSED_FIRESTORE_RULES.md and firestore.rules.proposed). While false, the UI
-/// hides the control instead of showing something that would fail.
-///
-/// Confirmed against firestore.rules:
-/// - memberList: members/{id} read is allowed only for the user's own document, so a
-///   query over all members is refused.
-/// - memberRemoval: members/{id} has `allow delete: if false`.
-/// - memberRoleChange: members/{id} update is allowed only for the member's own document,
-///   and only with role equal to their computed role.
-/// - groupEdit: groups/{id} update is allowed only for lastMessage and creationTime.
-/// - messageEdit / messageDelete: groupChatChannel/{id}/messages `allow update, delete: if false`.
-/// - leaveGroup and deleteGroup: done through a member self-delete and trusted Cloud
-///   Functions, not through direct client writes, so they are on (see below).
+/// The group member roster is enabled because the rules grant roster reads to
+/// authenticated group members. Management actions remain disabled until their
+/// corresponding rule changes are deployed and verified.
 class GroupCapabilities {
-  static const bool memberList = false;
+  static const bool memberList = true;
   static const bool memberRemoval = false;
   static const bool memberRoleChange = false;
   static const bool groupEdit = false;
   static const bool messageEdit = false;
   static const bool messageDelete = false;
   // Leaving uses the member's own delete (allowed for non-owners by the rules) and
-  // the `transferOwnership` Cloud Function for owners. Deleting uses the
-  // `deleteGroup` Cloud Function. Both functions are in functions/index.js and
-  // must be deployed; if they are not, the UI shows a failure message and nothing
-  // is changed.
+  // the transferOwnership Cloud Function for owners. Deleting uses deleteGroup.
   static const bool leaveGroup = true;
   static const bool deleteGroup = true;
-  // Activity reads/writes stay hidden until the proposed activity rule is approved.
   static const bool activityLog = false;
 }
 
