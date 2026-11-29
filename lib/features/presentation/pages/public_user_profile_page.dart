@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/direct_chat_page.dart';
+import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 
@@ -43,7 +44,8 @@ class PublicUserProfilePage extends StatelessWidget {
           }
 
           final name = (data['name'] as String? ?? '').trim();
-          final status = (data['status'] as String? ?? '').trim();
+          final rawStatus = (data['status'] as String? ?? '').trim();
+          final status = rawStatus == UserEntity.legacyDefaultStatus ? '' : rawStatus;
           final publicId = (data['publicId'] as String? ?? '').trim();
           final imageUrl = data['profileUrl'] as String?;
           final displayName = name.isEmpty ? (arabic ? 'مستخدم' : 'User') : name;
