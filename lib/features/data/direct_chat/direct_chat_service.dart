@@ -104,9 +104,10 @@ class DirectChatService {
     required String senderName,
     required String content,
     required String type,
+    required String previewText,
     required Timestamp time,
   }) async {
-    if (content.trim().isEmpty || !['IMAGE', 'AUDIO'].contains(type)) {
+    if (content.trim().isEmpty || previewText.trim().isEmpty || !['IMAGE', 'AUDIO'].contains(type)) {
       throw ArgumentError('Invalid media message');
     }
     final chatRef = _chatRef(chatId);
@@ -123,7 +124,7 @@ class DirectChatService {
     final batch = _firestore.batch();
     batch.set(messageRef, message);
     batch.update(chatRef, {
-      'lastMessage': type == 'IMAGE' ? 'صورة' : 'رسالة صوتية',
+      'lastMessage': previewText.trim(),
       'lastTime': time,
       'lastSenderId': senderId,
     });
