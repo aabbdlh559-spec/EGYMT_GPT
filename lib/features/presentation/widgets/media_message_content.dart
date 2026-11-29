@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
-/// Displays media URLs stored in message.content. Existing TEXT messages keep
-/// using their normal text bubble; this widget is only used for IMAGE/AUDIO.
+/// Displays media URLs stored in message.content. Legacy Firebase URLs remain
+/// supported; Supabase object markers are exchanged for short-lived URLs.
 class MediaMessageContent extends StatefulWidget {
   final String type;
   final String url;
+  final String channelId;
+  final String channelType;
   final Color foreground;
   final Color accent;
 
@@ -17,6 +20,8 @@ class MediaMessageContent extends StatefulWidget {
     Key? key,
     required this.type,
     required this.url,
+    required this.channelId,
+    required this.channelType,
     required this.foreground,
     required this.accent,
   }) : super(key: key);
@@ -28,6 +33,9 @@ class MediaMessageContent extends StatefulWidget {
 class _MediaMessageContentState extends State<MediaMessageContent> {
   final AudioPlayer _player = AudioPlayer();
   StreamSubscription<PlayerState>? _playerSubscription;
+  String? _resolvedUrl;
+  bool _urlResolving = false;
+  bool _urlFailed = false;
   bool _playing = false;
   bool _loading = false;
 
@@ -43,25 +51,65 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
         }
       });
     });
+    unawaited(_resolveMediaUrl());
   }
 
   @override
   void didUpdateWidget(covariant MediaMessageContent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.url != widget.url) {
-      _player.stop();
+    if (oldWidget.url != widget.url ||
+        oldWidget.channelId != widget.channelId ||
+        oldWidget.channelType != widget.channelType) {
+      unawaited(_player.stop());
       _playing = false;
+      _resolvedUrl = null;
+      _urlFailed = false;
+      unawaited(_resolveMediaUrl());
+    }
+  }
+
+  Future<void> _resolveMediaUrl() async {
+    if (!widget.url.startsWith(StorageProviderRemoteDataSource.mediaPrefix)) {
+      if (mounted) setState(() {
+        _resolvedUrl = widget.url;
+        _urlResolving = false;
+        _urlFailed = false;
+      });
+      return;
+    }
+    if (mounted) setState(() {
+      _urlResolving = true;
+      _urlFailed = false;
+    });
+    try {
+      final url = await StorageProviderRemoteDataSource.resolveChatMediaUrl(
+        content: widget.url,
+        channelId: widget.channelId,
+        channelType: widget.channelType,
+      );
+      if (!mounted) return;
+      setState(() {
+        _resolvedUrl = url;
+        _urlResolving = false;
+        _urlFailed = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _urlResolving = false;
+        _urlFailed = true;
+      });
     }
   }
 
   Future<void> _toggleAudio() async {
-    if (_loading) return;
+    if (_loading || _resolvedUrl == null) return;
     try {
       if (_playing) {
         await _player.pause();
       } else {
         setState(() => _loading = true);
-        await _player.play(UrlSource(widget.url));
+        await _player.play(UrlSource(_resolvedUrl!));
         if (mounted) setState(() => _loading = false);
       }
     } catch (error) {
@@ -74,6 +122,21 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
     }
   }
 
+  Widget _imageLoading({required double width, required double height}) {
+    if (_urlResolving) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    return SizedBox(
+      width: width,
+      height: height,
+      child: const Center(child: Icon(Icons.broken_image_outlined, size: 34)),
+    );
+  }
+
   @override
   void dispose() {
     _playerSubscription?.cancel();
@@ -84,6 +147,10 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
   @override
   Widget build(BuildContext context) {
     if (widget.type == 'IMAGE') {
+      final imageUrl = _resolvedUrl;
+      if (imageUrl == null || imageUrl.isEmpty) {
+        return _imageLoading(width: 230, height: 150);
+      }
       return GestureDetector(
         onTap: () {
           showDialog<void>(
@@ -93,7 +160,7 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
               insetPadding: const EdgeInsets.all(12),
               child: InteractiveViewer(
                 child: CachedNetworkImage(
-                  imageUrl: widget.url,
+                  imageUrl: imageUrl,
                   fit: BoxFit.contain,
                   placeholder: (_, __) => const SizedBox(
                     height: 180,
@@ -111,7 +178,7 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: CachedNetworkImage(
-            imageUrl: widget.url,
+            imageUrl: imageUrl,
             width: 230,
             height: 190,
             fit: BoxFit.cover,
@@ -137,8 +204,8 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
         children: [
           IconButton(
             visualDensity: VisualDensity.compact,
-            onPressed: _toggleAudio,
-            icon: _loading
+            onPressed: _urlResolving || _resolvedUrl == null ? null : _toggleAudio,
+            icon: _urlResolving || _loading
                 ? SizedBox(
                     width: 20,
                     height: 20,
@@ -149,7 +216,7 @@ class _MediaMessageContentState extends State<MediaMessageContent> {
           ),
           Expanded(
             child: Text(
-              context.l10n.mediaVoicePreview,
+              _urlFailed ? 'تعذر تحميل الملف، أعد فتح المحادثة' : context.l10n.mediaVoicePreview,
               style: TextStyle(color: widget.foreground, fontSize: 14),
             ),
           ),
