@@ -9,7 +9,7 @@
 /// owner's approval), then set the flag to true and release a new build.
 class ProposedRulesFeatures {
   /// Private one-to-one chats (`directChats/{chatId}`).
-  static const bool directChat = false;
+  static const bool directChat = true;
 
   /// Online / last-seen status (`presence/{uid}/sessions/{sessionId}`).
   static const bool presence = false;
