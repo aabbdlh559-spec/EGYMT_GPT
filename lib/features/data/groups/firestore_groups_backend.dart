@@ -27,6 +27,26 @@ class FirestoreGroupsBackend implements GroupsBackend {
   DocumentReference<Map<String, dynamic>> _request(String groupId, String uid) =>
       db.collection('groupChatChannel').doc(groupId).collection('joinRequests').doc(uid);
 
+  StreamTransformer<Set<String>, Set<String>> _membershipErrorFallback() {
+    var hasReceivedValue = false;
+    return StreamTransformer<Set<String>, Set<String>>.fromHandlers(
+      handleData: (value, sink) {
+        hasReceivedValue = true;
+        sink.add(value);
+      },
+      handleError: (error, stackTrace, sink) {
+        print('[EGYMT groups] membership collectionGroup query failed: $error');
+        // StreamCombine needs an initial value from every source. On an initial
+        // query failure, emit an empty baseline so the page can finish loading.
+        // After a successful snapshot, preserve the last known membership set.
+        if (!hasReceivedValue) {
+          hasReceivedValue = true;
+          sink.add(<String>{});
+        }
+      },
+    );
+  }
+
   @override
   Stream<Set<String>> watchMemberGroupIds(String uid) {
     // The collection-group membership query is the source of truth for groups
@@ -41,18 +61,7 @@ class FirestoreGroupsBackend implements GroupsBackend {
             .map((doc) => doc.reference.parent.parent?.id)
             .whereType<String>()
             .toSet())
-        .transform(StreamTransformer<Set<String>, Set<String>>.fromHandlers(
-      // Do not replace a previously received membership set with an empty set
-      // when Firestore briefly rejects/reconnects the collection-group query.
-      // GroupService uses these ids to decide visibility; emitting an empty set
-      // here made invite-joined groups disappear from the UI after a transient
-      // permission/network error. Keep the last good value until the query emits
-      // again. If the initial query fails, the stream remains silent and the
-      // public/owned fallback stream still works.
-      handleError: (error, stackTrace, sink) {
-        print('[EGYMT groups] membership collectionGroup query failed: $error');
-      },
-    ));
+        .transform(_membershipErrorFallback());
 
     // Owner-created approval groups can be safely queried by owner and
     // joinMode: the Firestore rules allow reads of approval groups. This is a
