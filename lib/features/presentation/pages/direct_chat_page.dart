@@ -119,6 +119,21 @@ class _DirectChatViewState extends State<_DirectChatView> {
     final text = _controller.text;
     if (text.trim().isEmpty) return;
 
+    try {
+      final blocked = await FirebaseFirestore.instance
+          .collection('users').doc(widget.myUid)
+          .collection('blocked').doc(widget.otherUid).get();
+      if (blocked.exists) {
+        _showMessage(Localizations.localeOf(context).languageCode == 'ar'
+            ? 'أنت حاظر هذا المستخدم. ألغِ الحظر أولًا.'
+            : 'You blocked this user. Unblock them first.');
+        return;
+      }
+    } catch (_) {
+      _showMessage(context.l10n.chatActionFailed);
+      return;
+    }
+
     final cubit = context.read<DirectChatCubit>();
     _typingTimer?.cancel();
     if (_typingOn) {
