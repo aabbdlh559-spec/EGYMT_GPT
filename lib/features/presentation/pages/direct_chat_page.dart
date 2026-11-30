@@ -962,7 +962,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
     if (_sending) return false;
     setState(() => _sending = true);
     try {
-      if (await _isBlockedEitherWay()) {
+      if (await _isBlockedByMe()) {
         _showMessage(context.l10n.mediaBlocked);
         return false;
       }
