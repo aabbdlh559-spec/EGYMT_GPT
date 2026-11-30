@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/text_messsage_entity.dart';
+import 'package:self_host_group_chat_app/features/data/notifications/egymt_push_sender.dart';
 import 'package:self_host_group_chat_app/features/domain/use_cases/get_messages_usecase.dart';
 import 'package:self_host_group_chat_app/features/domain/use_cases/send_text_message_usecase.dart';
 import 'package:self_host_group_chat_app/features/domain/repositories/firebase_repository.dart';
@@ -73,6 +74,9 @@ class ChatCubit extends Cubit<ChatState> {
     final id = message.messageId!;
     try {
       await sendTextMessageUseCase.call(message, channelId);
+      unawaited(EgymtPushSender.dispatchMessage(
+        channelType: 'group', channelId: channelId, messageId: id,
+      ));
       // The stream's metadata event confirms server acceptance and clears outbox.
     } catch (error) {
       print("Sending group message failed: $error");
