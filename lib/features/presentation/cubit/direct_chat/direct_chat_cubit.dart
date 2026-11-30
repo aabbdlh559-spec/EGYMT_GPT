@@ -79,6 +79,7 @@ class DirectChatCubit extends Cubit<DirectChatState> {
   final Map<String, _Outgoing> _outbox = <String, _Outgoing>{};
   final Set<String> _failed = <String>{};
   final Set<String> _acking = <String>{};
+  final Set<String> _pushRequestedIds = <String>{};
 
   DirectChatCubit({
     required this.service,
@@ -99,6 +100,12 @@ class DirectChatCubit extends Cubit<DirectChatState> {
       _messagesSubscription = service.messages(chatId).listen(
         (messages) {
           _messages = messages;
+          for (final message in messages) {
+            final id = message.messageId;
+            if (id != null && _outbox.containsKey(id) && !message.pending) {
+              _dispatchPushOnce(chatId, id);
+            }
+          }
           _reconcileOutbox(messages);
           _acknowledgeIncoming(messages);
           _emitLoaded();
@@ -170,9 +177,7 @@ class DirectChatCubit extends Cubit<DirectChatState> {
         previewText: previewText,
         time: Timestamp.now(),
       );
-      unawaited(EgymtPushSender.dispatchMessage(
-        channelType: 'direct', channelId: chatId, messageId: messageId,
-      ));
+      _dispatchPushOnce(chatId, messageId);
       setTyping(false);
       return null;
     } catch (error) {
@@ -208,9 +213,7 @@ class DirectChatCubit extends Cubit<DirectChatState> {
         time: outgoing.time,
         replyTo: outgoing.replyTo,
       );
-      unawaited(EgymtPushSender.dispatchMessage(
-        channelType: 'direct', channelId: chatId, messageId: outgoing.messageId,
-      ));
+      _dispatchPushOnce(chatId, outgoing.messageId);
       return null;
     } on TimeoutException {
       // A timeout is not a failure: Firestore still owns the offline queued write.
@@ -224,6 +227,13 @@ class DirectChatCubit extends Cubit<DirectChatState> {
       _emitLoaded();
       return null;
     }
+  }
+
+  void _dispatchPushOnce(String chatId, String messageId) {
+    if (!_pushRequestedIds.add(messageId)) return;
+    unawaited(EgymtPushSender.dispatchMessage(
+      channelType: 'direct', channelId: chatId, messageId: messageId,
+    ));
   }
 
   Future<DirectChatError?> edit(TextMessageEntity message, String newText) async {
