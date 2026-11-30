@@ -475,5 +475,13 @@
   },
   "mediaNotSent": "Message not sent",
   "notificationsTitle": "Notifications",
-  "notificationsEmpty": "No new messages"
+  "notificationsEmpty": "No new messages",
+  "profileAvatarUpdated": "Avatar updated",
+  "profileAvatarSaveFailed": "Could not save avatar",
+  "directProfile": "Profile",
+  "directBlockMessages": "Block messages",
+  "directUnblockMessages": "Unblock messages",
+  "directBlockApplied": "Private messages blocked",
+  "directUnblockApplied": "Block removed",
+  "directBlockedByMeNotice": "You blocked this user. Private messages are disabled."
 }
