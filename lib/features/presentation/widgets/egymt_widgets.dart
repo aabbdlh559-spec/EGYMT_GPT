@@ -444,6 +444,7 @@ class EgymtTile extends StatelessWidget {
 }
 
 /// Offline bundled group emblems. Index 1-8 maps to assets/group_emblems.
+/// These are bundled assets, so selected group emblems remain available offline.
 class EgymtGroupEmblem extends StatelessWidget {
   final int index;
   final double size;
