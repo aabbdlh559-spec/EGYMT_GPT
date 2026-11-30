@@ -234,7 +234,6 @@ class _DirectChatViewState extends State<_DirectChatView> {
   }
 
   PreferredSizeWidget _normalAppBar() {
-    final l10n = context.l10n;
     return AppBar(
       title: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: _otherProfileStream,
