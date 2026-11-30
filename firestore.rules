@@ -130,7 +130,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['lastMessage', 'creationTime'])
       ) || (
-        isGroupModerator(groupId)
+        isGroupOwner(groupId)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['groupName', 'groupProfileImage', 'readOnly'])
         && request.resource.data.groupName is string
