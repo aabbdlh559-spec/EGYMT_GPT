@@ -7,9 +7,9 @@ import 'package:self_host_group_chat_app/features/data/groups/group_permissions.
 /// corresponding rule changes are deployed and verified.
 class GroupCapabilities {
   static const bool memberList = true;
-  static const bool memberRemoval = false;
-  static const bool memberRoleChange = false;
-  static const bool groupEdit = false;
+  static const bool memberRemoval = true;
+  static const bool memberRoleChange = true;
+  static const bool groupEdit = true;
   static const bool messageEdit = false;
   static const bool messageDelete = true;
   // Leaving uses the member's own delete (allowed for non-owners by the rules) and
