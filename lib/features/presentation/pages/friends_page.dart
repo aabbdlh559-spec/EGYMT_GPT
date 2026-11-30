@@ -145,46 +145,29 @@ class _FriendsPageState extends State<FriendsPage> {
     );
   }
 
-  Widget _header(List<UserEntity> senders) {
+  Widget _searchBar() {
     final l10n = context.l10n;
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, 10, 16, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (value) => setState(() => _searchText = value),
-                  style: TextStyle(color: egText),
-                  decoration: InputDecoration(
-                    hintText: l10n.findFriendsHint,
-                    prefixIcon: Icon(Icons.search, color: egOrange),
-                    suffixIcon: _searchText.isEmpty ? null : IconButton(
-                      icon: Icon(Icons.close, color: egMuted),
-                      onPressed: () { _searchController.clear(); setState(() => _searchText = ''); },
-                    ),
-                    filled: true,
-                    fillColor: egSurface,
-                    contentPadding: EdgeInsets.symmetric(vertical: 12),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egBorder)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egBorder)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egOrange)),
-                  ),
-                ),
-              ),
-              SizedBox(width: 10),
-              OutlinedButton.icon(
-                onPressed: () => push(context: context, widget: FindFriendsPage(uid: widget.uid, service: _service)),
-                icon: Icon(Icons.person_add_alt_1_outlined),
-                label: Text(l10n.friendsFindAction),
-              ),
-            ],
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 8),
+      child: TextField(
+        controller: _searchController,
+        onChanged: (value) => setState(() => _searchText = value),
+        style: TextStyle(color: egText),
+        decoration: InputDecoration(
+          hintText: l10n.findFriendsHint,
+          prefixIcon: Icon(Icons.search, color: egOrange),
+          suffixIcon: _searchText.isEmpty ? null : IconButton(
+            icon: Icon(Icons.close, color: egMuted),
+            onPressed: () { _searchController.clear(); setState(() => _searchText = ''); },
           ),
+          filled: true,
+          fillColor: egSurface,
+          contentPadding: EdgeInsets.symmetric(vertical: 12),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egBorder)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egBorder)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egOrange)),
         ),
-        _requestsCard(senders),
-      ],
+      ),
     );
   }
 
@@ -195,9 +178,16 @@ class _FriendsPageState extends State<FriendsPage> {
     final chatEnabled = ProposedRulesFeatures.directChat;
     return Scaffold(
       backgroundColor: egBlack,
+      floatingActionButton: FloatingActionButton(
+        tooltip: l10n.friendsFindAction,
+        onPressed: () => push(context: context, widget: FindFriendsPage(uid: widget.uid, service: _service)),
+        child: Icon(Icons.person_add_alt_1),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: Column(
         children: [
           if (widget.service == null) RecentDirectChatsSection(uid: widget.uid),
+          _searchBar(),
           Expanded(
             child: StreamBuilder<List<UserEntity>>(
         stream: _requests,
@@ -209,7 +199,7 @@ class _FriendsPageState extends State<FriendsPage> {
               if (friendSnap.hasError) {
                 return Column(
                   children: [
-                    _header(senders),
+                    _requestsCard(senders),
                     Expanded(child: loadErrorView(l10n.friendsLoadFailed)),
                   ],
                 );
