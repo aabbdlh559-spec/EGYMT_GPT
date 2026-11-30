@@ -201,79 +201,52 @@ class EgymtButton extends StatelessWidget {
   }
 }
 
-/// Circular avatar. Falls back to the default image when the URL is empty.
-class EgymtAvatar extends StatefulWidget {
+/// User avatar rendered only from bundled APK assets.
+/// Remote profile URLs and disk/network caches are deliberately ignored.
+class EgymtAvatar extends StatelessWidget {
   final String? imageUrl;
   final double size;
   final int? avatarIndex;
-  /// Stable user ID: allows the disk cache to reuse the avatar across URL refreshes.
   final String? cacheKey;
 
-  const EgymtAvatar({Key? key, this.imageUrl, this.avatarIndex, this.cacheKey, this.size = 52}) : super(key: key);
-
-  @override
-  State<EgymtAvatar> createState() => _EgymtAvatarState();
-}
-
-class _EgymtAvatarState extends State<EgymtAvatar> {
-  String? _lastUsableUrl;
-  File? _cachedAvatarFile;
-
-  @override
-  void initState() {
-    super.initState();
-    _remember(widget.imageUrl);
-    _loadDiskCopy();
-  }
-
-  @override
-  void didUpdateWidget(covariant EgymtAvatar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final oldKey = oldWidget.cacheKey ?? (oldWidget.imageUrl ?? '').trim();
-    final newKey = widget.cacheKey ?? (widget.imageUrl ?? '').trim();
-    if (oldKey != newKey) {
-      _cachedAvatarFile = null;
-      _lastUsableUrl = null;
-      _remember(widget.imageUrl);
-      _loadDiskCopy();
-    } else {
-      _remember(widget.imageUrl);
-    }
-  }
-
-  Future<void> _loadDiskCopy() async {
-    final key = widget.cacheKey ?? _lastUsableUrl;
-    if (key == null || key.isEmpty) return;
-    try {
-      final cached = await AvatarDiskCache.instance.getFileFromCache(key);
-      if (!mounted || cached == null) return;
-      setState(() => _cachedAvatarFile = cached.file);
-    } catch (_) {}
-  }
-
-  void _remember(String? url) {
-    final value = (url ?? '').trim();
-    if (value.isNotEmpty) _lastUsableUrl = value;
-  }
+  const EgymtAvatar({
+    Key? key,
+    this.imageUrl,
+    this.avatarIndex,
+    this.cacheKey,
+    this.size = 52,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final requestedIndex = widget.avatarIndex;
-    final savedIndex = requestedIndex != null &&
-            requestedIndex >= 1 &&
-            requestedIndex <= 12
-        ? requestedIndex
+    final index = avatarIndex != null && avatarIndex! >= 1 && avatarIndex! <= 12
+        ? avatarIndex!
         : null;
-    // Avatars are bundled assets only. A saved selection wins; legacy profiles
-    // receive a stable local character derived from their UID. Never depend on
-    // profileUrl, remote cache, or network availability to render an avatar.
-    final localIndex = savedIndex ?? avatarIndexForUserId(widget.cacheKey) ?? 1;
-    final avatar = profileWidget(avatarIndex: localIndex);
+    final asset = index == null
+        ? 'assets/profile_default.png'
+        : 'assets/avatars/avatar_${index.toString().padLeft(2, '0')}.png';
+
     return Container(
-      width: widget.size,
-      height: widget.size,
-      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: egBorder)),
-      child: ClipOval(child: avatar),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: egBorder),
+      ),
+      child: ClipOval(
+        child: Image.asset(
+          asset,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Image.asset(
+            'assets/profile_default.png',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+          ),
+        ),
+      ),
     );
   }
 }
