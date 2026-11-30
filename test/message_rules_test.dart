@@ -119,17 +119,17 @@ void main() {
     final b = TextMessageEntity(content: 'x');
     expect(a == b, isTrue);
   });
+  group('block rules', () {
+    test('private chat is blocked when either side blocks', () {
+      expect(MessageRules.blockedEitherWay(blockedByMe: true, blockedByOther: false), isTrue);
+      expect(MessageRules.blockedEitherWay(blockedByMe: false, blockedByOther: true), isTrue);
+      expect(MessageRules.blockedEitherWay(blockedByMe: true, blockedByOther: true), isTrue);
+    });
+
+    test('private chat is allowed only when neither side blocks', () {
+      expect(MessageRules.blockedEitherWay(blockedByMe: false, blockedByOther: false), isFalse);
+    });
+  });
+
 }
 
-
-group('block rules', () {
-  test('private chat is blocked when either side blocks', () {
-    expect(MessageRules.blockedEitherWay(blockedByMe: true, blockedByOther: false), isTrue);
-    expect(MessageRules.blockedEitherWay(blockedByMe: false, blockedByOther: true), isTrue);
-    expect(MessageRules.blockedEitherWay(blockedByMe: true, blockedByOther: true), isTrue);
-  });
-
-  test('private chat is allowed only when neither side blocks', () {
-    expect(MessageRules.blockedEitherWay(blockedByMe: false, blockedByOther: false), isFalse);
-  });
-});
