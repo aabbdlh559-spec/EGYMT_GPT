@@ -81,7 +81,7 @@ class EgymtNotificationService {
         await _tokenRefreshSubscription?.cancel();
         _registeredUid = uid;
         await _openedSubscription?.cancel();
-        _openedSubscription = messaging.onMessageOpenedApp.listen((message) {
+        _openedSubscription = FirebaseMessaging.onMessageOpenedApp.listen((message) {
           _openNotification(uid, message.data);
         });
         _tokenRefreshSubscription = messaging.onTokenRefresh.listen((newToken) {
