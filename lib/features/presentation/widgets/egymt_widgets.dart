@@ -264,22 +264,11 @@ class _EgymtAvatarState extends State<EgymtAvatar> {
             requestedIndex <= 12
         ? requestedIndex
         : null;
-    final url = (widget.imageUrl ?? '').trim().isNotEmpty
-        ? widget.imageUrl!.trim()
-        : _lastUsableUrl;
-    final cacheKey = widget.cacheKey ?? url;
-    // Older profiles may not have avatarIndex yet. Use a deterministic bundled
-    // image based on the UID until their saved selection is available.
-    final fallbackIndex = savedIndex ?? avatarIndexForUserId(widget.cacheKey);
-    final avatar = savedIndex != null
-        ? profileWidget(avatarIndex: savedIndex)
-        : (url == null || url.isEmpty) && _cachedAvatarFile != null
-            ? Image.file(_cachedAvatarFile!, fit: BoxFit.cover)
-            : profileWidget(
-                imageUrl: url,
-                fallbackAvatarIndex: fallbackIndex,
-                cacheKey: cacheKey,
-              );
+    // Avatars are bundled assets only. A saved selection wins; legacy profiles
+    // receive a stable local character derived from their UID. Never depend on
+    // profileUrl, remote cache, or network availability to render an avatar.
+    final localIndex = savedIndex ?? avatarIndexForUserId(widget.cacheKey) ?? 1;
+    final avatar = profileWidget(avatarIndex: localIndex);
     return Container(
       width: widget.size,
       height: widget.size,
