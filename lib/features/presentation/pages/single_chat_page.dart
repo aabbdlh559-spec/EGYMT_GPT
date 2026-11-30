@@ -535,7 +535,11 @@ class _SingleChatPageState extends State<SingleChatPage> {
       child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: _memberProfileStream(senderUid),
         builder: (context, snapshot) {
-          final data = snapshot.data?.data();
+          // Do not briefly render an old avatarIndex from Firestore's local cache.
+          // Wait for the server-confirmed profile so every message uses the same current avatar.
+          final data = snapshot.data?.metadata.isFromCache == true
+              ? null
+              : snapshot.data?.data();
           final name = (data?['name'] as String? ?? '').trim();
           final profileUrl = data?['profileUrl'] as String?;
           final avatarIndex = data?['avatarIndex'] is int ? data!['avatarIndex'] as int : null;
