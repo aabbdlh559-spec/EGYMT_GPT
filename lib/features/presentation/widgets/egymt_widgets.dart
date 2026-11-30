@@ -200,28 +200,56 @@ class EgymtButton extends StatelessWidget {
 }
 
 /// Circular avatar. Falls back to the default image when the URL is empty.
-class EgymtAvatar extends StatelessWidget {
+class EgymtAvatar extends StatefulWidget {
   final String? imageUrl;
   final double size;
   final int? avatarIndex;
+  /// Stable user ID: allows the disk cache to reuse the avatar across URL refreshes.
+  final String? cacheKey;
 
-  const EgymtAvatar({Key? key, this.imageUrl, this.avatarIndex, this.size = 52}) : super(key: key);
+  const EgymtAvatar({Key? key, this.imageUrl, this.avatarIndex, this.cacheKey, this.size = 52}) : super(key: key);
+
+  @override
+  State<EgymtAvatar> createState() => _EgymtAvatarState();
+}
+
+class _EgymtAvatarState extends State<EgymtAvatar> {
+  String? _lastUsableUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _remember(widget.imageUrl);
+  }
+
+  @override
+  void didUpdateWidget(covariant EgymtAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _remember(widget.imageUrl);
+  }
+
+  void _remember(String? url) {
+    final value = (url ?? '').trim();
+    if (value.isNotEmpty) _lastUsableUrl = value;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final url = (imageUrl ?? '').isEmpty ? null : imageUrl;
+    final url = (widget.imageUrl ?? '').trim().isNotEmpty
+        ? widget.imageUrl!.trim()
+        : _lastUsableUrl;
     return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: egBorder),
-      ),
-      child: ClipOval(child: profileWidget(imageUrl: url, avatarIndex: avatarIndex)),
+      width: widget.size,
+      height: widget.size,
+      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: egBorder)),
+      child: ClipOval(child: profileWidget(
+        imageUrl: url,
+        avatarIndex: widget.avatarIndex,
+        cacheKey: widget.cacheKey ?? url,
+      )),
     );
   }
 }
-
 /// Message shown when a data stream fails, instead of an endless spinner.
 Widget loadErrorView(String message) {
   return EgymtEmptyState(icon: Icons.cloud_off, message: message);
