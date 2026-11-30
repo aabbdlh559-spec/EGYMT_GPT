@@ -994,47 +994,17 @@ class _DirectChatViewState extends State<_DirectChatView> {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: _myBlockStream,
-      builder: (context, mySnap) {
-        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: FirebaseFirestore.instance.collection('users').doc(widget.otherUid).collection('blocked').doc(widget.myUid).snapshots(),
-          builder: (context, theirSnap) {
-            if (!mySnap.hasData || !theirSnap.hasData) return SizedBox.shrink();
-            if (!mySnap.data!.exists && !theirSnap.data!.exists) return SizedBox.shrink();
-            final text = mySnap.data!.exists
-                ? (ar ? 'أنت حاظر هذا المستخدم. الرسائل الخاصة متوقفة.' : 'You blocked this user. Private messages are disabled.')
-                : (ar ? 'هذا المستخدم حظرك. الرسائل الخاصة متوقفة.' : 'This user blocked you. Private messages are disabled.');
-            return Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              color: egError.withOpacity(0.12),
-              child: Text(text, style: TextStyle(color: egError, fontSize: 12), textAlign: TextAlign.center),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _blockNotice() {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
-    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: _myBlockStream,
-      builder: (context, mySnap) {
-        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: FirebaseFirestore.instance.collection('users').doc(widget.otherUid).collection('blocked').doc(widget.myUid).snapshots(),
-          builder: (context, theirSnap) {
-            if (!mySnap.hasData || !theirSnap.hasData) return SizedBox.shrink();
-            if (!mySnap.data!.exists && !theirSnap.data!.exists) return SizedBox.shrink();
-            final text = mySnap.data!.exists
-                ? (ar ? 'أنت حاظر هذا المستخدم. الرسائل الخاصة متوقفة.' : 'You blocked this user. Private messages are disabled.')
-                : (ar ? 'هذا المستخدم حظرك. الرسائل الخاصة متوقفة.' : 'This user blocked you. Private messages are disabled.');
-            return Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              color: egError.withOpacity(0.12),
-              child: Text(text, style: TextStyle(color: egError, fontSize: 12), textAlign: TextAlign.center),
-            );
-          },
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || !snapshot.data!.exists) return SizedBox.shrink();
+        return Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          color: egError.withOpacity(0.12),
+          child: Text(
+            ar ? 'أنت حاظر هذا المستخدم. الرسائل الخاصة متوقفة.' : 'You blocked this user. Private messages are disabled.',
+            style: TextStyle(color: egError, fontSize: 12),
+            textAlign: TextAlign.center,
+          ),
         );
       },
     );
