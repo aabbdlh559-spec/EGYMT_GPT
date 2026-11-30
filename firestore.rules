@@ -262,7 +262,7 @@ service cloud.firestore {
           isGroupOwner(groupId) && resource.data.role != 'owner'
         ) || (
           isGroupModerator(groupId) && resource.data.role == 'member'
-        );
+        ));
       }
 
       match /joinRequests/{requesterId} {
