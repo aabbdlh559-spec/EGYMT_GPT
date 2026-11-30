@@ -988,7 +988,6 @@ class _DirectChatViewState extends State<_DirectChatView> {
   }
 
   Widget _blockNotice() {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: _myBlockStream,
       builder: (context, snapshot) {
