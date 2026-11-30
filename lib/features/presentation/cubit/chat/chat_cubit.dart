@@ -26,6 +26,7 @@ class ChatCubit extends Cubit<ChatState> {
   List<TextMessageEntity> _serverMessages = <TextMessageEntity>[];
   final Map<String, _GroupOutgoing> _outbox = <String, _GroupOutgoing>{};
   final Set<String> _failedIds = <String>{};
+  final Set<String> _pushRequestedIds = <String>{};
 
   ChatCubit({required this.getMessageUseCase, required this.sendTextMessageUseCase, required this.repository})
       : super(ChatInitial());
@@ -39,6 +40,10 @@ class ChatCubit extends Cubit<ChatState> {
       (messages) {
         _serverMessages = messages;
         for (final message in messages) {
+          final id = message.messageId;
+          if (id != null && _outbox.containsKey(id) && !message.pending) {
+            _dispatchPushOnce(_currentChannelId!, id);
+          }
           final id = message.messageId;
           if (id != null && id.isNotEmpty && !message.pending) {
             _outbox.remove(id);
@@ -74,9 +79,7 @@ class ChatCubit extends Cubit<ChatState> {
     final id = message.messageId!;
     try {
       await sendTextMessageUseCase.call(message, channelId);
-      unawaited(EgymtPushSender.dispatchMessage(
-        channelType: 'group', channelId: channelId, messageId: id,
-      ));
+      _dispatchPushOnce(channelId, id);
       // The stream's metadata event confirms server acceptance and clears outbox.
     } catch (error) {
       print("Sending group message failed: $error");
@@ -94,6 +97,13 @@ class ChatCubit extends Cubit<ChatState> {
     _emitLoaded();
     unawaited(_writeMessage(outgoing.channelId, outgoing.message));
     return null;
+  }
+
+  void _dispatchPushOnce(String channelId, String messageId) {
+    if (!_pushRequestedIds.add(messageId)) return;
+    unawaited(EgymtPushSender.dispatchMessage(
+      channelType: 'group', channelId: channelId, messageId: messageId,
+    ));
   }
 
   void _emitLoaded() {
