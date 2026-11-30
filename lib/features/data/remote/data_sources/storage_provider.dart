@@ -118,6 +118,41 @@ class StorageProviderRemoteDataSource {
     }
   }
 
+  /// Best-effort cleanup for an uploaded media file when Firestore rejects
+  /// the corresponding message (for example, because either user blocked).
+  static Future<void> deleteChatMedia({
+    required String content,
+    required String channelId,
+    required String channelType,
+  }) async {
+    if (!content.startsWith(mediaPrefix)) return;
+    final path = content.substring(mediaPrefix.length);
+    if (path.isEmpty || path.contains('..')) throw StateError('Invalid media path');
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw StateError('Sign in before deleting chat media');
+    final idToken = await user.getIdToken();
+    if (idToken == null || idToken.isEmpty) throw StateError('Could not verify your account');
+
+    final response = await http.post(
+      Uri.parse(_functionUrl),
+      headers: {
+        'apikey': _publishableKey,
+        'Authorization': 'Bearer $idToken',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'action': 'deleteUpload',
+        'channelId': channelId,
+        'channelType': channelType,
+        'path': path,
+      }),
+    ).timeout(const Duration(seconds: 30));
+    final body = jsonDecode(response.body);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError('Could not clean up uploaded media: ${body['error'] ?? response.statusCode}');
+    }
+  }
+
   /// Converts the internal storage marker in Firestore into a short-lived URL.
   /// Old Firebase download URLs are returned unchanged.
   static Future<String> resolveChatMediaUrl({
