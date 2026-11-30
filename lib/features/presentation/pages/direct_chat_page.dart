@@ -143,11 +143,9 @@ class _DirectChatViewState extends State<_DirectChatView> {
     });
   }
 
-  Future<bool> _isBlockedEitherWay() async {
-    final db = FirebaseFirestore.instance;
-    final myBlock = await db.collection('users').doc(widget.myUid).collection('blocked').doc(widget.otherUid).get();
-    final theirBlock = await db.collection('users').doc(widget.otherUid).collection('blocked').doc(widget.myUid).get();
-    return MessageRules.blockedEitherWay(blockedByMe: myBlock.exists, blockedByOther: theirBlock.exists);
+  Future<bool> _isBlockedByMe() async {
+    final block = await FirebaseFirestore.instance.collection('users').doc(widget.myUid).collection('blocked').doc(widget.otherUid).get();
+    return block.exists;
   }
 
   Future<void> _submit() async {
@@ -156,7 +154,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
     if (text.trim().isEmpty) return;
 
     try {
-      if (await _isBlockedEitherWay()) {
+      if (await _isBlockedByMe()) {
         _showMessage(context.l10n.mediaBlocked);
         return;
       }
