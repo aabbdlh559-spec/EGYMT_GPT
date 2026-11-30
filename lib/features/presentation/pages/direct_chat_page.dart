@@ -231,56 +231,55 @@ class _DirectChatViewState extends State<_DirectChatView> {
   }
 
   PreferredSizeWidget _normalAppBar() {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
     return AppBar(
-      title: BlocBuilder<DirectChatCubit, DirectChatState>(
-        builder: (context, state) {
-          final typing = state is DirectChatLoaded && state.otherTyping;
-          return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-            stream: _otherProfileStream,
-            builder: (context, profileSnap) {
-              final profile = profileSnap.data?.data();
-              final avatarUrl = profile?['profileUrl'] as String?;
-              final avatarIndex = profile?['avatarIndex'] is int ? profile!['avatarIndex'] as int : null;
-              return InkWell(
-                onTap: () => openUserProfile(context: context, profileUid: widget.otherUid, currentUid: widget.myUid),
-                borderRadius: BorderRadius.circular(24),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    EgymtAvatar(imageUrl: avatarUrl, avatarIndex: avatarIndex, size: 38),
-                    SizedBox(width: 8),
-                    Flexible(
-                      child: Column(
+      title: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        stream: _otherProfileStream,
+        builder: (context, profileSnap) {
+          final profile = profileSnap.data?.data();
+          final avatarUrl = profile?['profileUrl'] as String?;
+          final avatarIndex = profile?['avatarIndex'] is int ? profile!['avatarIndex'] as int : null;
+          return InkWell(
+            onTap: () => openUserProfile(context: context, profileUid: widget.otherUid, currentUid: widget.myUid),
+            borderRadius: BorderRadius.circular(24),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                EgymtAvatar(imageUrl: avatarUrl, avatarIndex: avatarIndex, size: 38),
+                SizedBox(width: 8),
+                Flexible(
+                  child: BlocBuilder<DirectChatCubit, DirectChatState>(
+                    builder: (context, state) {
+                      final typing = state is DirectChatLoaded && state.otherTyping;
+                      return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(widget.otherName, style: TextStyle(fontSize: 17)),
-              if (typing)
-                Text(context.l10n.dcTyping, style: TextStyle(fontSize: 12, color: egOrange))
-              else
-                StreamBuilder<PresenceData?>(
-                  stream: _presenceStream,
-                  builder: (context, snap) {
-                    if (snap.connectionState == ConnectionState.waiting) {
-                      return SizedBox.shrink();
-                    }
-                    final data = snap.data;
-                    final status = data == null
-                        ? const PresenceStatus(PresenceKind.offline)
-                        : data.statusAt(DateTime.now());
-                    return Text(
-                      presenceText(context, status),
-                      style: TextStyle(fontSize: 12, color: status.isOnline ? egOnline : egMuted),
-                    );
-                  },
-                ),
+                          if (typing)
+                            Text(context.l10n.dcTyping, style: TextStyle(fontSize: 12, color: egOrange))
+                          else
+                            StreamBuilder<PresenceData?>(
+                              stream: _presenceStream,
+                              builder: (context, snap) {
+                                if (snap.connectionState == ConnectionState.waiting) return SizedBox.shrink();
+                                final data = snap.data;
+                                final status = data == null
+                                    ? const PresenceStatus(PresenceKind.offline)
+                                    : data.statusAt(DateTime.now());
+                                return Text(
+                                  presenceText(context, status),
+                                  style: TextStyle(fontSize: 12, color: status.isOnline ? egOnline : egMuted),
+                                );
+                              },
+                            ),
                         ],
-                      ),
-                    ),
-                  ],
+                      );
+                    },
+                  ),
                 ),
-              );
-            },
+              ],
+            ),
           );
         },
       ),
@@ -289,7 +288,6 @@ class _DirectChatViewState extends State<_DirectChatView> {
           stream: _myBlockStream,
           builder: (context, blockSnap) {
             final blocked = blockSnap.data?.exists == true;
-            final ar = Localizations.localeOf(context).languageCode == 'ar';
             return PopupMenuButton<String>(
               icon: Icon(Icons.more_vert),
               onSelected: (choice) async {
