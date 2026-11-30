@@ -300,7 +300,7 @@ class _FriendsPageState extends State<FriendsPage> {
         },
         itemBuilder: (_) => [
           if (chat.isNotEmpty) PopupMenuItem(value: pin ? 'unpin' : 'pin',
-            child: Text(pin ? context.l10n.friendsUnpinned : context.l10n.friendsPinned)),
+            child: Text(pin ? context.l10n.dcUnpin : context.l10n.dcPin)),
           if (isFriend) PopupMenuItem(value: 'remove', child: Text(context.l10n.friendsRemove)),
         ],
       ),
