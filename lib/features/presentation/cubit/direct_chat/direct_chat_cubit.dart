@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_errors.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_service.dart';
@@ -172,6 +173,9 @@ class DirectChatCubit extends Cubit<DirectChatState> {
       return null;
     } catch (error) {
       print('Sending direct media failed: $error');
+      if (error is FirebaseException && error.code == 'permission-denied') {
+        return DirectChatError.blocked;
+      }
       return DirectChatError.sendFailed;
     }
   }
