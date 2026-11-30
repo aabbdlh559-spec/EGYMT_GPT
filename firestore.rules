@@ -5,6 +5,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isSuperAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'superadmin';
+    }
+
     function groupExists(groupId) {
       return exists(/databases/$(database)/documents/groups/$(groupId));
     }
@@ -23,6 +29,14 @@ service cloud.firestore {
       return isGroupMember(groupId)
         && get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.role
           in ['owner', 'moderator'];
+    }
+
+    // Super-admin identity is readable only by its owner. Client writes are forbidden;
+    // privileged records must be provisioned through Firebase Console/Admin SDK.
+    match /adminUsers/{adminUid} {
+      allow get: if signedIn() && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
     }
 
     match /users/{userId} {
