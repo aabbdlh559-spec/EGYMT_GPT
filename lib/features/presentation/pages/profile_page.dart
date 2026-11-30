@@ -172,9 +172,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     OutlinedButton.icon(
                       onPressed: _chooseLocalAvatar,
                       icon: Icon(Icons.face_retouching_natural, size: 18),
-                      label: Text(Localizations.localeOf(context).languageCode == 'ar'
-                          ? 'اختيار أفاتار'
-                          : 'Choose avatar'),
+                      label: Text(l10n.profileChangePhoto),
                     ),
                   ],
                 ),
@@ -274,7 +272,6 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           );
       if (saved) {
-        setState(() => _image = null);
         _snack(l10n.profileSaved);
       } else {
         _snack(l10n.profileSaveFailed);
