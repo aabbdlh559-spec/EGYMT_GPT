@@ -217,7 +217,7 @@ class _FriendsPageState extends State<FriendsPage> {
                         final sortedIds = ids.toList()
                           ..sort((a, b) {
                             final ap = pinned.contains(a) && lastById.containsKey(a);
-                            final bp = pinned.contains(b) && lastById.containsKey(b);
+                            final bp = pinned.contains(b) && lastById.contains(b);
                             if (ap != bp) return ap ? -1 : 1;
                             final at = lastById[a]?['lastTime'];
                             final bt = lastById[b]?['lastTime'];
@@ -226,35 +226,35 @@ class _FriendsPageState extends State<FriendsPage> {
                             if (bt is Timestamp) return 1;
                             return (friendById[a]?.name ?? '').toLowerCase().compareTo((friendById[b]?.name ?? '').toLowerCase());
                           });
-                        final filteredIds = sortedIds.where((id) {
-                          final user = friendById[id];
-                          final name = user?.name ?? '';
-                          final publicId = user?.publicId ?? '';
-                          return query.trim().isEmpty || name.toLowerCase().contains(query.trim().toLowerCase()) || publicId.contains(query.trim());
-                        }).toList();
-                        final recentUnknown = filteredIds.where((id) => !friendById.containsKey(id)).toList();
-                        return StreamBuilder<Map<String, PresenceData>>(
-                          stream: _presence,
-                          builder: (context, presenceSnap) {
-                            return ListView.builder(
-                              padding: EdgeInsets.only(top: 4, bottom: 90),
-                              itemCount: filteredIds.length + 1,
-                              itemBuilder: (context, index) {
-                                if (index == 0) return _requestsCard(senders);
-                                final itemIndex = index - 1;
-                                if (itemIndex >= filteredIds.length) return SizedBox.shrink();
-                                final id = filteredIds[itemIndex];
-                                final user = friendById[id];
-                                if (user == null) {
-                                  return FutureBuilder<UserEntity?>(
-                                    future: _loadProfile(id),
-                                    builder: (context, snap) {
-                                      if (!snap.hasData) return SizedBox.shrink();
-                                      return _chatTile(snap.data!, lastById[id] ?? {}, pinned, presenceSnap.data, isFriend: false);
-                                    },
-                                  );
-                                }
-                                return _chatTile(user, lastById[id] ?? {}, pinned, presenceSnap.data, isFriend: true);
+                        final unknownIds = chatIds.where((id) => !friendById.containsKey(id)).toList();
+                        return FutureBuilder<List<UserEntity?>>(
+                          future: Future.wait(unknownIds.map(_loadProfile)),
+                          builder: (context, profilesSnap) {
+                            final userById = <String, UserEntity>{...friendById};
+                            for (final profile in profilesSnap.data ?? <UserEntity?>[]) {
+                              if (profile != null) userById[profile.uid] = profile;
+                            }
+                            final q = query.trim().toLowerCase();
+                            final filteredIds = sortedIds.where((id) {
+                              final user = userById[id];
+                              return q.isEmpty || (user != null &&
+                                (user.name.toLowerCase().contains(q) || user.publicId.contains(q)));
+                            }).toList();
+                            return StreamBuilder<Map<String, PresenceData>>(
+                              stream: _presence,
+                              builder: (context, presenceSnap) {
+                                return ListView.builder(
+                                  padding: EdgeInsets.only(top: 4, bottom: 90),
+                                  itemCount: filteredIds.length + 1,
+                                  itemBuilder: (context, index) {
+                                    if (index == 0) return _requestsCard(senders);
+                                    final id = filteredIds[index - 1];
+                                    final user = userById[id];
+                                    if (user == null) return SizedBox.shrink();
+                                    return _chatTile(user, lastById[id] ?? {}, pinned, presenceSnap.data,
+                                      isFriend: friendById.containsKey(id));
+                                  },
+                                );
                               },
                             );
                           },
