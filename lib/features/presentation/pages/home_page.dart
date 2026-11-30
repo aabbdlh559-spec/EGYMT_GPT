@@ -59,7 +59,7 @@ class _HomePageState extends State<HomePage> {
           }).length;
         }
         return IconButton(
-          tooltip: context.l10n.homeNotifications,
+          tooltip: AppLocalizations.of(context)!.homeNotifications,
           onPressed: () => push(
             context: context,
             widget: MessageNotificationsPage(uid: widget.uid),
@@ -105,12 +105,12 @@ class _HomePageState extends State<HomePage> {
               Icon(Icons.sports_esports_outlined, size: 56, color: egOrange),
               SizedBox(height: 18),
               Text(
-                context.l10n.homeGames,
+                AppLocalizations.of(context)!.homeGames,
                 style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
               ),
               SizedBox(height: 12),
               Text(
-                context.l10n.homeGamesComingSoon,
+                AppLocalizations.of(context)!.homeGamesComingSoon,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: egMuted, fontSize: 15, height: 1.5),
               ),
@@ -198,7 +198,7 @@ class _HomePageState extends State<HomePage> {
                 labels: [
                   AppLocalizations.of(context)!.groupsTab,
                   AppLocalizations.of(context)!.friendsTab,
-                  context.l10n.homeGames,
+                  AppLocalizations.of(context)!.homeGames,
                 ],
                 tabClickListener: (index) {
                   setState(() {
