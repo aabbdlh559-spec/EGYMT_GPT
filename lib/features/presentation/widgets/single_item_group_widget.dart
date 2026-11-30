@@ -34,7 +34,7 @@ class SingleItemGroupWidget extends StatelessWidget {
         ),
         child: Row(
           children: [
-            EgymtAvatar(imageUrl: group.groupProfileImage),
+            EgymtGroupEmblem(index: group.groupEmblemIndex, imageUrl: group.groupProfileImage),
             SizedBox(width: 12),
             Expanded(
               child: Column(
