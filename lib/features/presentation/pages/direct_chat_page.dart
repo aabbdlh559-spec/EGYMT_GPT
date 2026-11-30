@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_errors.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_service.dart';
+import 'package:self_host_group_chat_app/features/data/notifications/egymt_notification_service.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/message_rules.dart';
 import 'package:self_host_group_chat_app/features/data/friends/firestore_friends_backend.dart';
 import 'package:self_host_group_chat_app/features/data/friends/friend_service.dart';
@@ -93,6 +94,10 @@ class _DirectChatViewState extends State<_DirectChatView> {
   @override
   void initState() {
     super.initState();
+    EgymtNotificationService.setActiveChat(
+      channelType: 'direct',
+      channelId: DirectChatService.chatIdFor(widget.myUid, widget.otherUid),
+    );
     _voicePreviewStateSubscription = _voicePreviewPlayer.onPlayerStateChanged.listen((state) {
       if (!mounted) return;
       setState(() => _voicePreviewPlaying = state == PlayerState.playing);
@@ -101,6 +106,10 @@ class _DirectChatViewState extends State<_DirectChatView> {
 
   @override
   void dispose() {
+    EgymtNotificationService.clearActiveChat(
+      channelType: 'direct',
+      channelId: DirectChatService.chatIdFor(widget.myUid, widget.otherUid),
+    );
     _typingTimer?.cancel();
     _controller.dispose();
     _searchController.dispose();
