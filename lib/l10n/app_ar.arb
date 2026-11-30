@@ -374,5 +374,13 @@
   },
   "mediaNotSent": "لم يتم إرسال الرسالة",
   "notificationsTitle": "الإشعارات",
-  "notificationsEmpty": "لا توجد رسائل جديدة"
+  "notificationsEmpty": "لا توجد رسائل جديدة",
+  "profileAvatarUpdated": "تم تغيير الأفاتار",
+  "profileAvatarSaveFailed": "تعذّر حفظ الأفاتار",
+  "directProfile": "الملف الشخصي",
+  "directBlockMessages": "حظر الرسائل",
+  "directUnblockMessages": "إلغاء حظر الرسائل",
+  "directBlockApplied": "تم حظر الرسائل الخاصة",
+  "directUnblockApplied": "تم إلغاء الحظر",
+  "directBlockedByMeNotice": "أنت حاظر هذا المستخدم. الرسائل الخاصة متوقفة."
 }
