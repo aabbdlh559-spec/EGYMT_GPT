@@ -243,9 +243,17 @@ class _FriendsPageState extends State<FriendsPage> {
                               builder: (context, presenceSnap) {
                                 return ListView.builder(
                                   padding: EdgeInsets.only(top: 4, bottom: 90),
-                                  itemCount: filteredIds.length + 1,
+                                  itemCount: filteredIds.isEmpty ? 1 : filteredIds.length + 1,
                                   itemBuilder: (context, index) {
-                                    if (index == 0) return _requestsCard(senders);
+                                    if (index == 0) {
+                                      if (filteredIds.isEmpty) {
+                                        return EgymtEmptyState(
+                                          icon: query.trim().isEmpty ? Icons.people_outline : Icons.search_off,
+                                          message: query.trim().isEmpty ? l10n.friendsEmpty : l10n.friendsEmptySearch,
+                                        );
+                                      }
+                                      return _requestsCard(senders);
+                                    }
                                     final id = filteredIds[index - 1];
                                     final user = userById[id];
                                     if (user == null) return SizedBox.shrink();
@@ -292,7 +300,7 @@ class _FriendsPageState extends State<FriendsPage> {
         },
         itemBuilder: (_) => [
           if (chat.isNotEmpty) PopupMenuItem(value: pin ? 'unpin' : 'pin',
-            child: Text(ar ? (pin ? 'إلغاء تثبيت المحادثة' : 'تثبيت المحادثة') : (pin ? 'Unpin chat' : 'Pin chat'))),
+            child: Text(pin ? context.l10n.friendsUnpinned : context.l10n.friendsPinned)),
           if (isFriend) PopupMenuItem(value: 'remove', child: Text(context.l10n.friendsRemove)),
         ],
       ),
