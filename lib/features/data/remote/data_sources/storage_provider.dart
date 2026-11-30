@@ -94,19 +94,36 @@ class StorageProviderRemoteDataSource {
         throw StateError('Could not prepare upload URL: ${createBody['error'] ?? createResponse.statusCode}');
       }
       final signedUrl = createBody['signedUrl'] as String?;
+      final uploadToken = createBody['token'] as String?;
       final path = createBody['path'] as String?;
-      if (signedUrl == null || signedUrl.isEmpty || path == null || path.isEmpty) {
+      if (signedUrl == null || signedUrl.isEmpty || uploadToken == null || uploadToken.isEmpty || path == null || path.isEmpty) {
         throw StateError('Upload URL response is incomplete');
       }
 
-      final request = http.StreamedRequest('PUT', Uri.parse(signedUrl));
+      // Supabase's signed-upload endpoint requires the token returned by
+      // createSignedUploadUrl. Some responses include it in signedUrl already;
+      // add it explicitly when missing and normalize relative URLs.
+      var uploadUri = Uri.parse(signedUrl);
+      if (!uploadUri.hasScheme) {
+        final relativePath = signedUrl.startsWith('/') ? signedUrl.substring(1) : signedUrl;
+        uploadUri = Uri.parse('$_supabaseUrl/storage/v1/').resolve(relativePath);
+      }
+      if (!uploadUri.queryParameters.containsKey('token')) {
+        uploadUri = uploadUri.replace(queryParameters: {
+          ...uploadUri.queryParameters,
+          'token': uploadToken,
+        });
+      }
+
+      final request = http.StreamedRequest('PUT', uploadUri);
       request.headers['apikey'] = _publishableKey;
       request.headers['Content-Type'] = contentType;
       request.headers['x-upsert'] = 'false';
       request.contentLength = size;
 
       final responseFuture = client.send(request);
-      await file.openRead().pipe(request.sink);
+      await request.sink.addStream(file.openRead());
+      await request.sink.close();
       final response = await responseFuture.timeout(const Duration(minutes: 4));
       final responseBody = await response.stream.bytesToString();
       if (response.statusCode < 200 || response.statusCode >= 300) {
