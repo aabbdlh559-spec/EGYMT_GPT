@@ -206,7 +206,7 @@ service cloud.firestore {
               && getAfter(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.uses
                 <= get(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.maxUses
             )
-          );
+           ));
 
         // Only the owner may promote/demote another member.
         allow update: if (
