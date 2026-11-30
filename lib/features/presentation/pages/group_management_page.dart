@@ -644,7 +644,6 @@ class _GroupDetailsState extends State<_GroupDetails> {
       await FirebaseFirestore.instance.collection('groups').doc(widget.groupId).update({
         'groupName': name,
         'groupEmblemIndex': _selectedEmblemIndex ?? widget.emblemIndex ?? 1,
-        'groupProfileImage': '',
       });
       widget.onMessage(l10n.gmSaved);
     } catch (_) {
