@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:self_host_group_chat_app/features/data/presence/presence_service.dart';
+import 'package:self_host_group_chat_app/features/data/notifications/egymt_notification_service.dart';
 import 'package:self_host_group_chat_app/features/data/users/user_directory_service.dart';
 import 'package:self_host_group_chat_app/features/data/rules/proposed_rules_features.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -124,6 +125,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    unawaited(EgymtNotificationService.initializeForUser(widget.uid));
     _messageChats = FirebaseFirestore.instance
         .collection('directChats')
         .where('members', arrayContains: widget.uid)
