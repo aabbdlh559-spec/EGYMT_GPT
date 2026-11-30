@@ -4,6 +4,10 @@ import 'package:self_host_group_chat_app/features/domain/entities/text_messsage_
 class MessageRules {
   static const List<String> statusOrder = ['SENT', 'DELIVERED', 'READ'];
 
+  /// A private chat is blocked if either participant has blocked the other.
+  static bool blockedEitherWay({required bool blockedByMe, required bool blockedByOther}) =>
+      blockedByMe || blockedByOther;
+
   /// Only the sender may edit or delete a message, and only text messages.
   static bool canEditOrDelete(TextMessageEntity message, String myUid) {
     return message.senderId == myUid && message.type == 'TEXT';
