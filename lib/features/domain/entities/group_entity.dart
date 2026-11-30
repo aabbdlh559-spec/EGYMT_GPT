@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 class GroupEntity extends Equatable {
   final String groupName;
   final String groupProfileImage;
+  final int groupEmblemIndex;
   final String joinUsers;
   final String limitUsers;
   final Timestamp? creationTime;
@@ -21,6 +22,7 @@ class GroupEntity extends Equatable {
  GroupEntity({
     this.groupName="",
     this.groupProfileImage="",
+    this.groupEmblemIndex=0,
     this.joinUsers="",
     this.limitUsers="",
     this.creationTime,
@@ -38,6 +40,7 @@ class GroupEntity extends Equatable {
   List<Object?> get props => [
     groupName,
     groupProfileImage,
+    groupEmblemIndex,
     joinUsers,
     uid,
     limitUsers,
