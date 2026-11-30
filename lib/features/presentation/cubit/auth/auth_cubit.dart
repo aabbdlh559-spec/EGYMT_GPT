@@ -178,6 +178,18 @@ class AuthCubit extends Cubit<AuthState> {
     final profileRef = FirebaseFirestore.instance.collection("users").doc(uid);
     final snapshot = await profileRef.get();
     if (snapshot.exists) {
+      // Repair older profiles that were created before local avatars existed.
+      // The transaction writes an avatar only if it is still missing, so
+      // subsequent launches never randomize a user's saved selection.
+      await FirebaseFirestore.instance.runTransaction((transaction) async {
+        final latest = await transaction.get(profileRef);
+        final savedAvatar = latest.data()?["avatarIndex"];
+        if (savedAvatar is int && savedAvatar >= 1 && savedAvatar <= 12) return;
+        if (!latest.exists) return;
+        transaction.set(profileRef, {
+          "avatarIndex": math.Random.secure().nextInt(12) + 1,
+        }, SetOptions(merge: true));
+      });
       if (email != null && email.isNotEmpty) {
         await profileRef.set({"email": email}, SetOptions(merge: true));
       }
@@ -194,6 +206,7 @@ class AuthCubit extends Cubit<AuthState> {
       status: "",
       dob: "",
       gender: "",
+      avatarIndex: math.Random.secure().nextInt(12) + 1,
     ).toDocument();
     await profileRef.set(profile);
     await _ensurePublicId(profileRef);
