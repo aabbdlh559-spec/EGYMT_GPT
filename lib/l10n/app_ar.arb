@@ -387,5 +387,8 @@
   "groupPinned": "تم تثبيت المجموعة",
   "groupUnpinned": "تم إلغاء تثبيت المجموعة",
   "groupHideOptions": "إخفاء الخيارات",
-  "groupShowOptions": "إظهار الخيارات"
+  "groupShowOptions": "إظهار الخيارات",
+  "homeNotifications": "الإشعارات",
+  "homeGames": "الألعاب",
+  "homeGamesComingSoon": "ستتوفر في التحديث الجديد"
 }
