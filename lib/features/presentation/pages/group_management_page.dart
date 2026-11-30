@@ -96,6 +96,7 @@ class _GroupManagementPageState extends State<GroupManagementPage> {
                     groupId: widget.groupId,
                     groupName: group['groupName'] as String? ?? '',
                     imageUrl: group['groupProfileImage'] as String? ?? '',
+                    avatarIndex: group['groupAvatarIndex'] as int?,
                     ownerUid: ownerUid,
                     myRole: myRole,
                     canEdit: _policy.canEditDetails(isOwner: isOwner, role: myRole),
@@ -538,6 +539,7 @@ class _GroupDetails extends StatefulWidget {
   final String groupId;
   final String groupName;
   final String imageUrl;
+  final int? avatarIndex;
   final String ownerUid;
   final String myRole;
   final bool canEdit;
@@ -549,6 +551,7 @@ class _GroupDetails extends StatefulWidget {
     required this.groupId,
     required this.groupName,
     required this.imageUrl,
+    required this.avatarIndex,
     required this.ownerUid,
     required this.myRole,
     required this.canEdit,
@@ -563,7 +566,7 @@ class _GroupDetails extends StatefulWidget {
 
 class _GroupDetailsState extends State<_GroupDetails> {
   late final TextEditingController _name = TextEditingController(text: widget.groupName);
-  late final TextEditingController _image = TextEditingController(text: widget.imageUrl);
+  int? _selectedAvatarIndex;
   bool _saving = false;
   bool _savingReadOnly = false;
 
@@ -573,13 +576,12 @@ class _GroupDetailsState extends State<_GroupDetails> {
     // Refresh the fields when someone else changes the group, without resetting text
     // that the current editor is typing.
     if (oldWidget.groupName != widget.groupName) _name.text = widget.groupName;
-    if (oldWidget.imageUrl != widget.imageUrl) _image.text = widget.imageUrl;
+    if (oldWidget.avatarIndex != widget.avatarIndex) _selectedAvatarIndex = widget.avatarIndex;
   }
 
   @override
   void dispose() {
     _name.dispose();
-    _image.dispose();
     super.dispose();
   }
 
@@ -597,23 +599,51 @@ class _GroupDetailsState extends State<_GroupDetails> {
     }
   }
 
+  Widget _groupAvatarPicker() {
+    final chosen = _selectedAvatarIndex ?? widget.avatarIndex ?? 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('صورة المجموعة', style: TextStyle(color: egText, fontWeight: FontWeight.w600)),
+        SizedBox(height: 10),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 10,
+          runSpacing: 10,
+          children: List.generate(12, (i) {
+            final index = i + 1;
+            final selected = chosen == index;
+            return InkWell(
+              borderRadius: BorderRadius.circular(50),
+              onTap: () => setState(() => _selectedAvatarIndex = index),
+              child: Container(
+                padding: EdgeInsets.all(selected ? 3 : 1),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: selected ? egOrange : egBorder, width: selected ? 2 : 1),
+                ),
+                child: EgymtAvatar(avatarIndex: index, size: 54),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+
   Future<void> _save() async {
     final l10n = context.l10n;
     final name = _name.text.trim();
-    final imageUrl = _image.text.trim();
     if (name.isEmpty || name.length > 80) {
       widget.onMessage(l10n.gmNameInvalid);
-      return;
-    }
-    if (imageUrl.isNotEmpty && !(imageUrl.startsWith('https://') || imageUrl.startsWith('http://'))) {
-      widget.onMessage(l10n.gmImageInvalid);
       return;
     }
     setState(() => _saving = true);
     try {
       await FirebaseFirestore.instance.collection('groups').doc(widget.groupId).update({
         'groupName': name,
-        'groupProfileImage': imageUrl,
+        'groupAvatarIndex': _selectedAvatarIndex ?? widget.avatarIndex ?? 1,
+        'groupProfileImage': '',
       });
       widget.onMessage(l10n.gmSaved);
     } catch (_) {
@@ -632,7 +662,7 @@ class _GroupDetailsState extends State<_GroupDetails> {
         children: [
           Row(
             children: [
-              EgymtAvatar(imageUrl: widget.imageUrl, size: 64),
+              EgymtAvatar(imageUrl: widget.imageUrl, avatarIndex: widget.avatarIndex, size: 64),
               SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -674,12 +704,7 @@ class _GroupDetailsState extends State<_GroupDetails> {
             SizedBox(height: 16),
             EgymtField(controller: _name, hint: l10n.gmGroupName, icon: Icons.groups_outlined),
             SizedBox(height: 10),
-            EgymtField(
-              controller: _image,
-              hint: l10n.gmImageLink,
-              icon: Icons.image_outlined,
-              keyboardType: TextInputType.url,
-            ),
+            _groupAvatarPicker(),
             SizedBox(height: 14),
             EgymtButton(label: l10n.save, busy: _saving, onTap: _save),
           ],
