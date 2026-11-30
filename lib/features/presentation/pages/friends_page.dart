@@ -95,9 +95,7 @@ class _FriendsPageState extends State<FriendsPage> {
       await FirebaseFirestore.instance.collection('users').doc(widget.uid).update({
         'pinnedChatUids': pinned ? FieldValue.arrayRemove([otherUid]) : FieldValue.arrayUnion([otherUid]),
       });
-      final ar = Localizations.localeOf(context).languageCode == 'ar';
-      _message(ar ? (pinned ? 'تم إلغاء تثبيت المحادثة' : 'تم تثبيت المحادثة')
-          : (pinned ? 'Chat unpinned' : 'Chat pinned'));
+      _message(pinned ? context.l10n.friendsUnpinned : context.l10n.friendsPinned);
     } catch (_) {
       _message(context.l10n.chatActionFailed);
     }
@@ -121,7 +119,7 @@ class _FriendsPageState extends State<FriendsPage> {
           for (final sender in senders)
             Padding(padding: EdgeInsets.only(top: 10), child: Row(children: [
               GestureDetector(onTap: () => openUserProfile(context: context, profileUid: sender.uid, currentUid: widget.uid),
-                child: EgymtAvatar(imageUrl: sender.profileUrl, avatarIndex: sender.avatarIndex, size: 40)),
+                child: EgymtAvatar(imageUrl: sender.profileUrl, avatarIndex: sender.avatarIndex, cacheKey: sender.uid, size: 40)),
               SizedBox(width: 10),
               Expanded(child: GestureDetector(
                 onTap: () => openUserProfile(context: context, profileUid: sender.uid, currentUid: widget.uid),
@@ -191,7 +189,7 @@ class _FriendsPageState extends State<FriendsPage> {
               builder: (context, friendSnap) {
                 if (friendSnap.hasError) return loadErrorView(l10n.friendsLoadFailed);
                 if (!friendSnap.hasData) return EgymtLoading();
-                final friends = FriendLists.filter(friendSnap.data!, query);
+                
                 return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                   stream: _directChats,
                   builder: (context, chatsSnap) {
@@ -217,7 +215,7 @@ class _FriendsPageState extends State<FriendsPage> {
                         final sortedIds = ids.toList()
                           ..sort((a, b) {
                             final ap = pinned.contains(a) && lastById.containsKey(a);
-                            final bp = pinned.contains(b) && lastById.contains(b);
+                            final bp = pinned.contains(b) && lastById.containsKey(b);
                             if (ap != bp) return ap ? -1 : 1;
                             final at = lastById[a]?['lastTime'];
                             final bt = lastById[b]?['lastTime'];
@@ -280,7 +278,7 @@ class _FriendsPageState extends State<FriendsPage> {
     return ListTile(
       leading: GestureDetector(
         onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid),
-        child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, size: 48),
+        child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, cacheKey: user.uid, size: 48),
       ),
       title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis,
         style: TextStyle(color: egText, fontWeight: FontWeight.w600)),
