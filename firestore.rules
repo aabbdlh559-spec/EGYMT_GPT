@@ -132,12 +132,17 @@ service cloud.firestore {
       ) || (
         isGroupOwner(groupId)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['groupName', 'groupProfileImage', 'readOnly'])
+          .hasOnly(['groupName', 'groupProfileImage', 'groupEmblemIndex', 'readOnly'])
         && request.resource.data.groupName is string
         && request.resource.data.groupName.size() > 0
         && request.resource.data.groupName.size() <= 80
-        && request.resource.data.groupProfileImage is string
-        && request.resource.data.groupProfileImage.size() <= 2048
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['groupProfileImage'])
+          || (request.resource.data.groupProfileImage is string
+            && request.resource.data.groupProfileImage.size() <= 2048))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['groupEmblemIndex'])
+          || (request.resource.data.groupEmblemIndex is int
+            && request.resource.data.groupEmblemIndex >= 0
+            && request.resource.data.groupEmblemIndex <= 8))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readOnly'])
           || request.resource.data.readOnly is bool)
       ) || (
