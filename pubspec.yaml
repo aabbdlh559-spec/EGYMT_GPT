@@ -21,6 +21,7 @@ dependencies:
   percent_indicator: ^4.2.3
   flutter_svg: ^0.22.0
   cached_network_image: ^3.4.1
+  flutter_cache_manager: ^3.4.1
   intl: ^0.20.2
   shared_preferences: ^2.0.15
   google_sign_in: ^5.4.4
