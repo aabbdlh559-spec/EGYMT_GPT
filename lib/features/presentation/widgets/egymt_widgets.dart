@@ -450,10 +450,31 @@ class EgymtGroupEmblem extends StatelessWidget {
     'assets/group_emblems/08_titans_crest.png',
   ];
   @override Widget build(BuildContext context) {
-    if (index >= 1 && index <= paths.length) return ClipRRect(
-      borderRadius: BorderRadius.circular(size * .22),
-      child: Image.asset(paths[index-1], width:size, height:size, fit:BoxFit.cover),
-    );
-    return EgymtAvatar(imageUrl:imageUrl, size:size);
+    // A group's chosen photo must take precedence over the default emblem.
+    // Keep the bundled emblem as the offline/error fallback.
+    final url = (imageUrl ?? '').trim();
+    if (url.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(size * .22),
+        child: Image.network(
+          url,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _localEmblem(),
+        ),
+      );
+    }
+    return _localEmblem();
+  }
+
+  Widget _localEmblem() {
+    if (index >= 1 && index <= paths.length) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(size * .22),
+        child: Image.asset(paths[index - 1], width: size, height: size, fit: BoxFit.cover),
+      );
+    }
+    return EgymtAvatar(size: size);
   }
 }
