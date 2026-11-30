@@ -121,10 +121,7 @@
     }
   },
   "createGroupFailed": "Could not create the group. Check your connection and try again.",
-  "profileChangePhoto": "Change photo",
-  "profileUploadingPhoto": "Uploading photo...",
-  "profilePhotoUploaded": "Profile photo uploaded. Press Save to keep it.",
-  "profilePhotoFailed": "Photo upload failed. Your current photo was kept.",
+  "profileChangePhoto": "Choose avatar",
   "profileSectionAccount": "Account",
   "profileYourId": "Your 8-digit ID",
   "profileCopyId": "Copy ID",
