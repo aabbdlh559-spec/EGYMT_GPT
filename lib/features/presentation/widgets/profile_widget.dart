@@ -28,6 +28,11 @@ Widget _fallbackAvatar(int? avatarIndex) => Image.asset(
 
 Widget profileWidget({String? imageUrl, File? image, int? avatarIndex, String? cacheKey}) {
   if (image != null) return Image.file(image, fit: BoxFit.cover);
+  // Selected anime avatars are bundled assets: render them locally, not from
+  // network URLs, so the same avatar never flashes/disappears during refresh.
+  if (avatarIndex != null && avatarIndex >= 1 && avatarIndex <= 12) {
+    return _fallbackAvatar(avatarIndex);
+  }
   final url = (imageUrl ?? '').trim();
   if (url.isEmpty) return _fallbackAvatar(avatarIndex);
 
