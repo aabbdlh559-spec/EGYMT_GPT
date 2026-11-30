@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:self_host_group_chat_app/features/domain/entities/single_chat_entity.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/direct_chat_page.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/single_chat_page.dart';
 
 /// Registers this installation for push notifications and displays messages
 /// received while EGYMT is in the foreground.
@@ -17,9 +22,12 @@ class EgymtNotificationService {
   static final FlutterLocalNotificationsPlugin _local =
       FlutterLocalNotificationsPlugin();
   static bool _localReady = false;
+  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   static String? _registeredUid;
+  static String? _lastOpenedMessageId;
   static StreamSubscription<String>? _tokenRefreshSubscription;
   static StreamSubscription<RemoteMessage>? _foregroundSubscription;
+  static StreamSubscription<RemoteMessage>? _openedSubscription;
 
   static Future<void> initializeLocalNotifications() async {
     if (_localReady) return;
@@ -27,7 +35,10 @@ class EgymtNotificationService {
     const androidSettings =
         AndroidInitializationSettings('@drawable/egymt_launcher');
     const settings = InitializationSettings(android: androidSettings);
-    await _local.initialize(settings);
+    await _local.initialize(
+      settings,
+      onDidReceiveNotificationResponse: _onLocalNotificationTap,
+    );
 
     const channel = AndroidNotificationChannel(
       _channelId,
@@ -68,10 +79,21 @@ class EgymtNotificationService {
       if (_registeredUid != uid) {
         await _tokenRefreshSubscription?.cancel();
         _registeredUid = uid;
+        await _openedSubscription?.cancel();
+        _openedSubscription = messaging.onMessageOpenedApp.listen((message) {
+          _openNotification(uid, message.data);
+        });
         _tokenRefreshSubscription = messaging.onTokenRefresh.listen((newToken) {
           _saveToken(uid, newToken).catchError((Object error) {
             print('EGYMT token refresh save failed: $error');
           });
+        });
+      }
+
+      final initialMessage = await messaging.getInitialMessage();
+      if (initialMessage != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _openNotification(uid, initialMessage.data);
         });
       }
 
@@ -101,6 +123,8 @@ class EgymtNotificationService {
       if (_registeredUid == uid) {
         await _tokenRefreshSubscription?.cancel();
         _tokenRefreshSubscription = null;
+        _openedSubscription?.cancel();
+        _openedSubscription = null;
         _registeredUid = null;
       }
     } catch (error) {
@@ -120,6 +144,71 @@ class EgymtNotificationService {
       'platform': Platform.isAndroid ? 'android' : 'ios',
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+  }
+
+  static void _onLocalNotificationTap(NotificationResponse response) {
+    final uid = _registeredUid;
+    final raw = response.payload;
+    if (uid == null || raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        _openNotification(uid, Map<String, dynamic>.from(decoded));
+      }
+    } catch (error) {
+      print('EGYMT notification payload could not be opened: $error');
+    }
+  }
+
+  static Future<void> _openNotification(String uid, Map<String, dynamic> data) async {
+    final channelType = data['channelType'];
+    final channelId = data['channelId'];
+    final messageId = data['messageId']?.toString();
+    if (channelId is! String || channelId.isEmpty) return;
+    if (messageId != null && messageId == _lastOpenedMessageId) return;
+    _lastOpenedMessageId = messageId;
+
+    try {
+      final db = FirebaseFirestore.instance;
+      final userSnapshot = await db.collection('users').doc(uid).get();
+      final myName = (userSnapshot.data()?['name'] as String?)?.trim() ?? '';
+
+      if (channelType == 'direct') {
+        final chat = await db.collection('directChats').doc(channelId).get();
+        final members = List<String>.from(chat.data()?['members'] ?? const <String>[]);
+        if (!chat.exists || !members.contains(uid) || members.length != 2) return;
+        final otherUid = members.firstWhere((member) => member != uid);
+        final other = await db.collection('users').doc(otherUid).get();
+        final otherName = (other.data()?['name'] as String?)?.trim() ?? 'مستخدم';
+        navigatorKey.currentState?.push(MaterialPageRoute(
+          builder: (_) => DirectChatPage(
+            myUid: uid,
+            myName: myName.isEmpty ? 'أنا' : myName,
+            otherUid: otherUid,
+            otherName: otherName,
+          ),
+        ));
+      } else if (channelType == 'group') {
+        final member = await db.collection('groupChatChannel')
+            .doc(channelId).collection('members').doc(uid).get();
+        if (!member.exists) return;
+        final group = await db.collection('groups').doc(channelId).get();
+        if (!group.exists) return;
+        final groupName = (group.data()?['groupName'] as String?) ?? 'مجموعة';
+        navigatorKey.currentState?.push(MaterialPageRoute(
+          builder: (_) => SingleChatPage(
+            singleChatEntity: SingleChatEntity(
+              username: myName.isEmpty ? 'أنا' : myName,
+              groupId: channelId,
+              groupName: groupName,
+              uid: uid,
+            ),
+          ),
+        ));
+      }
+    } catch (error) {
+      print('EGYMT notification navigation failed: $error');
+    }
   }
 
   static Future<void> _showForegroundNotification(RemoteMessage message) async {
@@ -143,6 +232,6 @@ class EgymtNotificationService {
         icon: '@drawable/egymt_launcher',
       ),
     );
-    await _local.show(id, title, body, details);
+    await _local.show(id, title, body, details, payload: jsonEncode(message.data));
   }
 }
