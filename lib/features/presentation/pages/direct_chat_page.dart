@@ -973,7 +973,20 @@ class _DirectChatViewState extends State<_DirectChatView> {
       );
       final error = await context.read<DirectChatCubit>().sendMedia(content: url, type: type, previewText: type == 'IMAGE' ? context.l10n.mediaImagePreview : context.l10n.mediaVoicePreview);
       if (error != null) {
-        _showError(error);
+        if (error == DirectChatError.blocked) {
+          // The upload succeeded but Firestore rejected the message because
+          // private messaging is blocked. Remove the orphaned file best-effort.
+          try {
+            await StorageProviderRemoteDataSource.deleteChatMedia(
+              content: url,
+              channelId: chatId,
+              channelType: 'direct',
+            );
+          } catch (_) {}
+          _showMessage(context.l10n.mediaBlocked);
+        } else {
+          _showError(error);
+        }
       } else {
         _showMessage(type == 'IMAGE' ? context.l10n.mediaImageSent : context.l10n.mediaVoiceSent);
         return true;
