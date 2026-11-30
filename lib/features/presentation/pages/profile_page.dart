@@ -71,7 +71,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _chooseLocalAvatar() async {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = context.l10n;
     final selected = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
@@ -137,9 +137,9 @@ class _ProfilePageState extends State<ProfilePage> {
         _avatarIndex = selected;
         _profileUrl = '';
       });
-      _snack(isArabic ? 'تم تغيير الأفاتار' : 'Avatar updated');
+      _snack(l10n.profileAvatarUpdated);
     } else {
-      _snack(isArabic ? 'تعذر حفظ الأفاتار' : 'Could not save avatar');
+      _snack(l10n.profileAvatarSaveFailed);
     }
   }
 
