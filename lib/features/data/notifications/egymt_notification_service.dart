@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:self_host_group_chat_app/features/data/notifications/egymt_active_chat.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/single_chat_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/direct_chat_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/single_chat_page.dart';
@@ -25,8 +26,6 @@ class EgymtNotificationService {
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   static String? _registeredUid;
   static String? _lastOpenedMessageId;
-  static String? _activeChannelType;
-  static String? _activeChannelId;
   static StreamSubscription<String>? _tokenRefreshSubscription;
   static StreamSubscription<RemoteMessage>? _foregroundSubscription;
   static StreamSubscription<RemoteMessage>? _openedSubscription;
@@ -108,18 +107,6 @@ class EgymtNotificationService {
     } catch (error) {
       // Notification setup must never prevent the user from opening the chat app.
       print('EGYMT notification initialization failed: $error');
-    }
-  }
-
-  static void setActiveChat({required String channelType, required String channelId}) {
-    _activeChannelType = channelType;
-    _activeChannelId = channelId;
-  }
-
-  static void clearActiveChat({required String channelType, required String channelId}) {
-    if (_activeChannelType == channelType && _activeChannelId == channelId) {
-      _activeChannelType = null;
-      _activeChannelId = null;
     }
   }
 
@@ -226,8 +213,10 @@ class EgymtNotificationService {
   }
 
   static Future<void> _showForegroundNotification(RemoteMessage message) async {
-    if (_activeChannelType == message.data['channelType'] &&
-        _activeChannelId == message.data['channelId']) {
+    if (EgymtActiveChat.isViewing(
+      message.data['channelType']?.toString() ?? '',
+      message.data['channelId']?.toString() ?? '',
+    )) {
       return;
     }
     final notification = message.notification;
