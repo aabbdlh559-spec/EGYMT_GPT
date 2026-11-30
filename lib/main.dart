@@ -74,6 +74,7 @@ class MyApp extends StatelessWidget {
         builder: (context, themeChoice) => BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) => MaterialApp(
           title: AppConst.appName,
+          navigatorKey: EgymtNotificationService.navigatorKey,
           onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
           debugShowCheckedModeBanner: false,
           theme: buildEgymtTheme(),
