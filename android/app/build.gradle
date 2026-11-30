@@ -14,7 +14,15 @@ if (localPropertiesFile.exists()) {
 }
 
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode') ?: '1'
-def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
+def flutterVersionName = localProperties.getProperty('flutter.versionName')
+
+// Release signing is loaded only from environment variables (GitHub Actions
+// Secrets); never commit a keystore or its passwords into the repository.
+def releaseStorePath = System.getenv("EGYMT_KEYSTORE_PATH")
+def releaseStorePassword = System.getenv("EGYMT_KEYSTORE_PASSWORD")
+def releaseKeyAlias = System.getenv("EGYMT_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("EGYMT_KEY_PASSWORD")
+def hasReleaseSigning = releaseStorePath && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
 android {
     namespace "com.etechviral.self_host_group_chat_app"
@@ -42,9 +50,25 @@ android {
         multiDexEnabled true
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseStorePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Uses the owner's private release key when configured. The debug
+            // key is only a temporary fallback so CI can still produce a test APK.
+            signingConfig hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
