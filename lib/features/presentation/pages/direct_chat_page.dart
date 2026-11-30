@@ -847,7 +847,6 @@ class _DirectChatViewState extends State<_DirectChatView> {
           _voicePreviewFile = File(path);
           _voicePreviewPlaying = false;
         });
-        _showMessage('تم تسجيل الصوت. استمع إليه ثم أرسله.');
         return;
       }
 
