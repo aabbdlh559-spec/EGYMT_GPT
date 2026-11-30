@@ -483,5 +483,6 @@
   "directUnblockMessages": "Unblock messages",
   "directBlockApplied": "Private messages blocked",
   "directUnblockApplied": "Block removed",
-  "directBlockedByMeNotice": "You blocked this user. Private messages are disabled."
+  "directBlockedByMeNotice": "You blocked this user. Private messages are disabled.",
+  "mediaVoiceSendLabel": "Send voice recording"
 }
