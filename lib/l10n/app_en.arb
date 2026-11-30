@@ -100,7 +100,6 @@
   "groupJoinRequestFailedRules": "Could not send the request. The group security rules may need to be updated.",
   "groupNoMessages": "No messages yet",
   "createGroupTooltip": "Create group",
-  "usersChatUnavailable": "Private chats are not available yet. They need a Firestore rules update that has not been published.",
   "userDefaultStatus": "Hi! I use EGYMT",
   "createGroupTitle": "Create group",
   "createGroupAddImage": "Add group image",
@@ -357,6 +356,8 @@
   },
   "friendsRemoveBody": "They will no longer be in your friends list. You can send a new request later.",
   "friendsRemoved": "Friend removed.",
+  "friendsPinned": "Chat pinned.",
+  "friendsUnpinned": "Chat unpinned.",
   "friendsRequestsTitle": "Friend requests ({count})",
   "@friendsRequestsTitle": {
     "placeholders": {
