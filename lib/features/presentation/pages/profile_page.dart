@@ -1,10 +1,7 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/remote/models/user_model.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
@@ -33,17 +30,14 @@ class _ProfilePageState extends State<ProfilePage> {
   final TextEditingController _statusController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
 
-  File? _image;
   String? _profileUrl;
   int? _avatarIndex;
-  bool _uploadingImage = false;
   bool _savingProfile = false;
 
   /// Text fields are filled from Firestore once, so a live update does not erase
   /// what the user is typing.
   bool _fieldsFilled = false;
 
-  final picker = ImagePicker();
 
   @override
   void dispose() {
@@ -58,53 +52,6 @@ class _ProfilePageState extends State<ProfilePage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _pickImage() async {
-    if (_uploadingImage) return;
-    final l10n = context.l10n;
-    try {
-      final pickedFile = await picker.getImage(
-        source: ImageSource.gallery,
-        imageQuality: 82,
-        maxWidth: 1200,
-      );
-      if (pickedFile == null || !mounted) return;
-
-      // Upload the selected gallery image directly. Bypassing the native
-      // crop activity avoids the Android crash that closes the whole app
-      // after confirming the crop. The avatar is clipped to a circle in UI.
-      final selected = File(pickedFile.path);
-      setState(() => _uploadingImage = true);
-
-      // Upload only the cropped avatar. Keep the previous saved URL until the
-      // new upload has completed successfully.
-      final uploadedUrl = await StorageProviderRemoteDataSource.uploadFile(file: selected);
-      if (!mounted) return;
-
-      // Persist the avatar immediately. Previously the UI said the photo was
-      // uploaded, but the user had to press the separate Save button before the
-      // profile URL reached Firestore.
-      final saved = await context.read<UserCubit>().getUpdateUser(
-            user: UserEntity(uid: widget.uid, profileUrl: uploadedUrl),
-          );
-      if (!saved) {
-        throw StateError('The photo uploaded but the profile URL could not be saved');
-      }
-      if (!mounted) return;
-      setState(() {
-        _image = selected;
-        _profileUrl = uploadedUrl;
-        _uploadingImage = false;
-      });
-      _snack(l10n.profilePhotoUploaded);
-    } catch (error) {
-      print('[EGYMT profile] image selection/upload failed: $error');
-      if (!mounted) return;
-      setState(() => _uploadingImage = false);
-      final detail = error.toString();
-      final shortDetail = detail.length > 110 ? detail.substring(0, 110) : detail;
-      _snack('${l10n.profilePhotoFailed}: $shortDetail');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +117,6 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         _avatarIndex = selected;
         _profileUrl = '';
-        _image = null;
       });
       _snack(isArabic ? 'تم تغيير الأفاتار' : 'Avatar updated');
     } else {
@@ -197,9 +143,7 @@ class _ProfilePageState extends State<ProfilePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(
-              child: GestureDetector(
-                onTap: _pickImage,
-                child: Column(
+              child: Column(
                   children: [
                     Stack(
                       clipBehavior: Clip.none,
@@ -216,31 +160,22 @@ class _ProfilePageState extends State<ProfilePage> {
                               height: 96,
                               child: profileWidget(
                                 imageUrl: (_profileUrl ?? user.profileUrl).isEmpty ? null : (_profileUrl ?? user.profileUrl),
-                                image: _image,
                                 avatarIndex: _avatarIndex ?? user.avatarIndex,
                               ),
                             ),
                           ),
                         ),
-                        PositionedDirectional(
-                          bottom: 0,
-                          end: 0,
-                          child: Container(
-                            padding: EdgeInsets.all(6),
-                            decoration: BoxDecoration(color: egOrange, shape: BoxShape.circle),
-                            child: Icon(Icons.camera_alt, size: 16, color: Colors.black),
-                          ),
-                        ),
+
                       ],
                     ),
                     SizedBox(height: 10),
                     Text(
-                      _uploadingImage ? l10n.profileUploadingPhoto : l10n.profileChangePhoto,
+                      Localizations.localeOf(context).languageCode == 'ar' ? 'اختيار أفاتار' : 'Choose avatar',
                       style: TextStyle(fontSize: 14, color: egOrange, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(height: 8),
                     OutlinedButton.icon(
-                      onPressed: _uploadingImage ? null : _chooseLocalAvatar,
+                      onPressed: _chooseLocalAvatar,
                       icon: Icon(Icons.face_retouching_natural, size: 18),
                       label: Text(Localizations.localeOf(context).languageCode == 'ar'
                           ? 'اختيار أفاتار'
@@ -248,7 +183,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ],
                 ),
-              ),
             ),
             SizedBox(height: 28),
             EgymtSectionTitle(l10n.profileSectionAccount),
@@ -317,7 +251,7 @@ class _ProfilePageState extends State<ProfilePage> {
             EgymtButton(
               label: l10n.save,
               busy: _savingProfile,
-              onTap: _uploadingImage ? null : _updateProfile,
+              onTap: _updateProfile,
             ),
           ],
         ),
@@ -326,7 +260,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _updateProfile() async {
-    if (_savingProfile || _uploadingImage) return;
+    if (_savingProfile) return;
     final l10n = context.l10n;
     final name = _nameController.text.trim();
     if (name.isEmpty || name.length > 40) {
