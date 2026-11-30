@@ -912,7 +912,12 @@ class _DirectChatViewState extends State<_DirectChatView> {
       final directory = await getTemporaryDirectory();
       final path = '${directory.path}/egymt_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
       await _voiceRecorder.start(
-        const RecordConfig(encoder: AudioEncoder.aacLc),
+        const RecordConfig(
+          encoder: AudioEncoder.aacLc,
+          sampleRate: 44100,
+          bitRate: 128000,
+          numChannels: 1,
+        ),
         path: path,
       );
       if (mounted) setState(() => _recordingVoice = true);
@@ -961,6 +966,10 @@ class _DirectChatViewState extends State<_DirectChatView> {
     if (_sending) return false;
     setState(() => _sending = true);
     try {
+      if (!await file.exists() || await file.length() == 0) {
+        _showMessage(context.l10n.mediaVoiceNotSaved);
+        return false;
+      }
       if (await _isBlockedByMe()) {
         _showMessage(context.l10n.mediaBlocked);
         return false;
