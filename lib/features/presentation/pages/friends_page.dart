@@ -99,7 +99,7 @@ class _FriendsPageState extends State<FriendsPage> {
                 padding: EdgeInsets.only(top: 10),
                 child: Row(
                   children: [
-                    EgymtAvatar(imageUrl: sender.profileUrl, size: 40),
+                    EgymtAvatar(imageUrl: sender.profileUrl, avatarIndex: sender.avatarIndex, size: 40),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
