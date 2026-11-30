@@ -234,7 +234,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
   }
 
   PreferredSizeWidget _normalAppBar() {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = context.l10n;
     return AppBar(
       title: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: _otherProfileStream,
@@ -304,15 +304,15 @@ class _DirectChatViewState extends State<_DirectChatView> {
                     } else {
                       await ref.set({'blockedUid': widget.otherUid, 'createdAt': FieldValue.serverTimestamp()});
                     }
-                    if (mounted) _showMessage(ar ? (choice == 'block' ? 'تم حظر الرسائل الخاصة' : 'تم إلغاء الحظر') : (choice == 'block' ? 'Private messages blocked' : 'Block removed'));
+                    if (mounted) _showMessage(choice == 'block' ? context.l10n.directBlockApplied : context.l10n.directUnblockApplied);
                   } catch (_) {
                     if (mounted) _showMessage(context.l10n.chatActionFailed);
                   }
                 }
               },
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'profile', child: Text(ar ? 'الملف الشخصي' : 'Profile')),
-                PopupMenuItem(value: blocked ? 'unblock' : 'block', child: Text(ar ? (blocked ? 'إلغاء حظر الرسائل' : 'حظر الرسائل') : (blocked ? 'Unblock messages' : 'Block messages'))),
+                PopupMenuItem(value: 'profile', child: Text(context.l10n.directProfile)),
+                PopupMenuItem(value: blocked ? 'unblock' : 'block', child: Text(blocked ? context.l10n.directUnblockMessages : context.l10n.directBlockMessages)),
               ],
             );
           },
@@ -999,7 +999,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
           padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           color: egError.withOpacity(0.12),
           child: Text(
-            ar ? 'أنت حاظر هذا المستخدم. الرسائل الخاصة متوقفة.' : 'You blocked this user. Private messages are disabled.',
+            context.l10n.directBlockedByMeNotice,
             style: TextStyle(color: egError, fontSize: 12),
             textAlign: TextAlign.center,
           ),
