@@ -45,7 +45,6 @@ class _HomePageState extends State<HomePage> {
   bool _isSearch = false;
 
   Widget _messageNotificationsButton() {
-    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _messageChats,
       builder: (context, snapshot) {
@@ -95,7 +94,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _gamesComingSoonPage() {
-    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
     return Center(
       child: Padding(
         padding: EdgeInsets.all(28),
