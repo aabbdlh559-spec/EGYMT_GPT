@@ -134,7 +134,7 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
                   for (final user in users)
                     ListTile(
                       dense: true,
-                      leading: EgymtAvatar(imageUrl: user.profileUrl, size: 40),
+                      leading: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, size: 40),
                       title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: egText, fontWeight: FontWeight.w600)),
                       subtitle: Text(user.customStatus.isEmpty ? context.l10n.userDefaultStatus : user.customStatus,
