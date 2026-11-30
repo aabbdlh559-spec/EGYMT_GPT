@@ -978,11 +978,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
                         icon: Icon(_voicePreviewPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
                             color: egOrange, size: 30),
                       ),
-                      Expanded(
-                        child: Text(context.l10n.mediaVoicePreview,
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: egText, fontSize: 13)),
-                      ),
+                      Expanded(child: SizedBox.shrink()),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         onPressed: _sending ? null : _discardVoicePreview,
