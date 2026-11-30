@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:self_host_group_chat_app/features/data/common/stream_utils.dart';
 import 'package:self_host_group_chat_app/features/data/groups/groups_backend.dart';
 import 'package:self_host_group_chat_app/features/data/remote/models/group_model.dart';
@@ -307,10 +308,43 @@ class FirestoreGroupsBackend implements GroupsBackend {
 
   @override
   Future<void> transferOwnership(String groupId, String newOwnerUid, {required bool leave}) async {
-    await _fn.httpsCallable('transferOwnership').call(<String, dynamic>{
-      'groupId': groupId,
-      'newOwnerUid': newOwnerUid,
-      'leave': leave,
+    // Perform the ownership handover in a Firestore transaction. This avoids
+    // requiring a paid-plan callable Cloud Function for this operation.
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null) {
+      throw StateError('Sign in before transferring group ownership.');
+    }
+    if (newOwnerUid == callerUid) {
+      throw StateError('Choose another group member as the new owner.');
+    }
+
+    final groupRef = _groups.doc(groupId);
+    final oldOwnerRef = _member(groupId, callerUid);
+    final newOwnerRef = _member(groupId, newOwnerUid);
+
+    await db.runTransaction((transaction) async {
+      final groupSnapshot = await transaction.get(groupRef);
+      final newOwnerSnapshot = await transaction.get(newOwnerRef);
+      final oldOwnerSnapshot = await transaction.get(oldOwnerRef);
+
+      if (!groupSnapshot.exists) {
+        throw StateError('The group no longer exists.');
+      }
+      if (groupSnapshot.data()?['uid'] != callerUid) {
+        throw StateError('Only the current group owner can transfer ownership.');
+      }
+      if (!newOwnerSnapshot.exists) {
+        throw StateError('The selected user is no longer a member of this group.');
+      }
+
+      transaction.update(groupRef, {'uid': newOwnerUid});
+      transaction.update(newOwnerRef, {'role': 'owner'});
+
+      if (leave && oldOwnerSnapshot.exists) {
+        transaction.delete(oldOwnerRef);
+      } else if (oldOwnerSnapshot.exists) {
+        transaction.update(oldOwnerRef, {'role': 'member'});
+      }
     });
   }
 
