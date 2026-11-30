@@ -238,7 +238,7 @@ class _FriendsPageState extends State<FriendsPage> {
                           builder: (context, presenceSnap) {
                             return ListView.builder(
                               padding: EdgeInsets.only(top: 4, bottom: 90),
-                              itemCount: senders.length + filteredIds.length + 1,
+                              itemCount: filteredIds.length + 1,
                               itemBuilder: (context, index) {
                                 if (index == 0) return _requestsCard(senders);
                                 final itemIndex = index - 1;
