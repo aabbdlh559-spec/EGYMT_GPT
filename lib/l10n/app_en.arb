@@ -484,5 +484,9 @@
   "directBlockApplied": "Private messages blocked",
   "directUnblockApplied": "Block removed",
   "directBlockedByMeNotice": "You blocked this user. Private messages are disabled.",
-  "mediaVoiceSendLabel": "Send voice recording"
+  "mediaVoiceSendLabel": "Send voice recording",
+  "groupPinned": "Group pinned",
+  "groupUnpinned": "Group unpinned",
+  "groupHideOptions": "Hide options",
+  "groupShowOptions": "Show options"
 }
