@@ -96,9 +96,7 @@ class _GroupsPageState extends State<GroupsPage> {
             ? FieldValue.arrayUnion([group.groupId])
             : FieldValue.arrayRemove([group.groupId]),
       });
-      _message(Localizations.localeOf(context).languageCode == 'ar'
-          ? (pin ? 'تم تثبيت المجموعة' : 'تم إلغاء تثبيت المجموعة')
-          : (pin ? 'Group pinned' : 'Group unpinned'));
+      _message(pin ? context.l10n.groupPinned : context.l10n.groupUnpinned);
     } catch (_) {
       _message(context.l10n.groupsLoadFailed);
     }
@@ -216,13 +214,7 @@ class _GroupsPageState extends State<GroupsPage> {
           Align(
             alignment: Alignment.center,
             child: IconButton(
-              tooltip: _actionsExpanded
-                  ? (Localizations.localeOf(context).languageCode == 'ar'
-                      ? 'إخفاء الخيارات'
-                      : 'Hide options')
-                  : (Localizations.localeOf(context).languageCode == 'ar'
-                      ? 'إظهار الخيارات'
-                      : 'Show options'),
+              tooltip: _actionsExpanded ? context.l10n.groupHideOptions : context.l10n.groupShowOptions,
               visualDensity: VisualDensity.compact,
               onPressed: () => setState(() => _actionsExpanded = !_actionsExpanded),
               icon: AnimatedRotation(
