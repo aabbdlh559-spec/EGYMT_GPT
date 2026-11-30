@@ -129,7 +129,7 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readOnly'])
           || request.resource.data.readOnly is bool)
       ) || (
-        // Super Admin may only toggle the group read-only switch.
+        // Super Admin may only toggle the separate group suspension flag.
         isSuperAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['disabled'])
         && request.resource.data.disabled is bool
@@ -173,6 +173,7 @@ service cloud.firestore {
         // only by a group moderator after their request has been approved.
         allow create: if (isSuperAdmin()
           && groupExists(groupId)
+          && get(/databases/$(database)/documents/groups/$(groupId)).data.disabled != true
           && request.resource.data.uid == memberId
           && request.resource.data.role == 'member'
           && request.resource.data.keys().hasOnly(['uid', 'role', 'joinedAt'])
@@ -257,6 +258,7 @@ service cloud.firestore {
         allow create: if signedIn()
           && request.auth.uid == requesterId
           && groupExists(groupId)
+          && get(/databases/$(database)/documents/groups/$(groupId)).data.disabled != true
           && get(/databases/$(database)/documents/groups/$(groupId)).data.joinMode != 'inviteOnly'
           && request.resource.data.keys().hasOnly(['uid', 'groupId', 'status', 'requestedAt'])
           && request.resource.data.uid == requesterId
