@@ -55,7 +55,7 @@ class PublicUserProfilePage extends StatelessWidget {
             padding: EdgeInsets.all(20),
             children: [
               SizedBox(height: 12),
-              Center(child: EgymtAvatar(imageUrl: imageUrl, avatarIndex: avatarIndex, size: 104)),
+              Center(child: EgymtAvatar(imageUrl: imageUrl, avatarIndex: avatarIndex, cacheKey: profileUid, size: 104)),
               SizedBox(height: 14),
               Text(
                 displayName,

@@ -258,19 +258,28 @@ class _EgymtAvatarState extends State<EgymtAvatar> {
 
   @override
   Widget build(BuildContext context) {
-    final index = widget.avatarIndex;
-    final hasBundledAvatar = index != null && index >= 1 && index <= 12;
+    final requestedIndex = widget.avatarIndex;
+    final savedIndex = requestedIndex != null &&
+            requestedIndex >= 1 &&
+            requestedIndex <= 12
+        ? requestedIndex
+        : null;
     final url = (widget.imageUrl ?? '').trim().isNotEmpty
         ? widget.imageUrl!.trim()
         : _lastUsableUrl;
     final cacheKey = widget.cacheKey ?? url;
-    // A selected anime avatar always wins over remote/cached profile photos.
-    // This keeps the exact bundled asset visible in every EgymtAvatar location.
-    final avatar = hasBundledAvatar
-        ? profileWidget(avatarIndex: index)
+    // Older profiles may not have avatarIndex yet. Use a deterministic bundled
+    // image based on the UID until their saved selection is available.
+    final fallbackIndex = savedIndex ?? avatarIndexForUserId(widget.cacheKey);
+    final avatar = savedIndex != null
+        ? profileWidget(avatarIndex: savedIndex)
         : (url == null || url.isEmpty) && _cachedAvatarFile != null
             ? Image.file(_cachedAvatarFile!, fit: BoxFit.cover)
-            : profileWidget(imageUrl: url, avatarIndex: index, cacheKey: cacheKey);
+            : profileWidget(
+                imageUrl: url,
+                fallbackAvatarIndex: fallbackIndex,
+                cacheKey: cacheKey,
+              );
     return Container(
       width: widget.size,
       height: widget.size,

@@ -154,7 +154,7 @@ class _FindFriendsPageState extends State<FindFriendsPage> {
               decoration: BoxDecoration(border: Border(bottom: BorderSide(color: egBorder))),
               child: Row(
                 children: [
-                  GestureDetector(onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid), child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex)),
+                  GestureDetector(onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid), child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, cacheKey: user.uid)),
                   SizedBox(width: 12),
                   Expanded(
                     child: Column(

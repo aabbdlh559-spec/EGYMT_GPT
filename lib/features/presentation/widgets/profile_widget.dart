@@ -16,6 +16,18 @@ class AvatarDiskCache {
   );
 }
 
+/// Stable local avatar fallback for profiles that predate the avatarIndex field.
+/// The same UID always maps to the same bundled image on every device.
+int? avatarIndexForUserId(String? userId) {
+  final value = (userId ?? '').trim();
+  if (value.isEmpty) return null;
+  var hash = 0;
+  for (final unit in value.codeUnits) {
+    hash = ((hash * 31) + unit) & 0x7fffffff;
+  }
+  return (hash % 12) + 1;
+}
+
 String _fallbackAsset(int? avatarIndex) =>
     avatarIndex != null && avatarIndex >= 1 && avatarIndex <= 12
       ? 'assets/avatars/avatar_${avatarIndex.toString().padLeft(2, '0')}.png'
@@ -26,15 +38,25 @@ Widget _fallbackAvatar(int? avatarIndex) => Image.asset(
   errorBuilder: (_, __, ___) => Image.asset('assets/profile_default.png', fit: BoxFit.cover),
 );
 
-Widget profileWidget({String? imageUrl, File? image, int? avatarIndex, String? cacheKey}) {
+Widget profileWidget({
+  String? imageUrl,
+  File? image,
+  int? avatarIndex,
+  int? fallbackAvatarIndex,
+  String? cacheKey,
+}) {
   if (image != null) return Image.file(image, fit: BoxFit.cover);
-  // Selected anime avatars are bundled assets: render them locally, not from
-  // network URLs, so the same avatar never flashes/disappears during refresh.
+  // An explicitly selected avatar always wins over a remote profile photo.
   if (avatarIndex != null && avatarIndex >= 1 && avatarIndex <= 12) {
     return _fallbackAvatar(avatarIndex);
   }
+  final fallback = fallbackAvatarIndex != null &&
+          fallbackAvatarIndex >= 1 &&
+          fallbackAvatarIndex <= 12
+      ? fallbackAvatarIndex
+      : null;
   final url = (imageUrl ?? '').trim();
-  if (url.isEmpty) return _fallbackAvatar(avatarIndex);
+  if (url.isEmpty) return _fallbackAvatar(fallback);
 
   return CachedNetworkImage(
     imageUrl: url,
@@ -44,7 +66,7 @@ Widget profileWidget({String? imageUrl, File? image, int? avatarIndex, String? c
     useOldImageOnUrlChange: true,
     fadeInDuration: Duration.zero,
     fadeOutDuration: Duration.zero,
-    placeholder: (_, __) => _fallbackAvatar(avatarIndex),
-    errorWidget: (_, __, ___) => _fallbackAvatar(avatarIndex),
+    placeholder: (_, __) => _fallbackAvatar(fallback),
+    errorWidget: (_, __, ___) => _fallbackAvatar(fallback),
   );
 }

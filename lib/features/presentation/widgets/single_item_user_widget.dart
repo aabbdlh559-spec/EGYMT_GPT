@@ -45,7 +45,7 @@ class SingleItemStoriesStatusWidget extends StatelessWidget {
       ),
       child: Row(
         children: [
-          GestureDetector(onTap: onProfileTap, child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex)),
+          GestureDetector(onTap: onProfileTap, child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, cacheKey: user.uid)),
           SizedBox(width: 12),
           Expanded(
             child: Column(

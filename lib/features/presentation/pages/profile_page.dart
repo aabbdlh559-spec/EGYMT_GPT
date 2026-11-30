@@ -6,7 +6,6 @@ import 'package:self_host_group_chat_app/features/data/remote/models/user_model.
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
-import 'package:self_host_group_chat_app/features/presentation/widgets/profile_widget.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -173,15 +172,13 @@ class _ProfilePageState extends State<ProfilePage> {
                             shape: BoxShape.circle,
                             border: Border.all(color: egOrange, width: 2),
                           ),
-                          child: ClipOval(
-                            child: SizedBox(
-                              width: 96,
-                              height: 96,
-                              child: profileWidget(
-                                imageUrl: (_profileUrl ?? user.profileUrl).isEmpty ? null : (_profileUrl ?? user.profileUrl),
-                                avatarIndex: _avatarIndex ?? user.avatarIndex,
-                              ),
-                            ),
+                          child: EgymtAvatar(
+                            imageUrl: (_profileUrl ?? user.profileUrl).isEmpty
+                                ? null
+                                : (_profileUrl ?? user.profileUrl),
+                            avatarIndex: _avatarIndex ?? user.avatarIndex,
+                            cacheKey: widget.uid,
+                            size: 96,
                           ),
                         ),
 
