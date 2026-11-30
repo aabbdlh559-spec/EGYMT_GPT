@@ -207,7 +207,7 @@ class _FriendsPageState extends State<FriendsPage> {
               if (!friendSnap.hasData) {
                 return Column(
                   children: [
-                    _header(senders),
+                    _requestsCard(senders),
                     Expanded(child: EgymtLoading()),
                   ],
                 );
@@ -216,7 +216,7 @@ class _FriendsPageState extends State<FriendsPage> {
               if (friends.isEmpty) {
                 return Column(
                   children: [
-                    _header(senders),
+                    _requestsCard(senders),
                     Expanded(
                       child: EgymtEmptyState(
                         icon: Icons.people_outline,
@@ -234,7 +234,7 @@ class _FriendsPageState extends State<FriendsPage> {
                     padding: EdgeInsets.only(top: 4, bottom: 16),
                     itemCount: friends.length + 1 + noteRows,
                     itemBuilder: (_, rawIndex) {
-                      if (rawIndex == 0) return _header(senders);
+                      if (rawIndex == 0) return _requestsCard(senders);
                       if (!chatEnabled && rawIndex == 1) {
                         return Padding(
                           padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
