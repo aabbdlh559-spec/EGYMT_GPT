@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/profile_widget.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
@@ -215,17 +217,30 @@ class EgymtAvatar extends StatefulWidget {
 
 class _EgymtAvatarState extends State<EgymtAvatar> {
   String? _lastUsableUrl;
+  File? _cachedAvatarFile;
 
   @override
   void initState() {
     super.initState();
     _remember(widget.imageUrl);
+    _loadDiskCopy();
   }
 
   @override
   void didUpdateWidget(covariant EgymtAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
     _remember(widget.imageUrl);
+    _loadDiskCopy();
+  }
+
+  Future<void> _loadDiskCopy() async {
+    final key = widget.cacheKey ?? _lastUsableUrl;
+    if (key == null || key.isEmpty) return;
+    try {
+      final cached = await AvatarDiskCache.instance.getFileFromCache(key);
+      if (!mounted || cached == null) return;
+      setState(() => _cachedAvatarFile = cached.file);
+    } catch (_) {}
   }
 
   void _remember(String? url) {
@@ -238,15 +253,15 @@ class _EgymtAvatarState extends State<EgymtAvatar> {
     final url = (widget.imageUrl ?? '').trim().isNotEmpty
         ? widget.imageUrl!.trim()
         : _lastUsableUrl;
+    final cacheKey = widget.cacheKey ?? url;
+    final avatar = (url == null || url.isEmpty) && _cachedAvatarFile != null
+        ? Image.file(_cachedAvatarFile!, fit: BoxFit.cover)
+        : profileWidget(imageUrl: url, avatarIndex: widget.avatarIndex, cacheKey: cacheKey);
     return Container(
       width: widget.size,
       height: widget.size,
       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: egBorder)),
-      child: ClipOval(child: profileWidget(
-        imageUrl: url,
-        avatarIndex: widget.avatarIndex,
-        cacheKey: widget.cacheKey ?? url,
-      )),
+      child: ClipOval(child: avatar),
     );
   }
 }
