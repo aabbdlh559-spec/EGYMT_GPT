@@ -229,8 +229,16 @@ class _EgymtAvatarState extends State<EgymtAvatar> {
   @override
   void didUpdateWidget(covariant EgymtAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _remember(widget.imageUrl);
-    _loadDiskCopy();
+    final oldKey = oldWidget.cacheKey ?? (oldWidget.imageUrl ?? '').trim();
+    final newKey = widget.cacheKey ?? (widget.imageUrl ?? '').trim();
+    if (oldKey != newKey) {
+      _cachedAvatarFile = null;
+      _lastUsableUrl = null;
+      _remember(widget.imageUrl);
+      _loadDiskCopy();
+    } else {
+      _remember(widget.imageUrl);
+    }
   }
 
   Future<void> _loadDiskCopy() async {
