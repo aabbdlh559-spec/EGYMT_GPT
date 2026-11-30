@@ -334,7 +334,7 @@ service cloud.firestore {
             || (
               get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt is timestamp
               && resource.data.time >= get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt
-            ));
+            )));
         allow create: if isGroupMember(groupId)
           && request.resource.data.senderId == request.auth.uid
           // Group posts remain available; block rules apply to private chats only.
