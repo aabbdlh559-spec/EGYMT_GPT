@@ -319,6 +319,13 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/directChats/$(chatId)).data.members;
       }
 
+      function blockedEitherWay() {
+        let members = get(/databases/$(database)/documents/directChats/$(chatId)).data.members;
+        let otherUid = members[0] == request.auth.uid ? members[1] : members[0];
+        return exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocked/$(otherUid))
+          || exists(/databases/$(database)/documents/users/$(otherUid)/blocked/$(request.auth.uid));
+      }
+
       function validStatusStep(from, to) {
         return (from == 'SENT' && (to == 'DELIVERED' || to == 'READ'))
           || (from == 'DELIVERED' && to == 'READ');
