@@ -12,7 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_errors.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_service.dart';
-import 'package:self_host_group_chat_app/features/data/notifications/egymt_notification_service.dart';
+import 'package:self_host_group_chat_app/features/data/notifications/egymt_active_chat.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/message_rules.dart';
 import 'package:self_host_group_chat_app/features/data/friends/firestore_friends_backend.dart';
 import 'package:self_host_group_chat_app/features/data/friends/friend_service.dart';
@@ -94,7 +94,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
   @override
   void initState() {
     super.initState();
-    EgymtNotificationService.setActiveChat(
+    EgymtActiveChat.set(
       channelType: 'direct',
       channelId: DirectChatService.chatIdFor(widget.myUid, widget.otherUid),
     );
@@ -106,7 +106,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
 
   @override
   void dispose() {
-    EgymtNotificationService.clearActiveChat(
+    EgymtActiveChat.clear(
       channelType: 'direct',
       channelId: DirectChatService.chatIdFor(widget.myUid, widget.otherUid),
     );
