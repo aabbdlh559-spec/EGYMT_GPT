@@ -1,59 +1,37 @@
-name: Import profile avatars from main
+name: Import group emblems
 
 on:
   workflow_dispatch:
   push:
     branches: [feature/media-profile-voice]
     paths:
+      - "aot_emblems.zip"
       - ".github/workflows/import-avatars.yml"
 
 permissions:
   contents: write
 
 jobs:
-  import-avatars:
+  import-emblems:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout feature branch
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: feature/media-profile-voice
           token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Checkout main to retrieve uploaded ZIP
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: source-main
-          sparse-checkout: avatars_fixed.zip
-
-      - name: Extract avatar PNG files
-        shell: bash
+      - name: Extract group emblem images
         run: |
           set -euo pipefail
-          test -f source-main/avatars_fixed.zip
-          mkdir -p /tmp/avatar-archive
-          unzip -q source-main/avatars_fixed.zip -d /tmp/avatar-archive
-          mapfile -t pngs < <(find /tmp/avatar-archive -type f -iname '*.png' | sort)
-          if [ "${#pngs[@]}" -eq 0 ]; then
-            echo "No PNG files found in avatars_fixed.zip"
-            exit 1
-          fi
-          mkdir -p assets/avatars
-          for file in "${pngs[@]}"; do
-            cp "$file" "assets/avatars/$(basename "$file")"
-          done
-          echo "Imported ${#pngs[@]} PNG images:"
-          ls -lh assets/avatars
-
-      - name: Commit imported avatars to feature branch
+          test -f aot_emblems.zip
+          mkdir -p assets/group_emblems
+          unzip -oq aot_emblems.zip 'assets/group_emblems/*.png' -d /tmp/emblems || unzip -oq aot_emblems.zip -d /tmp/emblems
+          find /tmp/emblems -type f -iname '*.png' -exec cp {} assets/group_emblems/ \;
+          test "$(find assets/group_emblems -maxdepth 1 -name '*.png' | wc -l)" -ge 8
+          ls -lh assets/group_emblems
+      - name: Commit assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/avatars
-          if git diff --cached --quiet; then
-            echo "No new avatar changes to commit."
-          else
-            git commit -m "Import profile avatars"
-            git push origin feature/media-profile-voice
-          fi
+          git add assets/group_emblems
+          git commit -m "Import Attack on Titan group emblems" || exit 0
+          git push origin feature/media-profile-voice
