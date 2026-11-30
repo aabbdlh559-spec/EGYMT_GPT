@@ -187,7 +187,6 @@ class _SingleChatPageState extends State<SingleChatPage> {
           _voicePreviewFile = File(path);
           _voicePreviewPlaying = false;
         });
-        _showMessage('تم تسجيل الصوت. استمع إليه ثم أرسله.');
         return;
       }
 
