@@ -48,13 +48,14 @@ class PublicUserProfilePage extends StatelessWidget {
           final status = rawStatus == UserEntity.legacyDefaultStatus ? '' : rawStatus;
           final publicId = (data['publicId'] as String? ?? '').trim();
           final imageUrl = data['profileUrl'] as String?;
+          final avatarIndex = data['avatarIndex'] is int ? data['avatarIndex'] as int : null;
           final displayName = name.isEmpty ? (arabic ? 'مستخدم' : 'User') : name;
 
           return ListView(
             padding: EdgeInsets.all(20),
             children: [
               SizedBox(height: 12),
-              Center(child: EgymtAvatar(imageUrl: imageUrl, size: 104)),
+              Center(child: EgymtAvatar(imageUrl: imageUrl, avatarIndex: avatarIndex, size: 104)),
               SizedBox(height: 14),
               Text(
                 displayName,
