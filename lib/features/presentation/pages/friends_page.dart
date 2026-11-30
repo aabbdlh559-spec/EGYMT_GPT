@@ -11,6 +11,7 @@ import 'package:self_host_group_chat_app/features/presentation/pages/find_friend
 import 'package:self_host_group_chat_app/features/presentation/widgets/common.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/single_item_user_widget.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/user_profile_navigation.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/recent_direct_chats_section.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
@@ -32,6 +33,8 @@ class FriendsPage extends StatefulWidget {
 }
 
 class _FriendsPageState extends State<FriendsPage> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchText = '';
   late final FriendService _service;
   late final Stream<List<UserEntity>> _friends;
   late final Stream<List<UserEntity>> _requests;
@@ -40,12 +43,20 @@ class _FriendsPageState extends State<FriendsPage> {
   @override
   void initState() {
     super.initState();
+    _searchText = widget.query ?? '';
+    _searchController.text = _searchText;
     _service = widget.service ?? FriendService(FirestoreFriendsBackend(FirebaseFirestore.instance));
     _friends = _service.watchFriends(widget.uid);
     _requests = _service.watchIncomingSenders(widget.uid);
     _presence = ProposedRulesFeatures.presence
         ? PresenceRepository().watchAll()
         : Stream<Map<String, PresenceData>>.value(const {});
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   void _message(String text) {
@@ -99,14 +110,20 @@ class _FriendsPageState extends State<FriendsPage> {
                 padding: EdgeInsets.only(top: 10),
                 child: Row(
                   children: [
-                    EgymtAvatar(imageUrl: sender.profileUrl, avatarIndex: sender.avatarIndex, size: 40),
+                    GestureDetector(
+                      onTap: () => openUserProfile(context: context, profileUid: sender.uid, currentUid: widget.uid),
+                      child: EgymtAvatar(imageUrl: sender.profileUrl, avatarIndex: sender.avatarIndex, size: 40),
+                    ),
                     SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: GestureDetector(
+                        onTap: () => openUserProfile(context: context, profileUid: sender.uid, currentUid: widget.uid),
+                        child: Text(
                         sender.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: egText, fontWeight: FontWeight.w600),
+                      ),
                       ),
                     ),
                     TextButton(
@@ -133,17 +150,37 @@ class _FriendsPageState extends State<FriendsPage> {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              onPressed: () => push(
-                context: context,
-                widget: FindFriendsPage(uid: widget.uid, service: _service),
+          padding: EdgeInsets.fromLTRB(16, 10, 16, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _searchText = value),
+                  style: TextStyle(color: egText),
+                  decoration: InputDecoration(
+                    hintText: l10n.friendsEmptySearch,
+                    prefixIcon: Icon(Icons.search, color: egOrange),
+                    suffixIcon: _searchText.isEmpty ? null : IconButton(
+                      icon: Icon(Icons.close, color: egMuted),
+                      onPressed: () { _searchController.clear(); setState(() => _searchText = ''); },
+                    ),
+                    filled: true,
+                    fillColor: egSurface,
+                    contentPadding: EdgeInsets.symmetric(vertical: 12),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egBorder)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egBorder)),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egOrange)),
+                  ),
+                ),
               ),
-              icon: Icon(Icons.person_search_outlined),
-              label: Text(l10n.friendsFindAction),
-            ),
+              SizedBox(width: 10),
+              OutlinedButton.icon(
+                onPressed: () => push(context: context, widget: FindFriendsPage(uid: widget.uid, service: _service)),
+                icon: Icon(Icons.person_add_alt_1_outlined),
+                label: Text(l10n.friendsFindAction),
+              ),
+            ],
           ),
         ),
         _requestsCard(senders),
@@ -154,7 +191,7 @@ class _FriendsPageState extends State<FriendsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final searchText = widget.query ?? '';
+    final searchText = _searchText;
     final chatEnabled = ProposedRulesFeatures.directChat;
     return Scaffold(
       backgroundColor: egBlack,
@@ -241,6 +278,7 @@ class _FriendsPageState extends State<FriendsPage> {
                             PopupMenuItem(value: 'remove', child: Text(l10n.friendsRemove)),
                           ],
                         ),
+                        onProfileTap: () => openUserProfile(context: context, profileUid: friend.uid, currentUid: widget.uid),
                         onTap: !chatEnabled
                             ? null
                             : () => Navigator.of(context).push(
