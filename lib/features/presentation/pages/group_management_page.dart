@@ -10,6 +10,7 @@ import 'package:self_host_group_chat_app/features/data/remote/models/group_model
 import 'package:self_host_group_chat_app/features/domain/entities/group_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/group_owner_actions.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/user_profile_navigation.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/app_localizations.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
@@ -104,7 +105,7 @@ class _GroupManagementPageState extends State<GroupManagementPage> {
                   ),
                   SizedBox(height: 24),
                   if (_policy.listsMembers)
-                    _membersSection(isOwner: isOwner, myRole: myRole)
+                    _membersSection(isOwner: isOwner, myRole: myRole, ownerUid: ownerUid)
                   else
                     _membersUnavailable(),
                   if (isOwner || myRole == 'moderator') ...[
@@ -429,21 +430,33 @@ class _GroupManagementPageState extends State<GroupManagementPage> {
     );
   }
 
-  Widget _membersSection({required bool isOwner, required String myRole}) {
+  Widget _membersSection({required bool isOwner, required String myRole, required String ownerUid}) {
     final l10n = context.l10n;
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _membersRef.snapshots(),
       builder: (context, memberSnap) {
         if (memberSnap.hasError) return loadErrorView(l10n.gmMembersLoadFailed);
         if (!memberSnap.hasData) return EgymtLoading();
-        final members = memberSnap.data!.docs;
+        final members = memberSnap.data!.docs.toList()
+          ..sort((a, b) {
+            int priority(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+              if (doc.id == ownerUid || doc.data()['role'] == 'owner') return 0;
+              if (doc.data()['role'] == 'moderator') return 1;
+              return 2;
+            }
+            final p = priority(a).compareTo(priority(b));
+            if (p != 0) return p;
+            final an = (a.data()['name'] as String? ?? '').toLowerCase();
+            final bn = (b.data()['name'] as String? ?? '').toLowerCase();
+            return an.compareTo(bn);
+          });
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             EgymtSectionTitle(l10n.gmMembersTitle(members.length)),
             SizedBox(height: 10),
             ...members.map((member) {
-              final role = member.data()['role'] as String? ?? 'member';
+              final role = member.id == ownerUid ? 'owner' : (member.data()['role'] as String? ?? 'member');
               final isSelf = member.id == widget.currentUid;
               final canRemove = _policy.canRemoveMember(
                 actorRole: myRole,
@@ -457,6 +470,7 @@ class _GroupManagementPageState extends State<GroupManagementPage> {
               );
               return _MemberTile(
                 uid: member.id,
+                currentUid: widget.currentUid,
                 role: role,
                 canRemove: canRemove,
                 canPromote: canChangeRole && role == 'member',
@@ -710,6 +724,7 @@ class _OwnerRow extends StatelessWidget {
 
 class _MemberTile extends StatelessWidget {
   final String uid;
+  final String currentUid;
   final String role;
   final bool canRemove;
   final bool canPromote;
@@ -720,6 +735,7 @@ class _MemberTile extends StatelessWidget {
 
   const _MemberTile({
     required this.uid,
+    required this.currentUid,
     required this.role,
     required this.canRemove,
     required this.canPromote,
@@ -746,8 +762,14 @@ class _MemberTile extends StatelessWidget {
             border: Border.all(color: egBorder),
           ),
           child: ListTile(
-            leading: EgymtAvatar(imageUrl: data?['profileUrl'] as String?, size: 40),
+            leading: EgymtAvatar(
+              imageUrl: data?['profileUrl'] as String? ?? data?['photoUrl'] as String?,
+              avatarIndex: data?['avatarIndex'] as int?,
+              cacheKey: uid,
+              size: 48,
+            ),
             title: Text(name.isEmpty ? l10n.unnamedUser : name, style: TextStyle(color: egText)),
+            onTap: () => openUserProfile(context: context, profileUid: uid, currentUid: currentUid),
             subtitle: Text(
               roleLabel(l10n, role),
               style: TextStyle(color: privileged ? egOrange : egMuted),
