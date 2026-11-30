@@ -149,10 +149,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Image.asset(
                   assetPath,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: egSurface,
-                    child: Icon(Icons.person, color: egMuted, size: 34),
-                  ),
+                  errorBuilder: (_, __, ___) => Image.asset(
+                  'assets/profile_default.png',
+                  fit: BoxFit.cover,
+                ),
                 ),
               ),
             );
