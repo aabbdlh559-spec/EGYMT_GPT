@@ -31,8 +31,16 @@ class SuperAdminPage extends StatelessWidget {
   }
 
   Future<void> setDisabled(GroupEntity group, bool disabled) async {
-    await db.collection('groups').doc(group.groupId).update({'readOnly': disabled});
+    await db.collection('groups').doc(group.groupId).update({'disabled': disabled});
     await audit(disabled ? 'group_disabled' : 'group_reenabled', group.groupId);
+  }
+
+  Future<void> _openReview(BuildContext context, GroupEntity group) async {
+    await audit('hidden_review_opened', group.groupId);
+    if (!context.mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => _AdminMessagesPage(group: group),
+    ));
   }
 
   @override
@@ -82,8 +90,7 @@ class SuperAdminPage extends StatelessWidget {
                   ...groups.map((group) => _AdminGroupTile(
                     group: group,
                     uid: currentUid,
-                    onReview: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => _AdminMessagesPage(group: group))),
+                    onReview: () => _openReview(context, group),
                     onJoin: () async {
                       try {
                         await join(group);
@@ -96,9 +103,9 @@ class SuperAdminPage extends StatelessWidget {
                     },
                     onToggle: () async {
                       try {
-                        await setDisabled(group, !group.readOnly);
+                        await setDisabled(group, !group.disabled);
                         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(group.readOnly
+                          SnackBar(content: Text(group.disabled
                             ? (ar ? 'تمت إعادة تفعيل المجموعة' : 'Group re-enabled')
                             : (ar ? 'تم تعطيل الكتابة في المجموعة' : 'Group posting disabled'))));
                       } catch (e) {
@@ -138,8 +145,8 @@ class _AdminGroupTile extends StatelessWidget {
           Text(group.groupName.isEmpty ? group.groupId : group.groupName,
             style: TextStyle(color: egText, fontWeight: FontWeight.w700, fontSize: 16)),
           const SizedBox(height: 4),
-          Text(group.readOnly ? (ar ? 'الكتابة معطّلة' : 'Posting disabled') : (ar ? 'نشطة' : 'Active'),
-            style: TextStyle(color: group.readOnly ? egError : egMuted, fontSize: 12)),
+          Text(group.disabled ? (ar ? 'المجموعة معطّلة بالكامل' : 'Group disabled') : (ar ? 'نشطة' : 'Active'),
+            style: TextStyle(color: group.disabled ? egError : egMuted, fontSize: 12)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 4, children: [
             OutlinedButton.icon(onPressed: onReview, icon: const Icon(Icons.visibility_outlined),
@@ -153,8 +160,8 @@ class _AdminGroupTile extends StatelessWidget {
                   label: Text(isMember ? (ar ? 'أنت عضو ظاهر' : 'Visible member') : (ar ? 'انضمام' : 'Join')));
               }),
             OutlinedButton.icon(onPressed: onToggle,
-              icon: Icon(group.readOnly ? Icons.lock_open : Icons.lock_outline),
-              label: Text(group.readOnly ? (ar ? 'إعادة التفعيل' : 'Re-enable') : (ar ? 'تعطيل المجموعة' : 'Disable group'))),
+              icon: Icon(group.disabled ? Icons.lock_open : Icons.lock_outline),
+              label: Text(group.disabled ? (ar ? 'إعادة التفعيل' : 'Re-enable') : (ar ? 'تعطيل المجموعة' : 'Disable group'))),
           ]),
         ]),
       ),
