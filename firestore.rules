@@ -85,15 +85,26 @@ service cloud.firestore {
       }
     }
 
+    match /adminAudit/{eventId} {
+      allow read: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && request.resource.data.keys().hasOnly(['actorUid', 'action', 'groupId', 'createdAt'])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action in ['admin_joined_group', 'group_disabled', 'group_reenabled']
+        && request.resource.data.groupId is string
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     match /groups/{groupId} {
       // Approval/public groups and legacy groups remain discoverable.
       // Invite-only metadata is readable only by an existing member/owner.
-      allow read: if signedIn()
+      allow read: if isSuperAdmin() || (signedIn()
         && (
           resource.data.joinMode == 'approval'
           || resource.data.joinMode == null
           || isGroupMember(groupId)
-        );
+        ));
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.groupId == groupId
@@ -117,6 +128,11 @@ service cloud.firestore {
         && request.resource.data.groupProfileImage.size() <= 2048
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readOnly'])
           || request.resource.data.readOnly is bool)
+      ) || (
+        // Super Admin may only toggle the group read-only switch.
+        isSuperAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readOnly'])
+        && request.resource.data.readOnly is bool
       ) || (
         // Ownership transfer is allowed only as one atomic handover:
         // the selected existing member becomes owner and the previous owner leaves.
@@ -146,7 +162,7 @@ service cloud.firestore {
         // The app queries the members collection group by uid. Checking the
         // stored uid field lets Firestore prove that query is limited to the
         // signed-in user's own membership documents.
-        allow read: if isGroupMember(groupId)
+        allow read: if isSuperAdmin() || isGroupMember(groupId)
           // Allow a user to check their own membership document even before
           // joining; invite acceptance reads this path when it does not exist.
           || (signedIn() && memberId == request.auth.uid)
@@ -155,7 +171,13 @@ service cloud.firestore {
 
         // The owner creates the initial owner record. New members are added
         // only by a group moderator after their request has been approved.
-        allow create: if signedIn()
+        allow create: if (isSuperAdmin()
+          && groupExists(groupId)
+          && request.resource.data.uid == memberId
+          && request.resource.data.role == 'member'
+          && request.resource.data.keys().hasOnly(['uid', 'role', 'joinedAt'])
+          && request.resource.data.joinedAt is timestamp)
+          || (signedIn()
           && groupExists(groupId)
           && request.resource.data.uid == memberId
           && request.resource.data.keys().hasOnly(['uid', 'role', 'joinedAt', 'inviteCode'])
@@ -214,7 +236,8 @@ service cloud.firestore {
         // Members may leave; moderators may remove ordinary members; owners
         // may remove anyone except themselves.
         allow delete: if (
-          signedIn() && request.auth.uid == memberId && !isGroupOwner(groupId)
+          (isSuperAdmin() && request.auth.uid == memberId)
+          || (signedIn() && request.auth.uid == memberId && !isGroupOwner(groupId)
         ) || (
           // The old owner may remove their own membership only in the same
           // atomic transaction that transfers the group to its new owner.
@@ -289,7 +312,7 @@ service cloud.firestore {
       }
 
       match /messages/{messageId} {
-        allow read: if isGroupMember(groupId)
+        allow read: if isSuperAdmin() || (isGroupMember(groupId)
           && (
             // Legacy member records may not have joinedAt; keep their existing
             // chat history readable until those records are migrated.
@@ -297,8 +320,7 @@ service cloud.firestore {
             || (
               get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt is timestamp
               && resource.data.time >= get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt
-            )
-          );
+            ));
         allow create: if isGroupMember(groupId)
           && request.resource.data.senderId == request.auth.uid
           // Group posts remain available; block rules apply to private chats only.
