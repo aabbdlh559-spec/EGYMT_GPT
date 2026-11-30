@@ -15,6 +15,7 @@ class GroupModel extends GroupEntity {
     final String lastMessage="",
     final String joinMode="approval",
     final bool readOnly=false,
+    final bool disabled=false,
     final String category="general",
   }):super(
     groupName: groupName,
@@ -27,6 +28,7 @@ class GroupModel extends GroupEntity {
     lastMessage: lastMessage,
     joinMode: joinMode,
     readOnly: readOnly,
+    disabled: disabled,
     category: category,
   );
 
@@ -45,6 +47,7 @@ class GroupModel extends GroupEntity {
       uid: _text(data, 'uid'),
       joinMode: _text(data, 'joinMode', 'approval'),
       readOnly: data['readOnly'] == true,
+      disabled: data['disabled'] == true,
       category: GroupCategories.normalize(data['category'] is String ? data['category'] as String : null),
     );
   }
@@ -66,6 +69,7 @@ class GroupModel extends GroupEntity {
       "uid": uid,
       "joinMode": joinMode,
       "readOnly": readOnly,
+      "disabled": disabled,
       "category": category,
     };
   }
