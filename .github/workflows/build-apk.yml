@@ -15,7 +15,7 @@ on:
       - ".github/workflows/build-apk.yml"
       - ".github/workflows/import-avatars.yml"
   push:
-    branches: [main, feature/media-profile-voice]
+    branches: [main, feature/media-profile-voice, feature/emblems-build268]
     paths:
       - "lib/**"
       - "assets/**"
