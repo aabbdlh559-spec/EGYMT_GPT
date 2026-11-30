@@ -450,8 +450,8 @@ class EgymtGroupEmblem extends StatelessWidget {
     'assets/group_emblems/08_titans_crest.png',
   ];
   @override Widget build(BuildContext context) {
-    // A group's chosen photo must take precedence over the default emblem.
-    // Keep the bundled emblem as the offline/error fallback.
+    // Group identity must never fall back to a user's anime avatar.
+    // If a group photo URL exists, show it; otherwise use a bundled group crest.
     final url = (imageUrl ?? '').trim();
     if (url.isNotEmpty) {
       return ClipRRect(
@@ -469,12 +469,10 @@ class EgymtGroupEmblem extends StatelessWidget {
   }
 
   Widget _localEmblem() {
-    if (index >= 1 && index <= paths.length) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(size * .22),
-        child: Image.asset(paths[index - 1], width: size, height: size, fit: BoxFit.cover),
-      );
-    }
-    return EgymtAvatar(size: size);
+    final localIndex = index >= 1 && index <= paths.length ? index : 1;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * .22),
+      child: Image.asset(paths[localIndex - 1], width: size, height: size, fit: BoxFit.cover),
+    );
   }
 }
