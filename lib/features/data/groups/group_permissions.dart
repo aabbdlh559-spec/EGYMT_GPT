@@ -8,7 +8,7 @@ class GroupPermissions {
     required bool isOwner,
     required String memberRole,
   }) =>
-      isOwner || memberRole == 'moderator';
+      isOwner;
 
   static bool canChangeRole({
     required String actorRole,
