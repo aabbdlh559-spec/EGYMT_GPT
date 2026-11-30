@@ -24,11 +24,16 @@ async function verifyCaller(req: Request): Promise<string> {
   const header = req.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) throw new Error("AUTH_REQUIRED");
-  const { payload } = await jwtVerify(token, FIREBASE_KEYS, {
-    issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
-    audience: FIREBASE_PROJECT_ID,
-    algorithms: ["RS256"],
-  });
+  let payload;
+  try {
+    ({ payload } = await jwtVerify(token, FIREBASE_KEYS, {
+      issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+      audience: FIREBASE_PROJECT_ID,
+      algorithms: ["RS256"],
+    }));
+  } catch (_) {
+    throw new Error("AUTH_INVALID");
+  }
   if (typeof payload.sub !== "string" || !payload.sub) throw new Error("AUTH_INVALID");
   return payload.sub;
 }
@@ -294,16 +299,16 @@ async function processMessage(uid: string, body: any) {
     notificationBody = `${fieldString(message, "senderName") || "عضو"}: ${notificationBody}`;
   }
 
-  const dispatchId = await sha256Hex(`${channelType}:${channelId}:${messageId}`);
-  const firstDispatch = await createDispatchOnce(dispatchId, uid, accessToken);
-  if (!firstDispatch) return reply({ sent: 0, duplicate: true });
-
   const tokenLists = await Promise.all(
     recipientUids.map(async (recipientUid) => ({
       uid: recipientUid,
       docs: await listDocuments(`users/${encodeURIComponent(recipientUid)}/deviceTokens`, accessToken),
     })),
   );
+
+  const dispatchId = await sha256Hex(`${channelType}:${channelId}:${messageId}`);
+  const firstDispatch = await createDispatchOnce(dispatchId, uid, accessToken);
+  if (!firstDispatch) return reply({ sent: 0, duplicate: true });
   const targets: { uid: string; id: string; token: string }[] = [];
   for (const list of tokenLists) {
     for (const doc of list.docs) {
