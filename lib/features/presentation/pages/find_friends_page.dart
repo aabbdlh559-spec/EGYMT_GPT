@@ -7,6 +7,7 @@ import 'package:self_host_group_chat_app/features/data/friends/friend_service.da
 import 'package:self_host_group_chat_app/features/data/friends/friends_logic.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/user_profile_navigation.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -153,17 +154,20 @@ class _FindFriendsPageState extends State<FindFriendsPage> {
               decoration: BoxDecoration(border: Border(bottom: BorderSide(color: egBorder))),
               child: Row(
                 children: [
-                  EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex),
+                  GestureDetector(onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid), child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex)),
                   SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        GestureDetector(
+                          onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid),
+                          child: Text(
                           user.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: egText, fontSize: 16, fontWeight: FontWeight.w700),
+                        ),
                         ),
                         if (user.publicId.isNotEmpty)
                           Text(
@@ -192,13 +196,25 @@ class _FindFriendsPageState extends State<FindFriendsPage> {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: EgymtField(
+            child: TextField(
               controller: _controller,
-              hint: l10n.findFriendsHint,
-              icon: Icons.search,
-              textInputAction: TextInputAction.search,
               onChanged: _onChanged,
               onSubmitted: (_) => _search(),
+              textInputAction: TextInputAction.search,
+              style: TextStyle(color: egText),
+              decoration: InputDecoration(
+                hintText: l10n.findFriendsHint,
+                prefixIcon: Icon(Icons.search, color: egOrange),
+                suffixIcon: _controller.text.isEmpty ? null : IconButton(
+                  icon: Icon(Icons.close, color: egMuted),
+                  onPressed: () { _controller.clear(); _searchGeneration++; setState(() { _results = []; _searched = false; _searching = false; _failed = false; }); },
+                ),
+                filled: true,
+                fillColor: egSurface,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egBorder)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egBorder)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: egOrange)),
+              ),
             ),
           ),
           Expanded(child: _body()),
