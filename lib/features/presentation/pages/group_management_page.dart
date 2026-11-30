@@ -539,6 +539,7 @@ class _GroupDetails extends StatefulWidget {
   final String groupId;
   final String groupName;
   final String imageUrl;
+  final int? emblemIndex;
   final String ownerUid;
   final String myRole;
   final bool canEdit;
@@ -550,6 +551,7 @@ class _GroupDetails extends StatefulWidget {
     required this.groupId,
     required this.groupName,
     required this.imageUrl,
+    required this.emblemIndex,
     required this.ownerUid,
     required this.myRole,
     required this.canEdit,
