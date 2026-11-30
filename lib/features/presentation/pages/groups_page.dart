@@ -53,15 +53,18 @@ class _GroupsPageState extends State<GroupsPage> {
     _service = widget.service ?? GroupService(FirestoreGroupsBackend(FirebaseFirestore.instance));
     _groups = _service.watchMyGroups(widget.uid);
     _hidden = _service.watchHiddenGroups(widget.uid);
-    _pinSubscription = FirebaseFirestore.instance.collection('users').doc(widget.uid)
-        .snapshots().listen((doc) {
-      final raw = doc.data()?['pinnedGroupIds'];
-      final ids = raw is List ? raw.whereType<String>().toSet() : <String>{};
-      if (mounted) setState(() => _pinnedGroupIds = ids);
-    });
+    // Firebase-only side effects are skipped for injected services (tests).
+    if (widget.service == null) {
+      _pinSubscription = FirebaseFirestore.instance.collection('users').doc(widget.uid)
+          .snapshots().listen((doc) {
+        final raw = doc.data()?['pinnedGroupIds'];
+        final ids = raw is List ? raw.whereType<String>().toSet() : <String>{};
+        if (mounted) setState(() => _pinnedGroupIds = ids);
+      });
+    }
     // Very old groups may lack the owner's own membership record. Adding it keeps
     // those groups in the owner's list; it never changes or removes anything.
-    _service.restoreOwnerMemberships(widget.uid);
+    if (widget.service == null) _service.restoreOwnerMemberships(widget.uid);
   }
 
   @override
