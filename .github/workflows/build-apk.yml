@@ -3,7 +3,7 @@ name: Build EGYMT Android APK
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches: [main, build268-emblems-test-base]
     paths:
       - "lib/**"
       - "test/**"
