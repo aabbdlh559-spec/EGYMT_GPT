@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:self_host_group_chat_app/features/data/auth/account_link_service.dart';
+import 'package:self_host_group_chat_app/features/data/notifications/egymt_notification_service.dart';
 import 'package:self_host_group_chat_app/features/data/auth/google_auth_gateway.dart';
 import 'package:self_host_group_chat_app/features/data/remote/models/user_model.dart';
 import 'package:self_host_group_chat_app/features/domain/use_cases/get_current_uid_usecase.dart';
@@ -151,6 +152,8 @@ class AuthCubit extends Cubit<AuthState> {
   /// Ends a guest session and opens the existing-account access screen.
   /// The guest UID and its data are not merged into the account that signs in next.
   Future<void> switchToExistingAccount() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) await EgymtNotificationService.unregisterForUser(uid);
     emit(AuthInitial());
     await signOutUseCase.call();
     emit(AuthSignedOut());
@@ -159,6 +162,8 @@ class AuthCubit extends Cubit<AuthState> {
   /// A guest sign-out starts a fresh guest session; a permanent account sign-out
   /// opens the access screen instead of silently creating another guest.
   Future<void> signOut() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) await EgymtNotificationService.unregisterForUser(uid);
     final wasGuest = FirebaseAuth.instance.currentUser?.isAnonymous ?? false;
     emit(AuthInitial());
     try {
