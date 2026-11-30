@@ -42,9 +42,8 @@ class ChatCubit extends Cubit<ChatState> {
         for (final message in messages) {
           final id = message.messageId;
           if (id != null && _outbox.containsKey(id) && !message.pending) {
-            _dispatchPushOnce(_currentChannelId!, id);
+            _dispatchPushOnce(channelId, id);
           }
-          final id = message.messageId;
           if (id != null && id.isNotEmpty && !message.pending) {
             _outbox.remove(id);
             _failedIds.remove(id);
