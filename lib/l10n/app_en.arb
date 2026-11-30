@@ -488,5 +488,8 @@
   "groupPinned": "Group pinned",
   "groupUnpinned": "Group unpinned",
   "groupHideOptions": "Hide options",
-  "groupShowOptions": "Show options"
+  "groupShowOptions": "Show options",
+  "homeNotifications": "Notifications",
+  "homeGames": "Games",
+  "homeGamesComingSoon": "Coming in the next update"
 }
