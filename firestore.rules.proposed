@@ -349,6 +349,7 @@ service cloud.firestore {
       match /typing/{userId} {
         allow read: if isMember();
         allow write: if isMember()
+          && !blockedEitherWay()
           && request.auth.uid == userId
           && request.resource.data.keys().hasOnly(['isTyping', 'updatedAt'])
           && request.resource.data.isTyping is bool
@@ -360,6 +361,7 @@ service cloud.firestore {
         allow read: if isMember();
 
         allow create: if isMember()
+          && !blockedEitherWay()
           && request.resource.data.keys().hasOnly([
             'messageId', 'senderId', 'senderName', 'recipientId', 'receiverName',
             'content', 'type', 'time', 'status', 'edited', 'pinned',
@@ -378,7 +380,7 @@ service cloud.firestore {
           && (request.resource.data.replyTo == null || request.resource.data.replyTo is map)
           && (request.resource.data.forwardedFrom == null || request.resource.data.forwardedFrom is string);
 
-        allow update: if isMember() && (
+        allow update: if isMember() && !blockedEitherWay() && (
           // 1. Only the sender edits the text of their own message.
           (request.auth.uid == resource.data.senderId
             && request.resource.data.diff(resource.data).affectedKeys()
