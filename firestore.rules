@@ -90,7 +90,7 @@ service cloud.firestore {
       allow create: if isSuperAdmin()
         && request.resource.data.keys().hasOnly(['actorUid', 'action', 'groupId', 'createdAt'])
         && request.resource.data.actorUid == request.auth.uid
-        && request.resource.data.action in ['admin_joined_group', 'group_disabled', 'group_reenabled']
+        && request.resource.data.action in ['admin_joined_group', 'group_disabled', 'group_reenabled', 'hidden_review_opened']
         && request.resource.data.groupId is string
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
@@ -131,8 +131,8 @@ service cloud.firestore {
       ) || (
         // Super Admin may only toggle the group read-only switch.
         isSuperAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readOnly'])
-        && request.resource.data.readOnly is bool
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['disabled'])
+        && request.resource.data.disabled is bool
       ) || (
         // Ownership transfer is allowed only as one atomic handover:
         // the selected existing member becomes owner and the previous owner leaves.
@@ -330,6 +330,7 @@ service cloud.firestore {
           && request.resource.data.content.size() <= 4000
           && request.resource.data.time is timestamp
           && request.resource.data.type in ['TEXT', 'IMAGE', 'AUDIO']
+          && get(/databases/$(database)/documents/groups/$(groupId)).data.disabled != true
           && (get(/databases/$(database)/documents/groups/$(groupId)).data.readOnly != true
             || isGroupModerator(groupId));
         // A member may edit or delete only their own group messages.
