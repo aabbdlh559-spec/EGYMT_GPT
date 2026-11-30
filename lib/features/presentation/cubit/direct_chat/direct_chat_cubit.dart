@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_errors.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/direct_chat_service.dart';
+import 'package:self_host_group_chat_app/features/data/notifications/egymt_push_sender.dart';
 import 'package:self_host_group_chat_app/features/data/direct_chat/message_rules.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/text_messsage_entity.dart';
 
@@ -169,6 +170,9 @@ class DirectChatCubit extends Cubit<DirectChatState> {
         previewText: previewText,
         time: Timestamp.now(),
       );
+      unawaited(EgymtPushSender.dispatchMessage(
+        channelType: 'direct', channelId: chatId, messageId: messageId,
+      ));
       setTyping(false);
       return null;
     } catch (error) {
@@ -204,6 +208,9 @@ class DirectChatCubit extends Cubit<DirectChatState> {
         time: outgoing.time,
         replyTo: outgoing.replyTo,
       );
+      unawaited(EgymtPushSender.dispatchMessage(
+        channelType: 'direct', channelId: chatId, messageId: outgoing.messageId,
+      ));
       return null;
     } on TimeoutException {
       // A timeout is not a failure: Firestore still owns the offline queued write.
