@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:self_host_group_chat_app/features/data/groups/group_service.dart';
 import 'package:self_host_group_chat_app/features/data/groups/groups_backend.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/group_entity.dart';
@@ -40,7 +41,12 @@ Future<bool> leaveGroupFlow(
     await service.leaveGroup(group, uid);
     messenger.showSnackBar(SnackBar(content: Text(l10n.groupLeft)));
     return true;
-  } catch (_) {
+  } on FirebaseException catch (error) {
+    debugPrint('EGYMT leave group failed: ${error.code} ${error.message}');
+    messenger.showSnackBar(SnackBar(content: Text('${l10n.groupLeaveFailed} (${error.code})')));
+    return false;
+  } catch (error) {
+    debugPrint('EGYMT leave group failed: $error');
     messenger.showSnackBar(SnackBar(content: Text(l10n.groupLeaveFailed)));
     return false;
   }
@@ -97,7 +103,8 @@ Future<bool> transferAndLeaveFlow(
   List<GroupMemberInfo>? loaded;
   try {
     loaded = await service.membersOf(group.groupId);
-  } catch (_) {
+  } catch (error) {
+    debugPrint('EGYMT transfer member list failed: $error');
     loaded = null;
   }
   if (loaded == null) {
@@ -156,7 +163,12 @@ Future<bool> transferAndLeaveFlow(
     await service.transferOwnershipAndLeave(group.groupId, chosen.uid);
     messenger.showSnackBar(SnackBar(content: Text(l10n.groupTransferSuccess)));
     return true;
-  } catch (_) {
+  } on FirebaseException catch (error) {
+    debugPrint('EGYMT ownership transfer failed: ${error.code} ${error.message}');
+    messenger.showSnackBar(SnackBar(content: Text('${l10n.groupTransferFailed} (${error.code})')));
+    return false;
+  } catch (error) {
+    debugPrint('EGYMT ownership transfer failed: $error');
     messenger.showSnackBar(SnackBar(content: Text(l10n.groupTransferFailed)));
     return false;
   }
