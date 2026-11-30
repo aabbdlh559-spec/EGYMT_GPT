@@ -135,9 +135,15 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
                   for (final user in users)
                     ListTile(
                       dense: true,
-                      leading: GestureDetector(onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid), child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, size: 40),
-                      title: InkWell(onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid), child: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: egText, fontWeight: FontWeight.w600))),
+                      leading: GestureDetector(
+                        onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid),
+                        child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, size: 40),
+                      ),
+                      title: InkWell(
+                        onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid),
+                        child: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: egText, fontWeight: FontWeight.w600)),
+                      ),
                       subtitle: Text(user.customStatus.isEmpty ? context.l10n.userDefaultStatus : user.customStatus,
                         maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: egMuted, fontSize: 12)),
