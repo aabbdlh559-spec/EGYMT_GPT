@@ -3,9 +3,9 @@ import 'package:self_host_group_chat_app/features/data/groups/group_permissions.
 
 void main() {
   group('group role visibility rules', () {
-    test('owner and moderator can manage group details', () {
+    test('only owner can manage group details; moderator has restricted powers', () {
       expect(GroupPermissions.canManageDetails(isOwner: true, memberRole: 'member'), isTrue);
-      expect(GroupPermissions.canManageDetails(isOwner: false, memberRole: 'moderator'), isTrue);
+      expect(GroupPermissions.canManageDetails(isOwner: false, memberRole: 'moderator'), isFalse);
       expect(GroupPermissions.canManageDetails(isOwner: false, memberRole: 'member'), isFalse);
     });
 
