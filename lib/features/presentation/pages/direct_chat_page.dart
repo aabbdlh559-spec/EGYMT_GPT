@@ -71,7 +71,6 @@ class _DirectChatViewState extends State<_DirectChatView> {
   late final Stream<PresenceData?> _presenceStream = PresenceRepository().watch(widget.otherUid);
   late final Stream<DocumentSnapshot<Map<String, dynamic>>> _otherProfileStream = FirebaseFirestore.instance.collection('users').doc(widget.otherUid).snapshots();
   late final Stream<DocumentSnapshot<Map<String, dynamic>>> _myBlockStream = FirebaseFirestore.instance.collection('users').doc(widget.myUid).collection('blocked').doc(widget.otherUid).snapshots();
-  late final Stream<DocumentSnapshot<Map<String, dynamic>>> _otherBlockStream = FirebaseFirestore.instance.collection('users').doc(widget.otherUid).collection('blocked').doc(widget.myUid).snapshots();
   final TextEditingController _controller = TextEditingController();
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -144,18 +143,9 @@ class _DirectChatViewState extends State<_DirectChatView> {
     });
   }
 
-  /// A private chat is unavailable if either participant has blocked the other.
-  /// Firestore rules independently enforce this in case the block changes during
-  /// an upload or between this check and the message write.
-  Future<bool> _isBlockedEitherWay() async {
-    final firestore = FirebaseFirestore.instance;
-    final myBlockRef = firestore.collection('users').doc(widget.myUid).collection('blocked').doc(widget.otherUid);
-    final otherBlockRef = firestore.collection('users').doc(widget.otherUid).collection('blocked').doc(widget.myUid);
-    final snapshots = await Future.wait([myBlockRef.get(), otherBlockRef.get()]);
-    return MessageRules.blockedEitherWay(
-      blockedByMe: snapshots[0].exists,
-      blockedByOther: snapshots[1].exists,
-    );
+  Future<bool> _isBlockedByMe() async {
+    final block = await FirebaseFirestore.instance.collection('users').doc(widget.myUid).collection('blocked').doc(widget.otherUid).get();
+    return block.exists;
   }
 
   Future<void> _submit() async {
@@ -164,7 +154,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
     if (text.trim().isEmpty) return;
 
     try {
-      if (await _isBlockedEitherWay()) {
+      if (await _isBlockedByMe()) {
         _showMessage(context.l10n.mediaBlocked);
         return;
       }
@@ -971,7 +961,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
     if (_sending) return false;
     setState(() => _sending = true);
     try {
-      if (await _isBlockedEitherWay()) {
+      if (await _isBlockedByMe()) {
         _showMessage(context.l10n.mediaBlocked);
         return false;
       }
@@ -1000,35 +990,17 @@ class _DirectChatViewState extends State<_DirectChatView> {
   Widget _blockNotice() {
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: _myBlockStream,
-      builder: (context, mySnapshot) {
-        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: _otherBlockStream,
-          builder: (context, otherSnapshot) {
-            if (!mySnapshot.hasData || !otherSnapshot.hasData) return SizedBox.shrink();
-            final blockedByMe = mySnapshot.data!.exists;
-            final blockedByOther = otherSnapshot.data!.exists;
-            if (!MessageRules.blockedEitherWay(
-              blockedByMe: blockedByMe,
-              blockedByOther: blockedByOther,
-            )) return SizedBox.shrink();
-
-            final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-            final notice = blockedByMe
-                ? context.l10n.directBlockedByMeNotice
-                : (isArabic
-                    ? 'هذا المستخدم حظرك. الرسائل الخاصة متوقفة.'
-                    : 'This user blocked you. Private messages are disabled.');
-            return Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              color: egError.withOpacity(0.12),
-              child: Text(
-                notice,
-                style: TextStyle(color: egError, fontSize: 12),
-                textAlign: TextAlign.center,
-              ),
-            );
-          },
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || !snapshot.data!.exists) return SizedBox.shrink();
+        return Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          color: egError.withOpacity(0.12),
+          child: Text(
+            context.l10n.directBlockedByMeNotice,
+            style: TextStyle(color: egError, fontSize: 12),
+            textAlign: TextAlign.center,
+          ),
         );
       },
     );
