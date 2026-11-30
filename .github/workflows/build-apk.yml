@@ -55,8 +55,10 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Flutter analyze
+        run: flutter analyze
+
       - name: Run Flutter tests
-        continue-on-error: true
         run: flutter test
 
       - name: Build arm64 debug APK
