@@ -22,6 +22,7 @@ import 'package:self_host_group_chat_app/features/domain/entities/user_entity.da
 import 'package:self_host_group_chat_app/features/presentation/cubit/direct_chat/direct_chat_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/media_message_content.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/user_profile_navigation.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -67,8 +68,9 @@ class _DirectChatView extends StatefulWidget {
 
 class _DirectChatViewState extends State<_DirectChatView> {
   static const List<String> _directReactionChoices = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
-  late final Stream<PresenceData?> _presenceStream =
-      PresenceRepository().watch(widget.otherUid);
+  late final Stream<PresenceData?> _presenceStream = PresenceRepository().watch(widget.otherUid);
+  late final Stream<DocumentSnapshot<Map<String, dynamic>>> _otherProfileStream = FirebaseFirestore.instance.collection('users').doc(widget.otherUid).snapshots();
+  late final Stream<DocumentSnapshot<Map<String, dynamic>>> _myBlockStream = FirebaseFirestore.instance.collection('users').doc(widget.myUid).collection('blocked').doc(widget.otherUid).snapshots();
   final TextEditingController _controller = TextEditingController();
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -233,11 +235,26 @@ class _DirectChatViewState extends State<_DirectChatView> {
       title: BlocBuilder<DirectChatCubit, DirectChatState>(
         builder: (context, state) {
           final typing = state is DirectChatLoaded && state.otherTyping;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(widget.otherName, style: TextStyle(fontSize: 17)),
+          return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            stream: _otherProfileStream,
+            builder: (context, profileSnap) {
+              final profile = profileSnap.data?.data();
+              final avatarUrl = profile?['profileUrl'] as String?;
+              final avatarIndex = profile?['avatarIndex'] is int ? profile!['avatarIndex'] as int : null;
+              return InkWell(
+                onTap: () => openUserProfile(context: context, profileUid: widget.otherUid, currentUid: widget.myUid),
+                borderRadius: BorderRadius.circular(24),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    EgymtAvatar(imageUrl: avatarUrl, avatarIndex: avatarIndex, size: 38),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(widget.otherName, style: TextStyle(fontSize: 17)),
               if (typing)
                 Text(context.l10n.dcTyping, style: TextStyle(fontSize: 12, color: egOrange))
               else
@@ -257,11 +274,48 @@ class _DirectChatViewState extends State<_DirectChatView> {
                     );
                   },
                 ),
-            ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           );
         },
       ),
       actions: [
+        StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+          stream: _myBlockStream,
+          builder: (context, blockSnap) {
+            final blocked = blockSnap.data?.exists == true;
+            final ar = Localizations.localeOf(context).languageCode == 'ar';
+            return PopupMenuButton<String>(
+              icon: Icon(Icons.more_vert),
+              onSelected: (choice) async {
+                if (choice == 'profile') {
+                  openUserProfile(context: context, profileUid: widget.otherUid, currentUid: widget.myUid);
+                } else if (choice == 'block' || choice == 'unblock') {
+                  final ref = FirebaseFirestore.instance.collection('users').doc(widget.myUid).collection('blocked').doc(widget.otherUid);
+                  try {
+                    if (choice == 'unblock') {
+                      await ref.delete();
+                    } else {
+                      await ref.set({'blockedUid': widget.otherUid, 'createdAt': FieldValue.serverTimestamp()});
+                    }
+                    if (mounted) _showMessage(ar ? (choice == 'block' ? 'تم حظر الرسائل الخاصة' : 'تم إلغاء الحظر') : (choice == 'block' ? 'Private messages blocked' : 'Block removed'));
+                  } catch (_) {
+                    if (mounted) _showMessage(context.l10n.chatActionFailed);
+                  }
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'profile', child: Text(ar ? 'الملف الشخصي' : 'Profile')),
+                PopupMenuItem(value: blocked ? 'unblock' : 'block', child: Text(ar ? (blocked ? 'إلغاء حظر الرسائل' : 'حظر الرسائل') : (blocked ? 'Unblock messages' : 'Block messages'))),
+              ],
+            );
+          },
+        ),
         IconButton(
           icon: Icon(Icons.search),
           tooltip: context.l10n.searchHint,
