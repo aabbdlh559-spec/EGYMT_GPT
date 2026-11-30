@@ -70,6 +70,15 @@ void main() {
         expect(rules, isNot(contains("request.resource.data.type == 'TEXT'")));
       });
 
+      test('private chat writes respect blocks from either participant', () {
+        final direct = _block(rules, '/directChats/{chatId}');
+        expect(direct, contains('function blockedEitherWay()'));
+        expect(direct, contains('users/$(request.auth.uid)/blocked/$(otherUid)'));
+        expect(direct, contains('users/$(otherUid)/blocked/$(request.auth.uid)'));
+        expect(direct, contains('allow create: if isMember()'));
+        expect(direct, contains('&& !blockedEitherWay()'));
+      });
+
       test('private groups are readable only by their members', () {
         final block = _block(rules, '/groups/{groupId}');
         expect(block, contains("resource.data.joinMode == 'approval'"));
