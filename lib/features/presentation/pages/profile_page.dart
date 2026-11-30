@@ -35,6 +35,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   File? _image;
   String? _profileUrl;
+  int? _avatarIndex;
   bool _uploadingImage = false;
   bool _savingProfile = false;
 
@@ -122,6 +123,61 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Future<void> _chooseLocalAvatar() async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: egBlack,
+      builder: (sheetContext) => SizedBox(
+        height: 360,
+        child: GridView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: 12,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+          ),
+          itemBuilder: (_, index) {
+            final avatar = index + 1;
+            final assetPath = 'assets/avatars/avatar_' + avatar.toString().padLeft(2, '0') + '.png';
+            return InkWell(
+              borderRadius: BorderRadius.circular(48),
+              onTap: () => Navigator.pop(sheetContext, avatar),
+              child: ClipOval(
+                child: Image.asset(
+                  assetPath,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: egSurface,
+                    child: Icon(Icons.person, color: egMuted, size: 34),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+
+    final saved = await context.read<UserCubit>().getUpdateUser(
+      user: UserEntity(uid: widget.uid, avatarIndex: selected, profileUrl: ''),
+    );
+    if (!mounted) return;
+    if (saved) {
+      setState(() {
+        _avatarIndex = selected;
+        _profileUrl = '';
+        _image = null;
+      });
+      _snack(isArabic ? 'تم تغيير الأفاتار' : 'Avatar updated');
+    } else {
+      _snack(isArabic ? 'تعذر حفظ الأفاتار' : 'Could not save avatar');
+    }
+  }
+
   Widget _profileWidget(List<UserEntity> users) {
     final l10n = context.l10n;
     final user = users.firstWhere((u) => u.uid == widget.uid, orElse: () => UserModel());
@@ -132,6 +188,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
     _emailController.text = user.email;
     _profileUrl ??= user.profileUrl;
+    _avatarIndex ??= user.avatarIndex;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -160,6 +217,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               child: profileWidget(
                                 imageUrl: (_profileUrl ?? user.profileUrl).isEmpty ? null : (_profileUrl ?? user.profileUrl),
                                 image: _image,
+                                avatarIndex: _avatarIndex ?? user.avatarIndex,
                               ),
                             ),
                           ),
@@ -179,6 +237,14 @@ class _ProfilePageState extends State<ProfilePage> {
                     Text(
                       _uploadingImage ? l10n.profileUploadingPhoto : l10n.profileChangePhoto,
                       style: TextStyle(fontSize: 14, color: egOrange, fontWeight: FontWeight.w600),
+                    ),
+                    SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _uploadingImage ? null : _chooseLocalAvatar,
+                      icon: Icon(Icons.face_retouching_natural, size: 18),
+                      label: Text(Localizations.localeOf(context).languageCode == 'ar'
+                          ? 'اختيار أفاتار'
+                          : 'Choose avatar'),
                     ),
                   ],
                 ),
