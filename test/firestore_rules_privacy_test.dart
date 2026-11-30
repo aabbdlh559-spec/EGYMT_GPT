@@ -73,8 +73,8 @@ void main() {
       test('private chat writes respect blocks from either participant', () {
         final direct = _block(rules, '/directChats/{chatId}');
         expect(direct, contains('function blockedEitherWay()'));
-        expect(direct, contains('users/$(request.auth.uid)/blocked/$(otherUid)'));
-        expect(direct, contains('users/$(otherUid)/blocked/$(request.auth.uid)'));
+        expect(direct, contains(r'users/$(request.auth.uid)/blocked/$(otherUid)'));
+        expect(direct, contains(r'users/$(otherUid)/blocked/$(request.auth.uid)'));
         expect(direct, contains('allow create: if isMember()'));
         expect(direct, contains('&& !blockedEitherWay()'));
       });
