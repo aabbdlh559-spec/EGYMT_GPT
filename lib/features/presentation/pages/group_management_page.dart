@@ -99,7 +99,7 @@ class _GroupManagementPageState extends State<GroupManagementPage> {
                     ownerUid: ownerUid,
                     myRole: myRole,
                     canEdit: _policy.canEditDetails(isOwner: isOwner, role: myRole),
-                    canManageSettings: isOwner || myRole == 'moderator',
+                    canManageSettings: isOwner,
                     readOnly: group['readOnly'] == true,
                     onMessage: _message,
                   ),
