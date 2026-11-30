@@ -442,3 +442,28 @@ class EgymtTile extends StatelessWidget {
     );
   }
 }
+
+/// Offline bundled group emblems. Index 1-8 maps to assets/group_emblems.
+class EgymtGroupEmblem extends StatelessWidget {
+  final int index;
+  final double size;
+  final String? imageUrl;
+  const EgymtGroupEmblem({Key? key, required this.index, this.size=52, this.imageUrl}) : super(key:key);
+  static const paths = [
+    'assets/group_emblems/01_wings_of_freedom.png',
+    'assets/group_emblems/02_garrison_rose.png',
+    'assets/group_emblems/03_military_police_unicorn.png',
+    'assets/group_emblems/04_cadet_corps_swords.png',
+    'assets/group_emblems/05_the_walls.png',
+    'assets/group_emblems/06_odm_gear_blades.png',
+    'assets/group_emblems/07_basement_key.png',
+    'assets/group_emblems/08_titans_crest.png',
+  ];
+  @override Widget build(BuildContext context) {
+    if (index >= 1 && index <= paths.length) return ClipRRect(
+      borderRadius: BorderRadius.circular(size * .22),
+      child: Image.asset(paths[index-1], width:size, height:size, fit:BoxFit.cover),
+    );
+    return EgymtAvatar(imageUrl:imageUrl, size:size);
+  }
+}
