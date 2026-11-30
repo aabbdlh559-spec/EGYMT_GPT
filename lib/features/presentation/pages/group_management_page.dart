@@ -667,7 +667,7 @@ class _GroupDetailsState extends State<_GroupDetails> {
         children: [
           Row(
             children: [
-              EgymtGroupEmblem(index: selectedEmblem, imageUrl: widget.imageUrl, size: 64),
+              EgymtGroupEmblem(index: selectedEmblem, imageUrl: _selectedEmblemIndex == null ? widget.imageUrl : '', size: 64),
               SizedBox(width: 16),
               Expanded(
                 child: Column(
