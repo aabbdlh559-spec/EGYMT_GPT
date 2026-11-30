@@ -98,7 +98,9 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                             child: SizedBox(
                               width: 96,
                               height: 96,
-                              child: profileWidget(image: _image),
+                              child: _image != null
+                              ? profileWidget(image: _image)
+                              : EgymtGroupEmblem(index: 1, imageUrl: _profileUrl, size: 96),
                             ),
                           ),
                           PositionedDirectional(
