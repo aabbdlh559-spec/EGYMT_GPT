@@ -10,7 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
-import 'package:self_host_group_chat_app/features/data/notifications/egymt_notification_service.dart';
+import 'package:self_host_group_chat_app/features/data/notifications/egymt_active_chat.dart';
 import 'package:self_host_group_chat_app/features/data/groups/group_capabilities.dart';
 import 'package:self_host_group_chat_app/features/data/groups/group_permissions.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/group_entity.dart';
@@ -51,7 +51,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
   @override
   void initState() {
     super.initState();
-    EgymtNotificationService.setActiveChat(
+    EgymtActiveChat.set(
       channelType: 'group', channelId: widget.singleChatEntity.groupId,
     );
     _messageController.addListener(_onComposerChanged);
@@ -68,7 +68,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
 
   @override
   void dispose() {
-    EgymtNotificationService.clearActiveChat(
+    EgymtActiveChat.clear(
       channelType: 'group', channelId: widget.singleChatEntity.groupId,
     );
     _messageController.removeListener(_onComposerChanged);
