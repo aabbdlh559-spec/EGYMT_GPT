@@ -191,7 +191,7 @@ class _AccountPageState extends State<AccountPage> {
       padding: EdgeInsets.all(18),
       child: Row(
         children: [
-          EgymtAvatar(imageUrl: user?.profileUrl, size: 64),
+          EgymtAvatar(imageUrl: user?.profileUrl, avatarIndex: user?.avatarIndex, size: 64),
           SizedBox(width: 16),
           Expanded(
             child: Column(
