@@ -96,6 +96,7 @@ class _GroupManagementPageState extends State<GroupManagementPage> {
                     groupId: widget.groupId,
                     groupName: group['groupName'] as String? ?? '',
                     imageUrl: group['groupProfileImage'] as String? ?? '',
+                    emblemIndex: group['groupEmblemIndex'] as int?,
                     ownerUid: ownerUid,
                     myRole: myRole,
                     canEdit: _policy.canEditDetails(isOwner: isOwner, role: myRole),
@@ -563,6 +564,7 @@ class _GroupDetails extends StatefulWidget {
 
 class _GroupDetailsState extends State<_GroupDetails> {
   late final TextEditingController _name = TextEditingController(text: widget.groupName);
+  int? _selectedEmblemIndex;
   late final TextEditingController _image = TextEditingController(text: widget.imageUrl);
   bool _saving = false;
   bool _savingReadOnly = false;
@@ -573,6 +575,7 @@ class _GroupDetailsState extends State<_GroupDetails> {
     // Refresh the fields when someone else changes the group, without resetting text
     // that the current editor is typing.
     if (oldWidget.groupName != widget.groupName) _name.text = widget.groupName;
+    if (oldWidget.emblemIndex != widget.emblemIndex) _selectedEmblemIndex = widget.emblemIndex;
     if (oldWidget.imageUrl != widget.imageUrl) _image.text = widget.imageUrl;
   }
 
@@ -595,6 +598,36 @@ class _GroupDetailsState extends State<_GroupDetails> {
     } finally {
       if (mounted) setState(() => _savingReadOnly = false);
     }
+  }
+
+  Widget _groupAvatarPicker() {
+    final selected = _selectedEmblemIndex ?? widget.emblemIndex ?? 0;
+    return OutlinedButton.icon(
+      icon: Icon(Icons.image_outlined),
+      label: Text('اختيار شعار المجموعة'),
+      onPressed: () async {
+        final choice = await showDialog<int>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text('شعارات المجموعة'),
+            content: SizedBox(width: 300, child: GridView.count(
+              shrinkWrap: true, crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10,
+              children: List.generate(8, (i) {
+                final n=i+1;
+                return InkWell(
+                  onTap: () => Navigator.pop(ctx,n),
+                  child: Container(
+                    decoration: BoxDecoration(border: Border.all(color: selected==n ? egOrange : egBorder, width:selected==n?3:1), borderRadius: BorderRadius.circular(12)),
+                    child: EgymtGroupEmblem(index:n,size:80),
+                  ),
+                );
+              }),
+            )),
+          ),
+        );
+        if (choice != null && mounted) setState(() => _selectedEmblemIndex = choice);
+      },
+    );
   }
 
   Future<void> _save() async {
@@ -626,13 +659,14 @@ class _GroupDetailsState extends State<_GroupDetails> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final selectedEmblem = _selectedEmblemIndex ?? widget.emblemIndex ?? 0;
     return EgymtCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              EgymtAvatar(imageUrl: widget.imageUrl, size: 64),
+              EgymtGroupEmblem(index: selectedEmblem, imageUrl: widget.imageUrl, size: 64),
               SizedBox(width: 16),
               Expanded(
                 child: Column(
