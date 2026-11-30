@@ -159,7 +159,7 @@ class _FriendsPageState extends State<FriendsPage> {
                   onChanged: (value) => setState(() => _searchText = value),
                   style: TextStyle(color: egText),
                   decoration: InputDecoration(
-                    hintText: l10n.friendsEmptySearch,
+                    hintText: l10n.findFriendsHint,
                     prefixIcon: Icon(Icons.search, color: egOrange),
                     suffixIcon: _searchText.isEmpty ? null : IconButton(
                       icon: Icon(Icons.close, color: egMuted),
