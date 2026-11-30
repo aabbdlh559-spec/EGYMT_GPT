@@ -1087,7 +1087,7 @@ class _DirectChatViewState extends State<_DirectChatView> {
               ),
             SizedBox(width: 8),
             IconButton(
-              tooltip: previewFile != null ? 'إرسال التسجيل' : context.l10n.chatSend,
+              tooltip: previewFile != null ? context.l10n.mediaVoiceSendLabel : context.l10n.chatSend,
               icon: Icon(Icons.send_rounded, color: egOrange),
               onPressed: _sending
                   ? null
