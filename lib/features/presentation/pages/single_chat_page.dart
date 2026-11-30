@@ -535,6 +535,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
           final data = snapshot.data?.data();
           final name = (data?['name'] as String? ?? '').trim();
           final profileUrl = data?['profileUrl'] as String?;
+          final avatarIndex = data?['avatarIndex'] is int ? data!['avatarIndex'] as int : null;
           final displayName = name.isEmpty
               ? (fallbackName.isEmpty ? context.l10n.unnamedUser : fallbackName)
               : name;
@@ -550,7 +551,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
               children: [
-                EgymtAvatar(imageUrl: profileUrl, size: 28),
+                EgymtAvatar(imageUrl: profileUrl, avatarIndex: avatarIndex, size: 28),
                 SizedBox(width: 7),
                 Flexible(
                   child: Text(
