@@ -383,5 +383,9 @@
   "directBlockApplied": "تم حظر الرسائل الخاصة",
   "directUnblockApplied": "تم إلغاء الحظر",
   "directBlockedByMeNotice": "أنت حاظر هذا المستخدم. الرسائل الخاصة متوقفة.",
-  "mediaVoiceSendLabel": "إرسال التسجيل"
+  "mediaVoiceSendLabel": "إرسال التسجيل",
+  "groupPinned": "تم تثبيت المجموعة",
+  "groupUnpinned": "تم إلغاء تثبيت المجموعة",
+  "groupHideOptions": "إخفاء الخيارات",
+  "groupShowOptions": "إظهار الخيارات"
 }
