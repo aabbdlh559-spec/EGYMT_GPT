@@ -203,8 +203,9 @@ class EgymtButton extends StatelessWidget {
 class EgymtAvatar extends StatelessWidget {
   final String? imageUrl;
   final double size;
+  final int? avatarIndex;
 
-  const EgymtAvatar({Key? key, this.imageUrl, this.size = 52}) : super(key: key);
+  const EgymtAvatar({Key? key, this.imageUrl, this.avatarIndex, this.size = 52}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +217,7 @@ class EgymtAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: egBorder),
       ),
-      child: ClipOval(child: profileWidget(imageUrl: url)),
+      child: ClipOval(child: profileWidget(imageUrl: url, avatarIndex: avatarIndex)),
     );
   }
 }
