@@ -179,7 +179,7 @@ class _FriendsPageState extends State<FriendsPage> {
         onPressed: () => push(context: context, widget: FindFriendsPage(uid: widget.uid, service: _service)),
         child: Icon(Icons.person_add_alt_1),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: Column(children: [
         _searchBar(),
         Expanded(child: StreamBuilder<List<UserEntity>>(
