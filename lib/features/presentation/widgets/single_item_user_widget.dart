@@ -43,7 +43,7 @@ class SingleItemStoriesStatusWidget extends StatelessWidget {
       ),
       child: Row(
         children: [
-          EgymtAvatar(imageUrl: user.profileUrl),
+          EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex),
           SizedBox(width: 12),
           Expanded(
             child: Column(
