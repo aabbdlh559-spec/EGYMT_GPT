@@ -169,11 +169,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       ],
                     ),
                     SizedBox(height: 10),
-                    Text(
-                      Localizations.localeOf(context).languageCode == 'ar' ? 'اختيار أفاتار' : 'Choose avatar',
-                      style: TextStyle(fontSize: 14, color: egOrange, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: _chooseLocalAvatar,
                       icon: Icon(Icons.face_retouching_natural, size: 18),
