@@ -12,6 +12,7 @@ on:
       - "pubspec.lock"
       - "firestore.rules"
       - ".github/workflows/build-apk.yml"
+      - ".github/workflows/import-avatars.yml"
   push:
     branches: [main, feature/media-profile-voice]
     paths:
@@ -22,6 +23,7 @@ on:
       - "pubspec.lock"
       - "firestore.rules"
       - ".github/workflows/build-apk.yml"
+      - ".github/workflows/import-avatars.yml"
 
 permissions:
   contents: read
