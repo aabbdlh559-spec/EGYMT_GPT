@@ -89,18 +89,37 @@ class _ProfilePageState extends State<ProfilePage> {
           itemBuilder: (_, index) {
             final avatar = index + 1;
             final assetPath = 'assets/avatars/avatar_' + avatar.toString().padLeft(2, '0') + '.png';
+            final isSelected = avatar == _avatarIndex;
             return InkWell(
               borderRadius: BorderRadius.circular(48),
               onTap: () => Navigator.pop(sheetContext, avatar),
-              child: ClipOval(
-                child: Image.asset(
-                  assetPath,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Image.asset(
-                  'assets/profile_default.png',
-                  fit: BoxFit.cover,
-                ),
-                ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ClipOval(
+                    child: Image.asset(
+                      assetPath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Image.asset('assets/profile_default.png', fit: BoxFit.cover),
+                    ),
+                  ),
+                  if (isSelected)
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: egOrange, width: 3),
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomRight,
+                        child: Container(
+                          margin: EdgeInsets.all(2),
+                          padding: EdgeInsets.all(3),
+                          decoration: BoxDecoration(color: egOrange, shape: BoxShape.circle),
+                          child: Icon(Icons.check, size: 14, color: Colors.black),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             );
           },
