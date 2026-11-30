@@ -641,10 +641,14 @@ class _GroupDetailsState extends State<_GroupDetails> {
     }
     setState(() => _saving = true);
     try {
-      await FirebaseFirestore.instance.collection('groups').doc(widget.groupId).update({
-        'groupName': name,
-        'groupEmblemIndex': _selectedEmblemIndex ?? widget.emblemIndex ?? 1,
-      });
+      final updates = <String, dynamic>{'groupName': name};
+      // Only clear a previously uploaded group photo when the owner explicitly
+      // chooses a bundled emblem. Saving the name alone preserves the photo.
+      if (_selectedEmblemIndex != null) {
+        updates['groupEmblemIndex'] = _selectedEmblemIndex;
+        updates['groupProfileImage'] = '';
+      }
+      await FirebaseFirestore.instance.collection('groups').doc(widget.groupId).update(updates);
       widget.onMessage(l10n.gmSaved);
     } catch (_) {
       widget.onMessage(l10n.gmSaveFailed);
