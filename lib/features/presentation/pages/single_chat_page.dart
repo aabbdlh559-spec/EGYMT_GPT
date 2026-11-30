@@ -18,7 +18,7 @@ import 'package:self_host_group_chat_app/features/domain/entities/text_messsage_
 import 'package:self_host_group_chat_app/features/presentation/cubit/chat/chat_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/group/group_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/group_management_page.dart';
-import 'package:self_host_group_chat_app/features/presentation/pages/public_user_profile_page.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/user_profile_navigation.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/media_message_content.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
@@ -537,12 +537,7 @@ class _SingleChatPageState extends State<SingleChatPage> {
               : name;
           return InkWell(
             borderRadius: BorderRadius.circular(22),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => PublicUserProfilePage(
-                profileUid: senderUid,
-                currentUid: widget.singleChatEntity.uid,
-              ),
-            )),
+            onTap: () => openUserProfile(context: context, profileUid: senderUid, currentUid: widget.singleChatEntity.uid),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
