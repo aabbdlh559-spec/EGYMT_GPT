@@ -6,6 +6,7 @@ import 'package:self_host_group_chat_app/features/presentation/pages/direct_chat
 import 'package:self_host_group_chat_app/features/presentation/widgets/common.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/user_profile_navigation.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
 /// Shows people the user has already opened a private chat with, even if they
@@ -134,9 +135,9 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
                   for (final user in users)
                     ListTile(
                       dense: true,
-                      leading: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, size: 40),
-                      title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: egText, fontWeight: FontWeight.w600)),
+                      leading: GestureDetector(onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid), child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, size: 40),
+                      title: InkWell(onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid), child: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: egText, fontWeight: FontWeight.w600))),
                       subtitle: Text(user.customStatus.isEmpty ? context.l10n.userDefaultStatus : user.customStatus,
                         maxLines: 1, overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: egMuted, fontSize: 12)),
