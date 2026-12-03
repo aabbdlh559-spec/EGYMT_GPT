@@ -27,6 +27,7 @@ dependencies:
   firebase_core: ^2.15.1
   firebase_auth: ^4.7.3
   cloud_firestore: ^4.8.0
+  supabase_flutter: ^2.8.4
   cloud_functions: ^4.3.3
   firebase_storage: ^11.2.6
   lottie: ^1.1.0
