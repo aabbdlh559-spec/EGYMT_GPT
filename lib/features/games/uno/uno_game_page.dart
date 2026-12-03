@@ -44,6 +44,7 @@ class _UnoGamePageState extends State<UnoGamePage> {
       if (m.contains('choose_color')) return 'اختر اللون أولاً';
       if (m.contains('cannot_start')) return 'لا يمكن بدء المباراة قبل اكتمال اللاعبين';
       if (m.contains('not_room_player')) return 'أنت لست عضواً في هذه الغرفة';
+      if (m.contains('must_play_drawn_card')) return 'بعد السحب يمكنك لعب الورقة التي سحبتها فقط أو تمرير الدور';
       return e.message;
     }
     return 'تعذر تنفيذ الحركة. تحقق من اتصالك وحاول مجدداً.';
@@ -198,7 +199,10 @@ class _UnoGamePageState extends State<UnoGamePage> {
                   style: TextStyle(color: myTurn ? const Color(0xffff7a18) : Colors.white54)),
               ]),
               SizedBox(height: 102, child: ListView(scrollDirection: Axis.horizontal, reverse: true,
-                children: cards.map((c) => cardView(c, enabled: myTurn)).toList())),
+                children: cards.asMap().entries.map((entry) => cardView(
+                  entry.value,
+                  enabled: myTurn && (!awaiting || entry.key == cards.length - 1),
+                )).toList())),
               Row(children: [
                 Expanded(child: ElevatedButton(
                   onPressed: myTurn && !awaiting && !busy
