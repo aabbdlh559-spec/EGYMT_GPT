@@ -383,5 +383,17 @@
   "groupsUnpinned": "تم إلغاء تثبيت المجموعة.",
   "groupsHideOptions": "إخفاء الخيارات",
   "groupsShowOptions": "إظهار الخيارات",
-  "gamesComingSoon": "ستتوفر في التحديث الجديد"
+  "gamesComingSoon": "ستتوفر في التحديث الجديد",
+  "profileTitle": "الملف الشخصي",
+  "profileUnavailable": "هذا الحساب غير متاح.",
+  "profileDefaultName": "مستخدم",
+  "profileIdLabel": "المعرّف",
+  "profileNoBio": "لم يكتب حالة بعد.",
+  "profileMessageAction": "مراسلة",
+  "profileUnblockFirst": "أزل الحظر أولاً لتتمكن من مراسلته.",
+  "profileOpenChatFailed": "تعذّر فتح المحادثة.",
+  "profileUnblockMessages": "إلغاء حظر الرسائل",
+  "profileBlockMessages": "حظر الرسائل",
+  "profileBlockUpdateFailed": "تعذّر تحديث إعدادات الحظر.",
+  "profileBlockDescription": "يمنع الحظر الرسائل الخاصة بينكما، وقد تبقى رسائله ظاهرة في المجموعات المشتركة."
 }
