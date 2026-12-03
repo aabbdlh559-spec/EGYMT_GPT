@@ -65,10 +65,8 @@ service cloud.firestore {
           && request.resource.data.groupName is string
           && request.resource.data.hiddenAt is timestamp;
         allow update: if false;
-        // The user may remove their own hidden entry; the group owner may
-        // remove this exact group's reference while deleting the group.
-        allow delete: if signedIn()
-          && (request.auth.uid == userId || isGroupOwner(groupId));
+        // Hidden-group entries are private to their user.
+        allow delete: if signedIn() && request.auth.uid == userId;
       }
 
       match /chatChannel/{otherUserId} {
@@ -572,15 +570,6 @@ service cloud.firestore {
                : request.resource.data.members[0]) + '_' + request.auth.uid));
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid in resource.data.members;
-    }
-
-    // A group owner may clean only hidden-group references that point to
-    // their own group. The app's collection-group query always filters by
-    // groupId, and the document contains no private user profile data.
-    match /{path=**}/hiddenGroups/{groupId} {
-      allow read: if signedIn()
-        && resource.data.groupId is string
-        && isGroupOwner(resource.data.groupId);
     }
 
     // Collection-group query used to discover the signed-in user's own
