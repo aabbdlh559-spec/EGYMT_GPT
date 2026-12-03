@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
+
 import '../platform/game_definition.dart';
 import 'uno_repository.dart';
 
@@ -38,16 +40,16 @@ class _UnoGamePageState extends State<UnoGamePage> {
   String _errorText(Object e) {
     if (e is PostgrestException) {
       final m = e.message.toLowerCase();
-      if (m.contains('not_your_turn')) return 'ليس دورك الآن';
-      if (m.contains('illegal_move')) return 'لا يمكن لعب هذه الورقة الآن';
-      if (m.contains('already_drew')) return 'سحبت ورقة بالفعل';
-      if (m.contains('choose_color')) return 'اختر اللون أولاً';
-      if (m.contains('cannot_start')) return 'لا يمكن بدء المباراة قبل اكتمال اللاعبين';
-      if (m.contains('not_room_player')) return 'أنت لست عضواً في هذه الغرفة';
-      if (m.contains('must_play_drawn_card')) return 'بعد السحب يمكنك لعب الورقة التي سحبتها فقط أو تمرير الدور';
-      return e.message;
+      if (m.contains('not_your_turn')) return context.l10n.unoErrNotYourTurn;
+      if (m.contains('illegal_move')) return context.l10n.unoErrIllegalMove;
+      if (m.contains('already_drew')) return context.l10n.unoErrAlreadyDrew;
+      if (m.contains('choose_color')) return context.l10n.unoErrChooseColor;
+      if (m.contains('cannot_start')) return context.l10n.unoErrCannotStart;
+      if (m.contains('not_room_player')) return context.l10n.unoErrNotRoomPlayer;
+      if (m.contains('must_play_drawn_card')) return context.l10n.unoErrMustPlayDrawn;
+      return context.l10n.unoErrGeneric;
     }
-    return 'تعذر تنفيذ الحركة. تحقق من اتصالك وحاول مجدداً.';
+    return context.l10n.unoErrGeneric;
   }
 
   Future<void> run(Future<void> Function() action) async {
@@ -68,13 +70,13 @@ class _UnoGamePageState extends State<UnoGamePage> {
     }
   }
 
-  String label(Map<String, dynamic> card) {
+  String label(BuildContext context, Map<String, dynamic> card) {
     final v = (card['value'] ?? '').toString();
-    if (v == 'skip') return 'منع';
-    if (v == 'reverse') return 'عكس';
+    if (v == 'skip') return context.l10n.unoCardSkip;
+    if (v == 'reverse') return context.l10n.unoCardReverse;
     if (v == 'draw2') return '+2';
-    if (v == 'wild') return 'تغيير';
-    if (v == 'wild4') return '+4';
+    if (v == 'wild') return context.l10n.unoCardWild;
+    if (v == 'wild4') return context.l10n.unoCardWild4;
     return v;
   }
 
@@ -83,7 +85,7 @@ class _UnoGamePageState extends State<UnoGamePage> {
     if (card['color'] == 'wild') {
       chosen = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xff202020),
-        title: const Text('اختر اللون', style: TextStyle(color: Colors.white)),
+        title: Text(context.l10n.unoChooseColor, style: const TextStyle(color: Colors.white)),
         content: Wrap(spacing: 12, children: [
           for (final c in ['red', 'yellow', 'green', 'blue'])
             InkWell(onTap: () => Navigator.pop(ctx, c),
@@ -101,18 +103,16 @@ class _UnoGamePageState extends State<UnoGamePage> {
     child: Container(width: 62, height: 92, margin: const EdgeInsets.all(3),
       decoration: BoxDecoration(color: paint(card['color']?.toString()),
         borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 2)),
-      child: Center(child: Text(label(card),
+      child: Center(child: Text(label(context, card),
         style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900))),
     ),
   );
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       backgroundColor: const Color(0xff101010),
       appBar: AppBar(backgroundColor: const Color(0xff191919),
-        foregroundColor: Colors.white, title: const Text('EGYMT · أونو')),
+        foregroundColor: Colors.white, title: Text(context.l10n.gameUnoTitle)),
       body: StreamBuilder<Map<String, dynamic>?>(
         stream: repo.watchRoom(code),
         builder: (context, roomSnap) => StreamBuilder<Map<String, dynamic>?>(
@@ -122,7 +122,7 @@ class _UnoGamePageState extends State<UnoGamePage> {
             if (match == null) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               const CircularProgressIndicator(color: Color(0xffff7a18)),
               const SizedBox(height: 14),
-              Text(roomSnap.data == null ? 'جارٍ الاتصال بالغرفة...' : 'بانتظار المضيف لبدء المباراة',
+              Text(roomSnap.data == null ? context.l10n.unoConnecting : context.l10n.unoWaitingHost,
                 style: const TextStyle(color: Colors.white70)),
               if (error != null) Text(error!, style: const TextStyle(color: Colors.redAccent)),
             ]));
@@ -130,8 +130,7 @@ class _UnoGamePageState extends State<UnoGamePage> {
           },
         ),
       ),
-    ),
-  );
+    );
 
   Widget _table(Map<String, dynamic> match) {
     final turn = match['current_turn_uid']?.toString() ?? '';
@@ -144,7 +143,7 @@ class _UnoGamePageState extends State<UnoGamePage> {
 
     return Column(children: [
       const SizedBox(height: 12),
-      Text('الغرفة ' + code, style: const TextStyle(color: Colors.white54)),
+      Text(context.l10n.unoRoomLabel(code), style: const TextStyle(color: Colors.white54)),
       Expanded(child: StreamBuilder<List<Map<String, dynamic>>>(
         stream: repo.watchPlayers(code),
         builder: (context, snap) {
@@ -157,8 +156,10 @@ class _UnoGamePageState extends State<UnoGamePage> {
                 decoration: BoxDecoration(color: active ? const Color(0xff3b2819) : const Color(0xff222222),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: active ? const Color(0xffff7a18) : Colors.white12)),
-                child: Text((p['display_name'] ?? 'لاعب').toString() + ' · ' +
-                  (counts[id] ?? 0).toString() + ' ورقة',
+                child: Text(context.l10n.unoOtherPlayerCards(
+                  (p['display_name'] ?? context.l10n.unoPlayerFallback).toString(),
+                  (counts[id] ?? 0) as int,
+                ),
                   style: const TextStyle(color: Colors.white)));
             }).toList()),
             const Spacer(),
@@ -166,12 +167,12 @@ class _UnoGamePageState extends State<UnoGamePage> {
               decoration: BoxDecoration(color: const Color(0xff202020),
                 borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white12)),
               child: Column(children: [
-                Text(match['status'] == 'finished' ? 'انتهت المباراة' :
-                  (myTurn ? 'دورك الآن' : 'بانتظار دور اللاعب الآخر'),
+                Text(match['status'] == 'finished' ? context.l10n.unoMatchFinished :
+                  (myTurn ? context.l10n.unoYourTurnNow : context.l10n.unoWaitingOtherTurn),
                   style: TextStyle(color: myTurn ? const Color(0xffff7a18) : Colors.white70,
                     fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8), cardView(top),
-                const Text('اللون الحالي', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                Text(context.l10n.unoCurrentColor, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 Container(width: 30, height: 8, margin: const EdgeInsets.only(top: 5),
                   decoration: BoxDecoration(color: paint(match['active_color']?.toString()),
                     borderRadius: BorderRadius.circular(8))),
@@ -194,8 +195,8 @@ class _UnoGamePageState extends State<UnoGamePage> {
               border: Border(top: BorderSide(color: Colors.white12))),
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Text('أوراقك: ' + cards.length.toString(), style: const TextStyle(color: Colors.white70)),
-                Text(myTurn ? 'دورك' : 'ليس دورك',
+                Text(context.l10n.unoHandCount(cards.length), style: const TextStyle(color: Colors.white70)),
+                Text(myTurn ? context.l10n.unoYourTurn : context.l10n.unoNotYourTurn,
                   style: TextStyle(color: myTurn ? const Color(0xffff7a18) : Colors.white54)),
               ]),
               SizedBox(height: 102, child: ListView(scrollDirection: Axis.horizontal, reverse: true,
@@ -209,17 +210,17 @@ class _UnoGamePageState extends State<UnoGamePage> {
                     ? () => run(() async { await repo.draw(code); }) : null,
                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xffff7a18),
                     foregroundColor: Colors.black),
-                  child: const Text('اسحب ورقة'))),
+                  child: Text(context.l10n.unoDrawCard))),
                 const SizedBox(width: 8),
                 Expanded(child: OutlinedButton(
                   onPressed: myTurn && awaiting && !busy
                     ? () => run(() async { await repo.pass(code); }) : null,
-                  child: const Text('تمرير الدور', style: TextStyle(color: Colors.white)))),
+                  child: Text(context.l10n.unoPassTurn, style: const TextStyle(color: Colors.white)))),
               ]),
               if (error != null) Text(error!, textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.redAccent)),
               if (match['status'] == 'finished')
-                Text('الفائز: ' + (match['winner_uid'] ?? '').toString(),
+                Text(context.l10n.unoWinnerLabel((match['winner_uid'] ?? '').toString()),
                   style: const TextStyle(color: Color(0xffff7a18), fontWeight: FontWeight.bold)),
             ]),
           );
