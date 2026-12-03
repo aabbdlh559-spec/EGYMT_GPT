@@ -75,10 +75,8 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
             : FieldValue.arrayUnion([otherUid]),
       });
       if (mounted) {
-        final ar = Localizations.localeOf(context).languageCode == 'ar';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(ar ? (isPinned ? 'تم إلغاء تثبيت المحادثة' : 'تم تثبيت المحادثة')
-              : (isPinned ? 'Chat unpinned' : 'Chat pinned')),
+          content: Text(isPinned ? context.l10n.chatUnpinned : context.l10n.chatPinned),
         ));
       }
     } catch (_) {
@@ -119,7 +117,6 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
                 if (ap != bp) return ap ? -1 : 1;
                 return a.name.toLowerCase().compareTo(b.name.toLowerCase());
               });
-            final ar = Localizations.localeOf(context).languageCode == 'ar';
             return Container(
               color: egBlack,
               padding: EdgeInsets.only(top: 8, bottom: 4),
@@ -128,7 +125,7 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
                 children: [
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: Text(ar ? 'المحادثات الأخيرة' : 'Recent chats',
+                    child: Text(context.l10n.recentChatsTitle,
                       style: TextStyle(color: egOrange, fontWeight: FontWeight.w700, fontSize: 14)),
                   ),
                   for (final user in users)
@@ -146,9 +143,9 @@ class _RecentDirectChatsSectionState extends State<RecentDirectChatsSection> {
                         itemBuilder: (_) => [
                           PopupMenuItem(
                             value: pinned.contains(user.uid) ? 'unpin' : 'pin',
-                            child: Text(ar
-                                ? (pinned.contains(user.uid) ? 'إلغاء تثبيت المحادثة' : 'تثبيت المحادثة')
-                                : (pinned.contains(user.uid) ? 'Unpin chat' : 'Pin chat')),
+                            child: Text(pinned.contains(user.uid)
+                                ? context.l10n.chatUnpinAction
+                                : context.l10n.chatPinAction),
                           ),
                         ],
                       ),
