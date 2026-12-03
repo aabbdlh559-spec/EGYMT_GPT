@@ -338,7 +338,7 @@ class FirestoreGroupsBackend implements GroupsBackend {
   Future<void> deleteGroup(String groupId) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
-      throw StateError('يجب تسجيل الدخول قبل حذف المجموعة.');
+      throw StateError('Sign in before deleting this group.');
     }
 
     final groupRef = _groups.doc(groupId);
@@ -346,7 +346,7 @@ class FirestoreGroupsBackend implements GroupsBackend {
     if (!groupSnapshot.exists) return;
 
     if (groupSnapshot.data()?['uid'] != uid) {
-      throw StateError('حذف المجموعة متاح لمالك المجموعة فقط.');
+      throw StateError('Only the group owner can delete this group.');
     }
 
     final channelRef = db.collection('groupChatChannel').doc(groupId);
