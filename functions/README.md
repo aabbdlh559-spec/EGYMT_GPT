@@ -50,7 +50,7 @@ firebase deploy --only firestore:rules
 
 ## Notes
 
-- The app's current "Delete group" action uses owner-only Firestore batch deletes and does not require Cloud Functions or Blaze. It removes the group's known subcollections, invites, and all matching hidden-group references through a narrowly scoped collection-group rule that reveals no other group data.
+- The app's current "Delete group" action uses owner-only Firestore batch deletes and does not require Cloud Functions or Blaze. It removes the group's known subcollections, invites, and the current owner's hidden reference. Other users' hidden-group references remain private and may persist as harmless stale entries; the optional Admin SDK function can remove those globally on Blaze.
 - "Transfer ownership and leave" still calls the trusted `transferOwnership` function and therefore requires that function to be deployed on a Blaze-enabled project.
 - Callables require a signed-in user; unauthenticated calls are rejected.
 - Do not deploy as part of the Flutter CI workflow.
