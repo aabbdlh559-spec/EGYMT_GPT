@@ -12,6 +12,8 @@ on:
       - "pubspec.yaml"
       - "pubspec.lock"
       - "firestore.rules"
+      - "firestore.indexes.json"
+      - "firebase.json"
       - ".github/workflows/build-apk.yml"
   push:
     branches: [main, fix/group-join-delete-free-tier]
