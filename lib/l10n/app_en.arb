@@ -502,5 +502,10 @@
   "themeBlackOrange": "Black & Orange",
   "themeBlackWhite": "Black & White",
   "themeBlackBlue": "Black & Blue",
-  "themeBlackPink": "Black & Pink"
+  "themeBlackPink": "Black & Pink",
+  "chatPinned": "Chat pinned.",
+  "chatUnpinned": "Chat unpinned.",
+  "recentChatsTitle": "Recent chats",
+  "chatPinAction": "Pin chat",
+  "chatUnpinAction": "Unpin chat"
 }
