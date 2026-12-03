@@ -96,6 +96,35 @@ void main() {
     });
   }
 
+  test('active rules accept legacy groups without missing-field failures', () {
+    final rules = File('firestore.rules').readAsStringSync();
+    expect(rules, contains('function canRequestToJoin(groupId)'));
+    expect(rules, contains("group.get('disabled', false)"));
+    expect(rules, contains("group.get('joinMode', null)"));
+    final requests = _block(rules, '/joinRequests/{requesterId}');
+    expect(requests, contains('canRequestToJoin(groupId)'));
+  });
+
+  test('active rules let only the owner clean group descendants and parents', () {
+    final rules = File('firestore.rules').readAsStringSync();
+    expect(_block(rules, '/groups/{groupId}'), contains('allow delete: if isGroupOwner(groupId)'));
+    expect(_block(rules, '/groupChatChannel/{groupId}'), contains('allow delete: if isGroupOwner(groupId)'));
+    expect(_block(rules, '/members/{memberId}'), contains('allow delete: if isGroupOwner(groupId)'));
+    expect(_block(rules, '/activity/{activityId}'), contains('allow delete: if isGroupModerator(groupId) || isGroupOwner(groupId)'));
+    expect(_block(rules, '/joinRequests/{requesterId}'), contains('isGroupOwner(groupId)'));
+    expect(_block(rules, '/messages/{messageId}'), contains('allow read: if isGroupOwner(groupId)'));
+    expect(_block(rules, '/groupInvites/{code}'), contains('allow delete: if isGroupOwner(resource.data.groupId)'));
+  });
+
+  test('app deletion is paginated, owner checked, and removes parents last', () {
+    final source = File('lib/features/data/groups/firestore_groups_backend.dart').readAsStringSync();
+    expect(source, contains('FirebaseAuth.instance.currentUser?.uid'));
+    expect(source, contains('query.limit(400).get()'));
+    expect(source, contains('messagesQuery.limit(100).get()'));
+    expect(source, isNot(contains("httpsCallable('deleteGroup')")));
+    expect(source.indexOf('await channelRef.delete()'), lessThan(source.indexOf('await groupRef.delete()')));
+  });
+
   test('trusted group operation functions remain available as optional fallbacks', () {
     final functions = File('functions/index.js').readAsStringSync();
     expect(functions, contains('exports.deleteGroup'));
