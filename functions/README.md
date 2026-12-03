@@ -6,7 +6,7 @@ This directory holds the callable Cloud Functions (v2, `onCall`, Node 20) that p
 
 | Function | Called from the app as | Purpose |
 |---|---|---|
-| `deleteGroup` | `httpsCallable('deleteGroup')` with `{ groupId }` | Owner only. Recursively deletes `groupChatChannel/{groupId}` (members, messages, join requests, activity), then the group's `groupInvites` and `hiddenGroups` references, and the `groups/{groupId}` document last. Safe to retry after a partial failure. |
+| `deleteGroup` | Optional administrative fallback; the current app no longer calls it | Owner only. Uses the Admin SDK to recursively delete the group channel, invites, hidden-group references for all users, and the group document. Useful for complete cleanup of cross-user hidden references, but requires Blaze. |
 | `transferOwnership` | `httpsCallable('transferOwnership')` with `{ groupId, newOwnerUid, leave }` | Owner only. In one transaction: sets `groups.uid` to the new owner, gives the new owner the `owner` role, and either removes the old owner's membership (`leave: true`) or demotes them to `member`. The new owner must already be a member, so a group is never left without an owner. |
 
 The two names above are exactly the exports in `index.js` and the names used in `lib/features/data/groups/firestore_groups_backend.dart`.
@@ -50,6 +50,7 @@ firebase deploy --only firestore:rules
 
 ## Notes
 
-- The app's "Delete group" and "Transfer ownership and leave" actions (enabled by `GroupCapabilities.deleteGroup` / `leaveGroup`) fail until these functions are deployed, so deploy them together with the app version that contains those buttons.
+- The app's current "Delete group" action uses owner-only Firestore batch deletes and does not require Cloud Functions or Blaze. It removes the group's known subcollections, invites, and the current user's hidden reference. Other users' private hidden-group references cannot be deleted by this client and may remain as harmless stale references.
+- "Transfer ownership and leave" still calls the trusted `transferOwnership` function and therefore requires that function to be deployed on a Blaze-enabled project.
 - Callables require a signed-in user; unauthenticated calls are rejected.
 - Do not deploy as part of the Flutter CI workflow.
