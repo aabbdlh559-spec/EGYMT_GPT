@@ -241,8 +241,6 @@ class _RoomLobbyPageState extends State<RoomLobbyPage> {
         children: [
           EgymtAvatar(
             imageUrl: p.profileUrl.isEmpty ? null : p.profileUrl,
-            avatarIndex: p.avatarIndex,
-            userId: p.uid,
             size: 44,
           ),
           SizedBox(width: 12),
