@@ -633,5 +633,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "unoCardSkip": "Skip",
+  "unoCardReverse": "Reverse",
+  "unoCardWild": "Wild",
+  "unoCardWild4": "Wild +4"
 }
