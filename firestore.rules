@@ -14,7 +14,7 @@ service cloud.firestore {
     function canRequestToJoin(groupId) {
       let group = get(/databases/$(database)/documents/groups/$(groupId)).data;
       return group.get('disabled', false) != true
-        && group.get('joinMode', null) != 'inviteOnly';
+        && group.get('joinMode', null) in ['approval', null];
     }
 
     function isGroupMember(groupId) {
