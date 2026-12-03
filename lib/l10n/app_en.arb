@@ -532,7 +532,6 @@
   "groupsUnpinned": "Group unpinned.",
   "groupsHideOptions": "Hide options",
   "groupsShowOptions": "Show options",
-  "gamesComingSoon": "Coming in the next update",
   "profileTitle": "Profile",
   "profileUnavailable": "This account is unavailable.",
   "profileDefaultName": "User",
@@ -555,5 +554,84 @@
   "chatUnpinned": "Chat unpinned.",
   "recentChatsTitle": "Recent chats",
   "chatPinAction": "Pin chat",
-  "chatUnpinAction": "Unpin chat"
+  "chatUnpinAction": "Unpin chat",
+  "@gameOpenRoomHostedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@gameRoomPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@gameStartNeedPlayers": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "unoErrNotYourTurn": "It is not your turn.",
+  "unoErrIllegalMove": "That card cannot be played now.",
+  "unoErrAlreadyDrew": "You have already drawn a card.",
+  "unoErrChooseColor": "Choose a color first.",
+  "unoErrCannotStart": "The match cannot start until enough players have joined.",
+  "unoErrNotRoomPlayer": "You are not a member of this room.",
+  "unoErrMustPlayDrawn": "After drawing, you may play only the card you just drew or pass your turn.",
+  "unoErrGeneric": "The move failed. Check your connection and try again.",
+  "unoChooseColor": "Choose a color",
+  "unoConnecting": "Connecting to the room...",
+  "unoWaitingHost": "Waiting for the host to start the match",
+  "unoRoomLabel": "Room {code}",
+  "unoPlayerFallback": "Player",
+  "unoOtherPlayerCards": "{name} · {count} cards",
+  "unoMatchFinished": "Match finished",
+  "unoYourTurnNow": "Your turn",
+  "unoWaitingOtherTurn": "Waiting for the next player's turn",
+  "unoCurrentColor": "Current color",
+  "unoHandCount": "Your cards: {count}",
+  "unoYourTurn": "Your turn",
+  "unoNotYourTurn": "Not your turn",
+  "unoDrawCard": "Draw card",
+  "unoPassTurn": "Pass turn",
+  "unoWinnerLabel": "Winner: {uid}",
+  "@unoRoomLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@unoOtherPlayerCards": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoHandCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoWinnerLabel": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  }
 }
