@@ -60,9 +60,13 @@ void main() {
         expect(block, contains('resource.data.uid == request.auth.uid'));
       });
 
-      test('groups cannot be deleted from the client', () {
+      test('only the owner can delete a group in active rules', () {
         final block = _block(rules, '/groups/{groupId}');
-        expect(block, contains('allow delete: if false'));
+        if (file == 'firestore.rules') {
+          expect(block, contains('allow delete: if isGroupOwner(groupId)'));
+        } else {
+          expect(block, contains('allow delete: if false'));
+        }
       });
 
       test('chat message rules accept only the supported text and media types', () {
@@ -70,10 +74,16 @@ void main() {
         expect(rules, isNot(contains("request.resource.data.type == 'TEXT'")));
       });
 
-      test('private groups are readable only by their members', () {
+      test('private group metadata stays hidden from non-members', () {
         final block = _block(rules, '/groups/{groupId}');
-        expect(block, contains("resource.data.joinMode == 'approval'"));
-        expect(block, contains('isGroupMember(groupId)'));
+        if (file == 'firestore.rules') {
+          expect(block, contains("resource.data.get('joinMode', null) == 'approval'"));
+          expect(block, contains('isGroupMember(groupId)'));
+          expect(block, contains('isGroupOwner(groupId)'));
+        } else {
+          expect(block, contains("resource.data.joinMode == 'approval'"));
+          expect(block, contains('isGroupMember(groupId)'));
+        }
       });
 
       test('everything not listed stays denied', () {
@@ -86,7 +96,7 @@ void main() {
     });
   }
 
-  test('the Cloud Functions needed by leave/transfer/delete exist', () {
+  test('trusted group operation functions remain available as optional fallbacks', () {
     final functions = File('functions/index.js').readAsStringSync();
     expect(functions, contains('exports.deleteGroup'));
     expect(functions, contains('exports.transferOwnership'));
