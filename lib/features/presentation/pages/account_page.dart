@@ -318,32 +318,31 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  Widget _themeCard(Locale locale, EgymtThemeChoice selected) {
-    final isArabic = locale.languageCode == 'ar';
+  Widget _themeCard(BuildContext context, EgymtThemeChoice selected) {
     return EgymtCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والبرتقالي' : 'Black & Orange',
+            label: context.l10n.themeBlackOrange,
             choice: EgymtThemeChoice.orange,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والأبيض' : 'Black & White',
+            label: context.l10n.themeBlackWhite,
             choice: EgymtThemeChoice.monochrome,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والأزرق' : 'Black & Blue',
+            label: context.l10n.themeBlackBlue,
             choice: EgymtThemeChoice.blue,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والوردي' : 'Black & Pink',
+            label: context.l10n.themeBlackPink,
             choice: EgymtThemeChoice.pink,
             selected: selected,
           ),
@@ -430,10 +429,10 @@ class _AccountPageState extends State<AccountPage> {
                       ],
                     ),
                     SizedBox(height: 28),
-                    EgymtSectionTitle(locale.languageCode == 'ar' ? 'ألوان التطبيق' : 'App colors'),
+                    EgymtSectionTitle(l10n.appColorsSection),
                     SizedBox(height: 10),
                     BlocBuilder<EgymtThemeCubit, EgymtThemeChoice>(
-                      builder: (context, selectedTheme) => _themeCard(locale, selectedTheme),
+                      builder: (context, selectedTheme) => _themeCard(context, selectedTheme),
                     ),
                     SizedBox(height: 28),
                     EgymtSectionTitle(l10n.securitySection),
