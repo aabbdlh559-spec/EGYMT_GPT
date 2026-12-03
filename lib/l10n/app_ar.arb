@@ -395,5 +395,6 @@
   "profileUnblockMessages": "إلغاء حظر الرسائل",
   "profileBlockMessages": "حظر الرسائل",
   "profileBlockUpdateFailed": "تعذّر تحديث إعدادات الحظر.",
-  "profileBlockDescription": "يمنع الحظر الرسائل الخاصة بينكما، وقد تبقى رسائله ظاهرة في المجموعات المشتركة."
+  "profileBlockDescription": "يمنع الحظر الرسائل الخاصة بينكما، وقد تبقى رسائله ظاهرة في المجموعات المشتركة.",
+  "publicProfileLoadFailed": "تعذّر تحميل هذا الملف الشخصي. تحقّق من اتصالك."
 }
