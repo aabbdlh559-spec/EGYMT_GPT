@@ -431,7 +431,6 @@
   "groupsUnpinned": "تم إلغاء تثبيت المجموعة.",
   "groupsHideOptions": "إخفاء الخيارات",
   "groupsShowOptions": "إظهار الخيارات",
-  "gamesComingSoon": "ستتوفر في التحديث الجديد",
   "profileTitle": "الملف الشخصي",
   "profileUnavailable": "هذا الحساب غير متاح.",
   "profileDefaultName": "مستخدم",
@@ -454,5 +453,60 @@
   "chatUnpinned": "تم إلغاء تثبيت المحادثة.",
   "recentChatsTitle": "المحادثات الأخيرة",
   "chatPinAction": "تثبيت المحادثة",
-  "chatUnpinAction": "إلغاء تثبيت المحادثة"
+  "chatUnpinAction": "إلغاء تثبيت المحادثة",
+  "unoErrNotYourTurn": "ليس دورك الآن",
+  "unoErrIllegalMove": "لا يمكن لعب هذه الورقة الآن",
+  "unoErrAlreadyDrew": "سحبت ورقة بالفعل",
+  "unoErrChooseColor": "اختر اللون أولاً",
+  "unoErrCannotStart": "لا يمكن بدء المباراة قبل اكتمال اللاعبين",
+  "unoErrNotRoomPlayer": "أنت لست عضواً في هذه الغرفة",
+  "unoErrMustPlayDrawn": "بعد السحب يمكنك لعب الورقة التي سحبتها فقط أو تمرير الدور",
+  "unoErrGeneric": "تعذر تنفيذ الحركة. تحقق من اتصالك وحاول مجدداً.",
+  "unoChooseColor": "اختر اللون",
+  "unoConnecting": "جارٍ الاتصال بالغرفة...",
+  "unoWaitingHost": "بانتظار المضيف لبدء المباراة",
+  "unoRoomLabel": "الغرفة {code}",
+  "unoPlayerFallback": "لاعب",
+  "unoOtherPlayerCards": "{name} · {count} ورقة",
+  "unoMatchFinished": "انتهت المباراة",
+  "unoYourTurnNow": "دورك الآن",
+  "unoWaitingOtherTurn": "بانتظار دور اللاعب الآخر",
+  "unoCurrentColor": "اللون الحالي",
+  "unoHandCount": "أوراقك: {count}",
+  "unoYourTurn": "دورك",
+  "unoNotYourTurn": "ليس دورك",
+  "unoDrawCard": "اسحب ورقة",
+  "unoPassTurn": "تمرير الدور",
+  "unoWinnerLabel": "الفائز: {uid}",
+  "@unoRoomLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@unoOtherPlayerCards": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoHandCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoWinnerLabel": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  }
 }
