@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:self_host_group_chat_app/features/games/built_in_games.dart';
+import 'package:self_host_group_chat_app/features/games/platform/pages/games_hub_page.dart';
+import 'package:self_host_group_chat_app/features/games/platform/room_repository.dart';
 import 'package:self_host_group_chat_app/features/data/presence/presence_service.dart';
 import 'package:self_host_group_chat_app/features/data/users/user_directory_service.dart';
 import 'package:self_host_group_chat_app/features/data/rules/proposed_rules_features.dart';
@@ -30,6 +33,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   PresenceTracker? _presenceTracker;
+  final RoomRepository _gameRooms = FirestoreRoomRepository(FirebaseFirestore.instance);
   late final Stream<QuerySnapshot<Map<String, dynamic>>> _messageChats;
   StreamSubscription<UserEntity?>? _directorySync;
   TextEditingController _searchTextController = TextEditingController();
@@ -38,7 +42,7 @@ class _HomePageState extends State<HomePage> {
   List<Widget> get pages => [
         GroupsPage(uid: widget.uid, query: _searchTextController.text),
         FriendsPage(uid: widget.uid, query: _searchTextController.text),
-        _gamesComingSoonPage(),
+        GamesHubPage(uid: widget.uid, games: builtInGames, repository: _gameRooms),
       ];
 
   int _currentPageIndex = 0;
@@ -93,33 +97,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _gamesComingSoonPage() {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(28),
-        child: EgymtCard(
-          padding: EdgeInsets.symmetric(horizontal: 24, vertical: 30),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.sports_esports_outlined, size: 56, color: egOrange),
-              SizedBox(height: 18),
-              Text(
-                AppLocalizations.of(context)!.categoryGames,
-                style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
-              ),
-              SizedBox(height: 12),
-              Text(
-                AppLocalizations.of(context)!.gamesComingSoon,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: egMuted, fontSize: 15, height: 1.5),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   @override
   void initState() {
