@@ -16,7 +16,7 @@ on:
       - "firebase.json"
       - ".github/workflows/build-apk.yml"
   push:
-    branches: [main, fix/group-join-delete-free-tier]
+    branches: [main, fix/group-join-delete-free-tier, feature/uno-multiplayer-table]
     paths:
       - "lib/**"
       - "test/**"
@@ -62,6 +62,12 @@ jobs:
 
       - name: Get dependencies
         run: flutter pub get
+
+      - name: Strict games analysis
+        run: flutter analyze --fatal-infos lib/features/games test/games
+
+      - name: Strict games tests
+        run: flutter test test/games
 
       - name: Run Flutter tests
         run: flutter test
