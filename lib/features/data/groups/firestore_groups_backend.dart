@@ -166,17 +166,33 @@ class FirestoreGroupsBackend implements GroupsBackend {
   @override
   Future<void> sendJoinRequest(String groupId, String uid) async {
     final ref = _request(groupId, uid);
-    final existing = await ref.get();
-    if (existing.exists && existing.data()?['status'] == 'rejected') {
-      // The rules allow re-sending only after a rejection, with a fresh timestamp.
-      await ref.update({'status': 'pending', 'requestedAt': FieldValue.serverTimestamp()});
-      return;
-    }
-    await ref.set({
-      'uid': uid,
-      'groupId': groupId,
-      'status': 'pending',
-      'requestedAt': FieldValue.serverTimestamp(),
+    // A transaction makes repeated taps and simultaneous submissions
+    // idempotent: an existing pending request is not rewritten as a create.
+    await db.runTransaction((transaction) async {
+      final existing = await transaction.get(ref);
+      if (existing.exists) {
+        switch (existing.data()?['status']) {
+          case 'pending':
+          case 'approved':
+            return;
+          case 'rejected':
+            // A rejected request may be submitted again with a fresh timestamp.
+            transaction.update(ref, {
+              'status': 'pending',
+              'requestedAt': FieldValue.serverTimestamp(),
+            });
+            return;
+          default:
+            throw StateError('This join request cannot be resubmitted.');
+        }
+      }
+
+      transaction.set(ref, {
+        'uid': uid,
+        'groupId': groupId,
+        'status': 'pending',
+        'requestedAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 
