@@ -114,12 +114,17 @@ void main() {
     expect(_block(rules, '/joinRequests/{requesterId}'), contains('isGroupOwner(groupId)'));
     expect(_block(rules, '/messages/{messageId}'), contains('allow read: if isGroupOwner(groupId)'));
     expect(_block(rules, '/groupInvites/{code}'), contains('allow delete: if isGroupOwner(resource.data.groupId)'));
+    expect(rules, contains('function groupIsDeleting(groupId)'));
+    expect(_block(rules, '/messages/{messageId}'), contains('!groupIsDeleting(groupId)'));
+    expect(_block(rules, '/joinRequests/{requesterId}'), contains('!groupIsDeleting(groupId)'));
     expect(_block(rules, '/hiddenGroups/{groupId}'), contains('allow delete: if signedIn() && request.auth.uid == userId'));
   });
 
   test('app deletion is paginated, owner checked, and removes parents last', () {
     final source = File('lib/features/data/groups/firestore_groups_backend.dart').readAsStringSync();
     expect(source, contains('FirebaseAuth.instance.currentUser?.uid'));
+    expect(source, contains("groupSnapshot.data()?['deleting'] != true"));
+    expect(source, contains("groupRef.update({'deleting': true})"));
     expect(source, contains('query.limit(400).get()'));
     expect(source, contains('messagesQuery.limit(100).get()'));
     expect(source, contains('_hidden(uid).doc(groupId)'));
