@@ -637,5 +637,9 @@
   "unoCardSkip": "Skip",
   "unoCardReverse": "Reverse",
   "unoCardWild": "Wild",
-  "unoCardWild4": "Wild +4"
+  "unoCardWild4": "Wild +4",
+  "friendsPinned": "Chat pinned",
+  "friendsUnpinned": "Chat unpinned",
+  "profileAvatarSaveFailed": "Could not save avatar",
+  "profileAvatarUpdated": "Avatar updated"
 }
