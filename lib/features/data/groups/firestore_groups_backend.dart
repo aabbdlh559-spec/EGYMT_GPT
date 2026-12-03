@@ -366,11 +366,12 @@ class FirestoreGroupsBackend implements GroupsBackend {
       db.collection('groupInvites').where('groupId', isEqualTo: groupId),
     );
 
-    // Remove this group's hidden references for every user. The rules expose
-    // only documents whose groupId is owned by the signed-in group owner.
-    await _deleteQuery(
-      db.collectionGroup('hiddenGroups').where('groupId', isEqualTo: groupId),
-    );
+    // Hidden-group entries are private to each user; the owner can clean
+    // their own reference, while other users' entries remain private.
+    final ownHiddenRef = _hidden(uid).doc(groupId);
+    if ((await ownHiddenRef.get()).exists) {
+      await ownHiddenRef.delete();
+    }
 
     final channel = channelRef;
     await _deleteQuery(channel.collection('activity'));
