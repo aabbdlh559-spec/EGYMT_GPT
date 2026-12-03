@@ -27,6 +27,10 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/groups/$(groupId)).data.uid == request.auth.uid;
     }
 
+    function groupIsDeleting(groupId) {
+      return get(/databases/$(database)/documents/groups/$(groupId)).data.get('deleting', false) == true;
+    }
+
     function isGroupModerator(groupId) {
       return isGroupMember(groupId)
         && get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.role
@@ -99,6 +103,10 @@ service cloud.firestore {
       // Any member may update only the chat preview. Owners/moderators may
       // update the group's public name and image URL.
       allow update: if (
+        isGroupOwner(groupId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleting'])
+        && request.resource.data.deleting == true
+      ) || (
         isGroupMember(groupId)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['lastMessage', 'creationTime'])
@@ -146,6 +154,7 @@ service cloud.firestore {
         // only by a group moderator after their request has been approved.
         allow create: if signedIn()
           && groupExists(groupId)
+          && !groupIsDeleting(groupId)
           && request.resource.data.uid == memberId
           && request.resource.data.keys().hasOnly(['uid', 'role', 'joinedAt', 'inviteCode'])
           && request.resource.data.joinedAt is timestamp
@@ -209,6 +218,7 @@ service cloud.firestore {
           && request.auth.uid == requesterId
           && groupExists(groupId)
           && canRequestToJoin(groupId)
+          && !groupIsDeleting(groupId)
           && request.resource.data.keys().hasOnly(['uid', 'groupId', 'status', 'requestedAt'])
           && request.resource.data.uid == requesterId
           && request.resource.data.groupId == groupId
@@ -226,6 +236,7 @@ service cloud.firestore {
           && resource.data.uid == requesterId
           && resource.data.status == 'rejected'
           && canRequestToJoin(groupId)
+          && !groupIsDeleting(groupId)
           && !isGroupMember(groupId)
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['status', 'requestedAt'])
@@ -251,6 +262,7 @@ service cloud.firestore {
       match /activity/{activityId} {
         allow read: if isGroupModerator(groupId) || isGroupOwner(groupId);
         allow create: if isGroupModerator(groupId)
+          && !groupIsDeleting(groupId)
           && request.resource.data.keys().hasOnly(['actorUid', 'action', 'targetUid', 'createdAt'])
           && request.resource.data.actorUid == request.auth.uid
           && request.resource.data.action in [
@@ -278,6 +290,7 @@ service cloud.firestore {
             )
           ));
         allow create: if isGroupMember(groupId)
+          && !groupIsDeleting(groupId)
           && request.resource.data.senderId == request.auth.uid
           // Group posts remain available; block rules apply to private chats only.
           && request.resource.data.messageId == messageId
@@ -315,10 +328,12 @@ service cloud.firestore {
 
           allow read: if isGroupMember(groupId) || isGroupOwner(groupId);
           allow create: if isGroupMember(groupId)
+            && !groupIsDeleting(groupId)
             && request.auth.uid == userId
             && exists(/databases/$(database)/documents/groupChatChannel/$(groupId)/messages/$(messageId))
             && validReaction();
           allow update: if isGroupMember(groupId)
+            && !groupIsDeleting(groupId)
             && request.auth.uid == userId
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'createdAt'])
             && validReaction();
@@ -346,6 +361,7 @@ service cloud.firestore {
         && request.resource.data.groupId is string
         && groupExists(request.resource.data.groupId)
         && isGroupModerator(request.resource.data.groupId)
+        && !groupIsDeleting(request.resource.data.groupId)
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt is timestamp
         && request.resource.data.expiresAt is timestamp
@@ -357,6 +373,7 @@ service cloud.firestore {
       allow update: if signedIn() && (
         // A valid invite is consumed once, atomically with creating its member.
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses'])
+          && !groupIsDeleting(resource.data.groupId)
           && resource.data.revoked == false
           && request.time < resource.data.expiresAt
           && resource.data.uses < resource.data.maxUses
