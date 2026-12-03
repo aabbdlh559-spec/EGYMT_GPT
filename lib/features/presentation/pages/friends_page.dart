@@ -279,7 +279,6 @@ class _FriendsPageState extends State<FriendsPage> {
 
   Widget _chatTile(UserEntity user, Map<String, dynamic> chat, Set<String> pinned,
       Map<String, PresenceData>? presence, {required bool isFriend}) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
     final lastMessage = chat['lastMessage'] is String ? chat['lastMessage'] as String : '';
     final pin = pinned.contains(user.uid) && chat.isNotEmpty;
     final subtitle = lastMessage.isNotEmpty ? lastMessage : (user.customStatus.isEmpty ? context.l10n.userDefaultStatus : user.customStatus);
