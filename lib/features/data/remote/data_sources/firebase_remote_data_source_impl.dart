@@ -421,7 +421,7 @@ class FirebaseRemoteDataSourceImpl implements FirebaseRemoteDataSource {
     if (user.avatarIndex != null) {
       userInformation['profileUrl'] = user.profileUrl;
       final avatarIndex = user.avatarIndex;
-      if (avatarIndex >= 1 && avatarIndex <= 12) {
+      if (avatarIndex != null && avatarIndex >= 1 && avatarIndex <= 12) {
         userInformation['avatarIndex'] = avatarIndex;
       }
     } else if (user.profileUrl != "") {
