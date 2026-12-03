@@ -7,6 +7,7 @@ import 'package:self_host_group_chat_app/features/data/friends/friend_service.da
 import 'package:self_host_group_chat_app/features/data/friends/friends_logic.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/user_profile_navigation.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -153,17 +154,23 @@ class _FindFriendsPageState extends State<FindFriendsPage> {
               decoration: BoxDecoration(border: Border(bottom: BorderSide(color: egBorder))),
               child: Row(
                 children: [
-                  EgymtAvatar(imageUrl: user.profileUrl),
+                  GestureDetector(
+                    onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid),
+                    child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, cacheKey: user.uid),
+                  ),
                   SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          user.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: egText, fontSize: 16, fontWeight: FontWeight.w700),
+                        GestureDetector(
+                          onTap: () => openUserProfile(context: context, profileUid: user.uid, currentUid: widget.uid),
+                          child: Text(
+                            user.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: egText, fontSize: 16, fontWeight: FontWeight.w700),
+                          ),
                         ),
                         if (user.publicId.isNotEmpty)
                           Text(
