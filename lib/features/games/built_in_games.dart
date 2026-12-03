@@ -4,9 +4,8 @@ import 'package:self_host_group_chat_app/l10n/app_localizations.dart';
 import 'platform/game_definition.dart';
 import 'uno/uno_game_page.dart';
 
-/// The games EGYMT ships. Adding a game = adding one definition here; rooms,
-/// invites and the lobby need no change. The UNO table (`sessionBuilder`) is
-/// attached in a later phase; until then rooms work but matches cannot start.
+/// Games shipped by EGYMT. The UNO definition is connected to its playable
+/// multiplayer table; the shared room platform handles invitations and lobby flow.
 final List<GameDefinition> builtInGames = <GameDefinition>[
   GameDefinition(
     id: 'uno',
