@@ -516,5 +516,6 @@
   "friendsPinned": "تم تثبيت المحادثة",
   "friendsUnpinned": "تم إلغاء تثبيت المحادثة",
   "profileAvatarSaveFailed": "تعذر حفظ الصورة الرمزية",
-  "profileAvatarUpdated": "تم تحديث الصورة الرمزية"
+  "profileAvatarUpdated": "تم تحديث الصورة الرمزية",
+  "profileUploadPhoto": "رفع صورة"
 }
