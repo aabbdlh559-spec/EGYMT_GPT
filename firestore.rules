@@ -579,8 +579,8 @@ service cloud.firestore {
     // groupId, and the document contains no private user profile data.
     match /{path=**}/hiddenGroups/{groupId} {
       allow read: if signedIn()
-        && resource.data.groupId == groupId
-        && isGroupOwner(groupId);
+        && resource.data.groupId is string
+        && isGroupOwner(resource.data.groupId);
     }
 
     // Collection-group query used to discover the signed-in user's own
