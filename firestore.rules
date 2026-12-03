@@ -328,9 +328,9 @@ service cloud.firestore {
       }
     }
 
-    // Invite codes are unguessable document IDs. Reading one requires its exact code;
-    // listing all invite codes is never allowed. Acceptance consumes a use and creates
-    // the matching membership in the same transaction.
+    // Invite codes are unguessable document IDs. Exact-code reads support invite
+    // acceptance; only a group's owner/moderators may list that group's invites
+    // for cleanup. Acceptance consumes a use and creates membership atomically.
     match /groupInvites/{code} {
       allow get: if signedIn();
       // The app always filters by this exact groupId before listing invites.
