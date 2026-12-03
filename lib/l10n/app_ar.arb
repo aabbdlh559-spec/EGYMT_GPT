@@ -253,7 +253,7 @@
   "gmDeleteGroupTitle": "تأكيد حذف المجموعة",
   "gmDeleteGroupBody": "سيتم حذف المجموعة ورسائلها وأعضائها وطلبات الانضمام والدعوات نهائياً. لا يمكن التراجع عن هذا الإجراء.",
   "gmDeleteGroupSuccess": "تم حذف المجموعة.",
-  "gmDeleteGroupFailed": "تعذّر حذف المجموعة. تأكد من نشر وظيفة الحذف الخلفية.",
+  "gmDeleteGroupFailed": "تعذّر حذف المجموعة. تحقّق من الاتصال وأنك مالك المجموعة.",
   "chatReplyUnavailable": "الرسالة غير متاحة",
   "friendsTab": "الأصدقاء",
   "groupsDiscoverAction": "اكتشاف المجموعات",
@@ -314,7 +314,7 @@
   "groupTransferConfirmBody": "سيصبح {name} مالك المجموعة وستغادرها أنت. لا يمكنك التراجع عن ذلك بنفسك.",
   "groupTransferConfirmAction": "نقل ومغادرة",
   "groupTransferSuccess": "تم نقل الملكية وغادرت المجموعة.",
-  "groupTransferFailed": "تعذّر نقل الملكية. تأكد من نشر الوظيفة الخلفية.",
+  "groupTransferFailed": "تعذّر نقل الملكية. قد لا تكون الوظيفة الخلفية الموثوقة منشورة أو مفعّلة لهذا المشروع.",
   "gmDangerZoneTitle": "المغادرة والحذف",
   "gmTransferLeaveButton": "نقل الملكية والمغادرة",
   "createGroupCategoryTitle": "التصنيف",
@@ -382,7 +382,5 @@
   "groupsPinned": "تم تثبيت المجموعة.",
   "groupsUnpinned": "تم إلغاء تثبيت المجموعة.",
   "groupsHideOptions": "إخفاء الخيارات",
-  "groupsShowOptions": "إظهار الخيارات",
-  "gmDeleteGroupFailed": "تعذّر حذف المجموعة. تحقّق من الاتصال وأنك مالك المجموعة.",
-  "groupTransferFailed": "تعذّر نقل الملكية. قد لا تكون الوظيفة الخلفية الموثوقة منشورة أو مفعّلة لهذا المشروع."
+  "groupsShowOptions": "إظهار الخيارات"
 }
