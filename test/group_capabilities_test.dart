@@ -14,7 +14,7 @@ void main() {
       expect(GroupCapabilities.messageDelete, isFalse);
     });
 
-    test('leaving and deleting are on: they use member self-delete and trusted Cloud Functions', () {
+    test('leaving and deleting are on: delete uses owner-only Firestore batches', () {
       expect(GroupCapabilities.leaveGroup, isTrue);
       expect(GroupCapabilities.deleteGroup, isTrue);
     });
