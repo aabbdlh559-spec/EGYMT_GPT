@@ -508,5 +508,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "unoCardSkip": "منع",
+  "unoCardReverse": "عكس",
+  "unoCardWild": "تغيير",
+  "unoCardWild4": "+4"
 }
