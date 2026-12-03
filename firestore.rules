@@ -9,6 +9,14 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/groups/$(groupId));
     }
 
+    // Legacy group documents may not contain newer fields. Map.get supplies
+    // safe defaults instead of making a missing field deny the whole request.
+    function canRequestToJoin(groupId) {
+      let group = get(/databases/$(database)/documents/groups/$(groupId)).data;
+      return group.get('disabled', false) != true
+        && group.get('joinMode', null) != 'inviteOnly';
+    }
+
     function isGroupMember(groupId) {
       return signedIn()
         && exists(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid));
@@ -76,9 +84,10 @@ service cloud.firestore {
       // Invite-only metadata is readable only by an existing member/owner.
       allow read: if signedIn()
         && (
-          resource.data.joinMode == 'approval'
-          || resource.data.joinMode == null
+          resource.data.get('joinMode', null) == 'approval'
+          || resource.data.get('joinMode', null) == null
           || isGroupMember(groupId)
+          || isGroupOwner(groupId)
         );
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
@@ -104,7 +113,8 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readOnly'])
           || request.resource.data.readOnly is bool)
       );
-      allow delete: if false;
+      // The group owner can delete the group after its descendants are cleaned.
+      allow delete: if isGroupOwner(groupId);
     }
 
     match /groupChatChannel/{groupId} {
@@ -113,7 +123,8 @@ service cloud.firestore {
         && groupExists(groupId)
         && request.resource.data.groupChannelId == groupId
         && request.resource.data.keys().hasOnly(['groupChannelId']);
-      allow delete: if false;
+      // The owner deletes this parent only after deleting its known subcollections.
+      allow delete: if isGroupOwner(groupId);
 
       match /members/{memberId} {
         // Members can see the roster, but only owners can assign moderator roles.
@@ -122,7 +133,8 @@ service cloud.firestore {
         // The app queries the members collection group by uid. Checking the
         // stored uid field lets Firestore prove that query is limited to the
         // signed-in user's own membership documents.
-        allow read: if isGroupMember(groupId)
+        allow read: if isGroupOwner(groupId)
+          || isGroupMember(groupId)
           // Allow a user to check their own membership document even before
           // joining; invite acceptance reads this path when it does not exist.
           || (signedIn() && memberId == request.auth.uid)
@@ -183,13 +195,11 @@ service cloud.firestore {
 
         // Members may leave; moderators may remove ordinary members; owners
         // may remove anyone except themselves.
-        allow delete: if (
-          signedIn() && request.auth.uid == memberId && !isGroupOwner(groupId)
-        ) || (
-          isGroupOwner(groupId) && resource.data.role != 'owner'
-        ) || (
-          isGroupModerator(groupId) && resource.data.role == 'member'
-        );
+        // The owner may remove every membership, including their own, while
+        // performing the final group deletion. Moderators may remove members.
+        allow delete: if isGroupOwner(groupId)
+          || (signedIn() && request.auth.uid == memberId && !isGroupOwner(groupId))
+          || (isGroupModerator(groupId) && resource.data.role == 'member');
       }
 
       match /joinRequests/{requesterId} {
@@ -197,7 +207,7 @@ service cloud.firestore {
         allow create: if signedIn()
           && request.auth.uid == requesterId
           && groupExists(groupId)
-          && get(/databases/$(database)/documents/groups/$(groupId)).data.joinMode != 'inviteOnly'
+          && canRequestToJoin(groupId)
           && request.resource.data.keys().hasOnly(['uid', 'groupId', 'status', 'requestedAt'])
           && request.resource.data.uid == requesterId
           && request.resource.data.groupId == groupId
@@ -206,7 +216,7 @@ service cloud.firestore {
           && !isGroupMember(groupId);
         // Requester sees their own request; moderators can review the queue.
         allow read: if signedIn()
-          && (request.auth.uid == requesterId || isGroupModerator(groupId));
+          && (request.auth.uid == requesterId || isGroupModerator(groupId) || isGroupOwner(groupId));
         // A requester may resubmit after a rejection, but cannot alter an
         // active request or reopen an approved request.
         allow update: if (
@@ -214,6 +224,7 @@ service cloud.firestore {
           && request.auth.uid == requesterId
           && resource.data.uid == requesterId
           && resource.data.status == 'rejected'
+          && canRequestToJoin(groupId)
           && !isGroupMember(groupId)
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['status', 'requestedAt'])
@@ -231,13 +242,13 @@ service cloud.firestore {
           && request.resource.data.reviewedAt is timestamp
         );
         allow delete: if signedIn()
-          && (request.auth.uid == requesterId || isGroupModerator(groupId));
+          && (request.auth.uid == requesterId || isGroupModerator(groupId) || isGroupOwner(groupId));
       }
 
       // Group management activity. Entries are written by authenticated staff;
       // this is a moderation history, not a tamper-proof compliance audit.
       match /activity/{activityId} {
-        allow read: if isGroupModerator(groupId);
+        allow read: if isGroupModerator(groupId) || isGroupOwner(groupId);
         allow create: if isGroupModerator(groupId)
           && request.resource.data.keys().hasOnly(['actorUid', 'action', 'targetUid', 'createdAt'])
           && request.resource.data.actorUid == request.auth.uid
@@ -248,11 +259,14 @@ service cloud.firestore {
           && (!request.resource.data.keys().hasAny(['targetUid'])
             || request.resource.data.targetUid is string)
           && request.resource.data.createdAt == request.time;
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if isGroupModerator(groupId) || isGroupOwner(groupId);
       }
 
       match /messages/{messageId} {
-        allow read: if isGroupMember(groupId)
+        // Owners retain full access to history so they can delete a group even
+        // when messages predate their membership timestamp.
+        allow read: if isGroupOwner(groupId) || (isGroupMember(groupId)
           && (
             // Legacy member records may not have joinedAt; keep their existing
             // chat history readable until those records are migrated.
@@ -261,7 +275,7 @@ service cloud.firestore {
               get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt is timestamp
               && resource.data.time >= get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt
             )
-          );
+          ));
         allow create: if isGroupMember(groupId)
           && request.resource.data.senderId == request.auth.uid
           // Group posts remain available; block rules apply to private chats only.
@@ -284,11 +298,9 @@ service cloud.firestore {
           && request.resource.data.edited == true
           && request.resource.data.editedAt is timestamp;
 
-        allow delete: if isGroupMember(groupId)
-          && (
-            request.auth.uid == resource.data.senderId
-            || isGroupModerator(groupId)
-          );
+        allow delete: if isGroupOwner(groupId)
+          || (isGroupMember(groupId)
+            && (request.auth.uid == resource.data.senderId || isGroupModerator(groupId)));
 
         // Each member may set one reaction per message. Reactions are stored
         // separately so the original message and its edit permissions stay intact.
@@ -300,7 +312,7 @@ service cloud.firestore {
               && request.resource.data.createdAt == request.time;
           }
 
-          allow read: if isGroupMember(groupId);
+          allow read: if isGroupMember(groupId) || isGroupOwner(groupId);
           allow create: if isGroupMember(groupId)
             && request.auth.uid == userId
             && exists(/databases/$(database)/documents/groupChatChannel/$(groupId)/messages/$(messageId))
@@ -309,8 +321,9 @@ service cloud.firestore {
             && request.auth.uid == userId
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emoji', 'createdAt'])
             && validReaction();
-          allow delete: if isGroupMember(groupId)
-            && request.auth.uid == userId;
+          allow delete: if isGroupOwner(groupId)
+            || (isGroupMember(groupId)
+              && (request.auth.uid == userId || isGroupModerator(groupId)));
         }
       }
     }
@@ -320,7 +333,11 @@ service cloud.firestore {
     // the matching membership in the same transaction.
     match /groupInvites/{code} {
       allow get: if signedIn();
-      allow list: if false;
+      // The app always filters by this exact groupId before listing invites.
+      // Only that group's owner/moderators may enumerate or delete its invites.
+      allow list: if signedIn()
+        && resource.data.groupId is string
+        && (isGroupOwner(resource.data.groupId) || isGroupModerator(resource.data.groupId));
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([
           'groupId', 'createdBy', 'createdAt', 'expiresAt', 'revoked', 'maxUses', 'uses'
@@ -350,7 +367,8 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revoked'])
           && request.resource.data.revoked == true)
       );
-      allow delete: if false;
+      allow delete: if isGroupOwner(resource.data.groupId)
+        || isGroupModerator(resource.data.groupId);
     }
 
     // Private one-to-one chats (proposed, NOT deployed).
