@@ -1,6 +1,54 @@
 {
   "@@locale": "ar",
   "appName": "EGYMT",
+  "gamesNone": "لا توجد ألعاب متاحة بعد",
+  "gamesHubSubtitle": "العب مع أصدقائك لحظيًا",
+  "gameUnoTitle": "أونو",
+  "gameUnoDescription": "طابِق الألوان والأرقام. أول لاعب يتخلص من أوراقه يفوز.",
+  "gamePlayNow": "العب الآن",
+  "gameCreateRoom": "إنشاء غرفة",
+  "gameCreateRoomHint": "عامة، أو خاصة برمز دخول",
+  "gameJoinRoom": "الانضمام إلى غرفة",
+  "gameJoinRoomHint": "أدخل رمز الغرفة أو رابط الدعوة",
+  "gameOpenRooms": "الغرف المفتوحة",
+  "gameOpenRoomsHint": "غرف تنتظر لاعبين الآن",
+  "gameOpenRoomsError": "تعذّر تحميل الغرف. حاول بعد قليل.",
+  "gameNoOpenRooms": "لا توجد غرف مفتوحة الآن. أنشئ غرفة!",
+  "gameOpenRoomHostedBy": "يستضيفها {name}",
+  "gameVisibilityPublic": "عامة",
+  "gameVisibilityPrivate": "خاصة",
+  "gameVisibilityPublicHint": "تظهر في الغرف المفتوحة للجميع.",
+  "gameVisibilityPrivateHint": "لا تظهر في القائمة. يدخلها فقط من يملك الرمز أو الرابط.",
+  "gameMaxPlayers": "عدد اللاعبين",
+  "gameCreateConfirm": "إنشاء",
+  "gameRoomCodeHint": "رمز الغرفة أو الرابط",
+  "gameRoomCodeLabel": "رمز الغرفة",
+  "gameJoinConfirm": "انضمام",
+  "gameRoomStatusWaiting": "بانتظار اللاعبين",
+  "gameRoomStatusPlaying": "المباراة جارية",
+  "gameRoomStatusFinished": "انتهت المباراة",
+  "gameRoomStatusClosed": "الغرفة مغلقة",
+  "gameRoomPlayers": "{count} من {max} لاعبين",
+  "gameCopyCode": "نسخ الرمز",
+  "gameCopyLink": "نسخ الرابط",
+  "gameCodeCopied": "تم نسخ رمز الغرفة",
+  "gameLinkCopied": "تم نسخ رابط الدعوة",
+  "gameWaitingSeat": "بانتظار لاعب…",
+  "gameHostBadge": "المضيف",
+  "gameStart": "بدء المباراة",
+  "gameEnterTable": "دخول المباراة",
+  "gameStartNeedPlayers": "يلزم {min} لاعبين على الأقل للبدء.",
+  "gameTableNotReady": "طاولة هذه اللعبة غير متاحة في هذا الإصدار بعد. الغرف والدعوات تعمل بالفعل.",
+  "gameLeaveRoom": "مغادرة الغرفة",
+  "gameRoomClosed": "هذه الغرفة مغلقة.",
+  "gameNoProfile": "ملفك الشخصي لم يكتمل تحميله. حاول بعد لحظات.",
+  "gameErrNotFound": "لم يتم العثور على الغرفة. تحقق من الرمز.",
+  "gameErrFull": "الغرفة ممتلئة.",
+  "gameErrStarted": "بدأت المباراة بالفعل.",
+  "gameErrExpired": "انتهت صلاحية هذه الغرفة.",
+  "gameErrNotAllowed": "غير مسموح لك بدخول هذه الغرفة.",
+  "gameErrInvalidCode": "هذا الرمز غير صالح.",
+  "gameErrFailed": "حدث خطأ. حاول مرة أخرى.",
   "searchHint": "بحث...",
   "cancel": "إلغاء",
   "save": "حفظ",
@@ -383,7 +431,6 @@
   "groupsUnpinned": "تم إلغاء تثبيت المجموعة.",
   "groupsHideOptions": "إخفاء الخيارات",
   "groupsShowOptions": "إظهار الخيارات",
-  "gamesComingSoon": "ستتوفر في التحديث الجديد",
   "profileTitle": "الملف الشخصي",
   "profileUnavailable": "هذا الحساب غير متاح.",
   "profileDefaultName": "مستخدم",
@@ -406,5 +453,69 @@
   "chatUnpinned": "تم إلغاء تثبيت المحادثة.",
   "recentChatsTitle": "المحادثات الأخيرة",
   "chatPinAction": "تثبيت المحادثة",
-  "chatUnpinAction": "إلغاء تثبيت المحادثة"
+  "chatUnpinAction": "إلغاء تثبيت المحادثة",
+  "unoErrNotYourTurn": "ليس دورك الآن",
+  "unoErrIllegalMove": "لا يمكن لعب هذه الورقة الآن",
+  "unoErrAlreadyDrew": "سحبت ورقة بالفعل",
+  "unoErrChooseColor": "اختر اللون أولاً",
+  "unoErrCannotStart": "لا يمكن بدء المباراة قبل اكتمال اللاعبين",
+  "unoErrNotRoomPlayer": "أنت لست عضواً في هذه الغرفة",
+  "unoErrMustPlayDrawn": "بعد السحب يمكنك لعب الورقة التي سحبتها فقط أو تمرير الدور",
+  "unoErrGeneric": "تعذر تنفيذ الحركة. تحقق من اتصالك وحاول مجدداً.",
+  "unoChooseColor": "اختر اللون",
+  "unoConnecting": "جارٍ الاتصال بالغرفة...",
+  "unoWaitingHost": "بانتظار المضيف لبدء المباراة",
+  "unoRoomLabel": "الغرفة {code}",
+  "unoPlayerFallback": "لاعب",
+  "unoOtherPlayerCards": "{name} · {count} ورقة",
+  "unoMatchFinished": "انتهت المباراة",
+  "unoYourTurnNow": "دورك الآن",
+  "unoWaitingOtherTurn": "بانتظار دور اللاعب الآخر",
+  "unoCurrentColor": "اللون الحالي",
+  "unoHandCount": "أوراقك: {count}",
+  "unoYourTurn": "دورك",
+  "unoNotYourTurn": "ليس دورك",
+  "unoDrawCard": "اسحب ورقة",
+  "unoPassTurn": "تمرير الدور",
+  "unoWinnerLabel": "الفائز: {uid}",
+  "@unoRoomLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@unoOtherPlayerCards": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoHandCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoWinnerLabel": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "unoCardSkip": "منع",
+  "unoCardReverse": "عكس",
+  "unoCardWild": "تغيير",
+  "unoCardWild4": "تغيير +4",
+  "friendsPinned": "تم تثبيت المحادثة",
+  "friendsUnpinned": "تم إلغاء تثبيت المحادثة",
+  "profileAvatarSaveFailed": "تعذر حفظ الصورة الرمزية",
+  "profileAvatarUpdated": "تم تحديث الصورة الرمزية",
+  "profileUploadPhoto": "رفع صورة"
 }

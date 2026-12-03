@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:self_host_group_chat_app/features/data/remote/models/group_model.dart';
@@ -23,29 +25,26 @@ class FirebaseRemoteDataSourceImpl implements FirebaseRemoteDataSource {
   Future<void> getCreateCurrentUser(UserEntity user) async {
     final userCollection = fireStore.collection("users");
     final uid = await getCurrentUId();
-    userCollection.doc(uid).get().then((userDoc) {
-      final newUser = UserModel(
-        name: user.name,
-        uid: uid,
-        phoneNumber: user.phoneNumber,
-        email: user.email,
-        profileUrl: user.profileUrl,
-        isOnline: user.isOnline,
-        status: user.status,
-        dob: user.dob,
-        gender: user.gender,
-      ).toDocument();
-      if (!userDoc.exists) {
-        userCollection.doc(uid).set(newUser);
-        return;
-      } else {
-        userCollection.doc(uid).update(newUser);
-        print("user already exist");
-        return;
-      }
-    }).catchError((error) {
-      print(error);
-    });
+    final userRef = userCollection.doc(uid);
+    final existing = await userRef.get();
+
+    // Only assign a random avatar once, when creating a new profile. Existing
+    // users keep their saved avatar and profile fields across app launches.
+    if (existing.exists) return;
+
+    final newUser = UserModel(
+      name: user.name,
+      uid: uid,
+      phoneNumber: user.phoneNumber,
+      email: user.email,
+      profileUrl: user.profileUrl,
+      isOnline: user.isOnline,
+      status: user.status,
+      dob: user.dob,
+      gender: user.gender,
+      avatarIndex: Random().nextInt(12) + 1,
+    ).toDocument();
+    await userRef.set(newUser);
   }
 
   @override
@@ -418,8 +417,18 @@ class FirebaseRemoteDataSourceImpl implements FirebaseRemoteDataSource {
     print(user.name);
     final userCollection = fireStore.collection("users");
 
-    if (user.profileUrl != null && user.profileUrl != "")
+    // A local-avatar selection explicitly clears a previous uploaded photo.
+    if (user.avatarIndex != null) {
       userInformation['profileUrl'] = user.profileUrl;
+      final avatarIndex = user.avatarIndex;
+      if (avatarIndex != null && avatarIndex >= 1 && avatarIndex <= 12) {
+        userInformation['avatarIndex'] = avatarIndex;
+      }
+    } else if (user.profileUrl != "") {
+      userInformation['profileUrl'] = user.profileUrl;
+      // A newly uploaded photo replaces a previously selected bundled avatar.
+      userInformation['avatarIndex'] = FieldValue.delete();
+    }
     if (user.status != null && user.status != "")
       userInformation['status'] = user.status;
     if (user.phoneNumber != null && user.phoneNumber != "")

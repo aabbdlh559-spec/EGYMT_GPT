@@ -1,6 +1,54 @@
 {
   "@@locale": "en",
   "appName": "EGYMT",
+  "gamesNone": "No games available yet",
+  "gamesHubSubtitle": "Play with friends in real time",
+  "gameUnoTitle": "UNO",
+  "gameUnoDescription": "Match colors and numbers. The first player to empty their hand wins.",
+  "gamePlayNow": "Play now",
+  "gameCreateRoom": "Create room",
+  "gameCreateRoomHint": "Public, or private with a code",
+  "gameJoinRoom": "Join a room",
+  "gameJoinRoomHint": "Enter a room code or an invite link",
+  "gameOpenRooms": "Open rooms",
+  "gameOpenRoomsHint": "Rooms waiting for players right now",
+  "gameOpenRoomsError": "Could not load the rooms. Try again in a moment.",
+  "gameNoOpenRooms": "No open rooms right now. Create one!",
+  "gameOpenRoomHostedBy": "Hosted by {name}",
+  "gameVisibilityPublic": "Public",
+  "gameVisibilityPrivate": "Private",
+  "gameVisibilityPublicHint": "Listed in open rooms for everyone.",
+  "gameVisibilityPrivateHint": "Hidden from the list. Only people with the code or link can enter.",
+  "gameMaxPlayers": "Number of players",
+  "gameCreateConfirm": "Create",
+  "gameRoomCodeHint": "Room code or link",
+  "gameRoomCodeLabel": "Room code",
+  "gameJoinConfirm": "Join",
+  "gameRoomStatusWaiting": "Waiting for players",
+  "gameRoomStatusPlaying": "Match in progress",
+  "gameRoomStatusFinished": "Match finished",
+  "gameRoomStatusClosed": "Room closed",
+  "gameRoomPlayers": "{count} of {max} players",
+  "gameCopyCode": "Copy code",
+  "gameCopyLink": "Copy link",
+  "gameCodeCopied": "Room code copied",
+  "gameLinkCopied": "Invite link copied",
+  "gameWaitingSeat": "Waiting for a player…",
+  "gameHostBadge": "Host",
+  "gameStart": "Start match",
+  "gameEnterTable": "Enter the match",
+  "gameStartNeedPlayers": "At least {min} players are needed to start.",
+  "gameTableNotReady": "This game's table is not available in this version yet. Rooms and invites already work.",
+  "gameLeaveRoom": "Leave room",
+  "gameRoomClosed": "This room is closed.",
+  "gameNoProfile": "Your profile is still loading. Try again in a moment.",
+  "gameErrNotFound": "Room not found. Check the code.",
+  "gameErrFull": "The room is full.",
+  "gameErrStarted": "The match has already started.",
+  "gameErrExpired": "This room has expired.",
+  "gameErrNotAllowed": "You are not allowed to enter this room.",
+  "gameErrInvalidCode": "That code is not valid.",
+  "gameErrFailed": "Something went wrong. Try again.",
   "searchHint": "Search...",
   "cancel": "Cancel",
   "save": "Save",
@@ -484,7 +532,6 @@
   "groupsUnpinned": "Group unpinned.",
   "groupsHideOptions": "Hide options",
   "groupsShowOptions": "Show options",
-  "gamesComingSoon": "Coming in the next update",
   "profileTitle": "Profile",
   "profileUnavailable": "This account is unavailable.",
   "profileDefaultName": "User",
@@ -507,5 +554,93 @@
   "chatUnpinned": "Chat unpinned.",
   "recentChatsTitle": "Recent chats",
   "chatPinAction": "Pin chat",
-  "chatUnpinAction": "Unpin chat"
+  "chatUnpinAction": "Unpin chat",
+  "@gameOpenRoomHostedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@gameRoomPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@gameStartNeedPlayers": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "unoErrNotYourTurn": "It is not your turn.",
+  "unoErrIllegalMove": "That card cannot be played now.",
+  "unoErrAlreadyDrew": "You have already drawn a card.",
+  "unoErrChooseColor": "Choose a color first.",
+  "unoErrCannotStart": "The match cannot start until enough players have joined.",
+  "unoErrNotRoomPlayer": "You are not a member of this room.",
+  "unoErrMustPlayDrawn": "After drawing, you may play only the card you just drew or pass your turn.",
+  "unoErrGeneric": "The move failed. Check your connection and try again.",
+  "unoChooseColor": "Choose a color",
+  "unoConnecting": "Connecting to the room...",
+  "unoWaitingHost": "Waiting for the host to start the match",
+  "unoRoomLabel": "Room {code}",
+  "unoPlayerFallback": "Player",
+  "unoOtherPlayerCards": "{name} · {count} cards",
+  "unoMatchFinished": "Match finished",
+  "unoYourTurnNow": "Your turn",
+  "unoWaitingOtherTurn": "Waiting for the next player's turn",
+  "unoCurrentColor": "Current color",
+  "unoHandCount": "Your cards: {count}",
+  "unoYourTurn": "Your turn",
+  "unoNotYourTurn": "Not your turn",
+  "unoDrawCard": "Draw card",
+  "unoPassTurn": "Pass turn",
+  "unoWinnerLabel": "Winner: {uid}",
+  "@unoRoomLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@unoOtherPlayerCards": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoHandCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoWinnerLabel": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "unoCardSkip": "Skip",
+  "unoCardReverse": "Reverse",
+  "unoCardWild": "Wild",
+  "unoCardWild4": "Wild +4",
+  "friendsPinned": "Chat pinned",
+  "friendsUnpinned": "Chat unpinned",
+  "profileAvatarSaveFailed": "Could not save avatar",
+  "profileAvatarUpdated": "Avatar updated",
+  "profileUploadPhoto": "Upload photo"
 }
