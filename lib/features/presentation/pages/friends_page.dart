@@ -160,7 +160,7 @@ class _FriendsPageState extends State<FriendsPage> {
       backgroundColor: egBlack,
       body: Column(
         children: [
-          RecentDirectChatsSection(uid: widget.uid),
+          if (widget.service == null) RecentDirectChatsSection(uid: widget.uid),
           Expanded(
             child: StreamBuilder<List<UserEntity>>(
         stream: _requests,
