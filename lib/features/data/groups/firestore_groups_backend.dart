@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:self_host_group_chat_app/features/data/common/stream_utils.dart';
 import 'package:self_host_group_chat_app/features/data/groups/groups_backend.dart';
@@ -314,8 +315,78 @@ class FirestoreGroupsBackend implements GroupsBackend {
     });
   }
 
+  /// Deletes the group from the client using owner-only Firestore rules.
+  ///
+  /// This deliberately avoids requiring a paid Cloud Functions deployment.
+  /// Each stage is safe to retry: the parent group document is deleted last,
+  /// so a partial failure leaves enough metadata for the owner to retry.
+  Future<void> _deleteDocuments(
+    Iterable<DocumentReference<Map<String, dynamic>>> references,
+  ) async {
+    final refs = references.toList(growable: false);
+    for (var offset = 0; offset < refs.length; offset += 400) {
+      final batch = db.batch();
+      final end = (offset + 400 < refs.length) ? offset + 400 : refs.length;
+      for (final ref in refs.sublist(offset, end)) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
+  }
+
   @override
   Future<void> deleteGroup(String groupId) async {
-    await _fn.httpsCallable('deleteGroup').call(<String, dynamic>{'groupId': groupId});
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      throw StateError('يجب تسجيل الدخول قبل حذف المجموعة.');
+    }
+
+    final groupRef = _groups.doc(groupId);
+    final groupSnapshot = await groupRef.get();
+    if (!groupSnapshot.exists) return;
+
+    if (groupSnapshot.data()?['uid'] != uid) {
+      throw StateError('حذف المجموعة متاح لمالك المجموعة فقط.');
+    }
+
+    final channelRef = db.collection('groupChatChannel').doc(groupId);
+
+    // Remove invites while the owner and group metadata are still present.
+    final inviteSnapshot = await db
+        .collection('groupInvites')
+        .where('groupId', isEqualTo: groupId)
+        .get();
+    await _deleteDocuments(inviteSnapshot.docs.map((doc) => doc.reference));
+
+    // Remove the current user's hidden reference. Other users' private
+    // references are intentionally not writable by this client.
+    final ownHiddenRef = _hidden(uid).doc(groupId);
+    if ((await ownHiddenRef.get()).exists) {
+      await ownHiddenRef.delete();
+    }
+
+    final channel = channelRef;
+    final activity = await channel.collection('activity').get();
+    await _deleteDocuments(activity.docs.map((doc) => doc.reference));
+
+    final requests = await channel.collection('joinRequests').get();
+    await _deleteDocuments(requests.docs.map((doc) => doc.reference));
+
+    // Reactions are nested under messages and must be deleted before messages.
+    final messages = await channel.collection('messages').get();
+    for (final message in messages.docs) {
+      final reactions = await message.reference.collection('reactions').get();
+      await _deleteDocuments(reactions.docs.map((doc) => doc.reference));
+    }
+    await _deleteDocuments(messages.docs.map((doc) => doc.reference));
+
+    // Delete memberships last among child collections so owner checks remain
+    // available throughout cleanup. The rules also allow owner retries if a
+    // previous attempt stopped after removing some members.
+    final members = await channel.collection('members').get();
+    await _deleteDocuments(members.docs.map((doc) => doc.reference));
+
+    await channelRef.delete();
+    await groupRef.delete();
   }
 }
