@@ -496,5 +496,6 @@
   "profileUnblockMessages": "Unblock messages",
   "profileBlockMessages": "Block messages",
   "profileBlockUpdateFailed": "Could not update block settings.",
-  "profileBlockDescription": "Blocking prevents private messages. Their messages may still appear in shared groups."
+  "profileBlockDescription": "Blocking prevents private messages. Their messages may still appear in shared groups.",
+  "publicProfileLoadFailed": "Could not load this profile. Check your connection."
 }
