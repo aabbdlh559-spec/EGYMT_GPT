@@ -251,7 +251,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     OutlinedButton.icon(
                       onPressed: _uploadingImage ? null : _pickImage,
                       icon: Icon(Icons.camera_alt_outlined, size: 18),
-                      label: Text(_uploadingImage ? l10n.profileUploadingPhoto : l10n.profilePhotoUploaded),
+                      label: Text(_uploadingImage ? l10n.profileUploadingPhoto : l10n.profileUploadPhoto),
                     ),
                   ],
                 ),
