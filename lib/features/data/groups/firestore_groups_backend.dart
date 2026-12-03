@@ -375,6 +375,12 @@ class FirestoreGroupsBackend implements GroupsBackend {
       throw StateError('Only the group owner can delete this group.');
     }
 
+    // Freeze new joins, posts, reactions and invites before cleaning children.
+    // Keep this marker if a batch fails so the owner can safely retry deletion.
+    if (groupSnapshot.data()?['deleting'] != true) {
+      await groupRef.update({'deleting': true});
+    }
+
     final channelRef = db.collection('groupChatChannel').doc(groupId);
 
     // Remove invites while the owner and group metadata are still present.
