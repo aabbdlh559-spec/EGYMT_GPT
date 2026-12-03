@@ -1,4 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +21,15 @@ import 'on_generate_route.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+
+  // UNO multiplayer uses Firebase ID tokens for Supabase authorization.
+  // No Supabase service-role secret is shipped in the mobile application.
+  await Supabase.initialize(
+    url: 'https://kdhrrxqfcjriupfzfidc.supabase.co',
+    publishableKey: 'sb_publishable_pWdRlsbGW7SbS2F8HwHtiw_aROH8NrN',
+    debug: false,
+    accessToken: () async => FirebaseAuth.instance.currentUser?.getIdToken(),
+  );
   // Keep Firestore's local disk cache enabled so previously fetched data can
   // be read while offline and pending writes can sync after reconnection.
   FirebaseFirestore.instance.settings = Settings(persistenceEnabled: true);
