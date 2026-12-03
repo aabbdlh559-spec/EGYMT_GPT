@@ -132,6 +132,15 @@ void main() {
     expect(source.indexOf('await channelRef.delete()'), lessThan(source.indexOf('await groupRef.delete()')));
   });
 
+  test('owned approval-group query has its composite Firestore index', () {
+    final indexes = File('firestore.indexes.json').readAsStringSync();
+    expect(indexes, contains('"collectionGroup": "groups"'));
+    expect(indexes, contains('"fieldPath": "uid"'));
+    expect(indexes, contains('"fieldPath": "joinMode"'));
+    final firebase = File('firebase.json').readAsStringSync();
+    expect(firebase, contains('"indexes": "firestore.indexes.json"'));
+  });
+
   test('trusted group operation functions remain available as optional fallbacks', () {
     final functions = File('functions/index.js').readAsStringSync();
     expect(functions, contains('exports.deleteGroup'));
