@@ -15,7 +15,7 @@ GameIdentity? gameIdentityOf(BuildContext context, String uid) {
           return GameIdentity(
             uid: uid,
             name: user.name,
-            avatarIndex: user.avatarIndex,
+            avatarIndex: null,
             profileUrl: user.profileUrl,
             publicId: user.publicId,
           );
