@@ -13,7 +13,7 @@ on:
       - "firestore.rules"
       - ".github/workflows/build-apk.yml"
   push:
-    branches: [main]
+    branches: [main, fix/group-join-delete-free-tier]
     paths:
       - "lib/**"
       - "assets/**"
@@ -54,8 +54,10 @@ jobs:
         run: flutter pub get
 
       - name: Run Flutter tests
-        continue-on-error: true
         run: flutter test
+
+      - name: Analyze Flutter code
+        run: flutter analyze
 
       - name: Build arm64 debug APK
         run: flutter build apk --debug --target-platform android-arm64
