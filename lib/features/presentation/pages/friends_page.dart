@@ -33,8 +33,8 @@ class _FriendsPageState extends State<FriendsPage> {
   late final Stream<List<UserEntity>> _friends;
   late final Stream<List<UserEntity>> _requests;
   late final Stream<Map<String, PresenceData>> _presence;
-  late final Stream<QuerySnapshot<Map<String, dynamic>>> _directChats;
-  late final Stream<DocumentSnapshot<Map<String, dynamic>>> _myProfile;
+  late final Stream<QuerySnapshot<Map<String, dynamic>>>? _directChats;
+  late final Stream<DocumentSnapshot<Map<String, dynamic>>>? _myProfile;
   final Map<String, Future<UserEntity?>> _profileCache = {};
 
   @override
@@ -45,10 +45,14 @@ class _FriendsPageState extends State<FriendsPage> {
     _service = widget.service ?? FriendService(FirestoreFriendsBackend(FirebaseFirestore.instance));
     _friends = _service.watchFriends(widget.uid);
     _requests = _service.watchIncomingSenders(widget.uid);
-    _presence = ProposedRulesFeatures.presence ? PresenceRepository().watchAll() : Stream.value(const {});
-    _directChats = FirebaseFirestore.instance.collection('directChats')
-        .where('members', arrayContains: widget.uid).snapshots();
-    _myProfile = FirebaseFirestore.instance.collection('users').doc(widget.uid).snapshots();
+    _presence = widget.service != null || !ProposedRulesFeatures.presence
+        ? Stream.value(const {})
+        : PresenceRepository().watchAll();
+    if (widget.service == null) {
+      _directChats = FirebaseFirestore.instance.collection('directChats')
+          .where('members', arrayContains: widget.uid).snapshots();
+      _myProfile = FirebaseFirestore.instance.collection('users').doc(widget.uid).snapshots();
+    }
   }
 
   @override
@@ -166,10 +170,69 @@ class _FriendsPageState extends State<FriendsPage> {
     )));
   }
 
+  Widget _buildInjectedFriendsView(AppLocalizations l10n, String query) {
+    return Scaffold(
+      backgroundColor: egBlack,
+      floatingActionButton: FloatingActionButton(
+        tooltip: l10n.friendsFindAction,
+        onPressed: () => push(context: context, widget: FindFriendsPage(uid: widget.uid, service: _service)),
+        child: Icon(Icons.person_add_alt_1),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      body: Column(
+        children: [
+          _searchBar(),
+          if (!ProposedRulesFeatures.directChat)
+            Padding(
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Text(l10n.usersChatUnavailable, style: TextStyle(color: egMuted, fontSize: 12)),
+            ),
+          Expanded(
+            child: StreamBuilder<List<UserEntity>>(
+              stream: _requests,
+              builder: (context, requestSnap) {
+                final senders = requestSnap.data ?? <UserEntity>[];
+                return StreamBuilder<List<UserEntity>>(
+                  stream: _friends,
+                  builder: (context, friendSnap) {
+                    if (friendSnap.hasError) return loadErrorView(l10n.friendsLoadFailed);
+                    if (!friendSnap.hasData) return EgymtLoading();
+                    final friends = FriendLists.filter(friendSnap.data!, query);
+                    return StreamBuilder<Map<String, PresenceData>>(
+                      stream: _presence,
+                      builder: (context, presenceSnap) {
+                        if (friends.isEmpty && senders.isEmpty) {
+                          return EgymtEmptyState(
+                            icon: query.trim().isEmpty ? Icons.people_outline : Icons.search_off,
+                            message: query.trim().isEmpty ? l10n.friendsEmpty : l10n.friendsEmptySearch,
+                          );
+                        }
+                        return ListView(
+                          padding: EdgeInsets.only(bottom: 90),
+                          children: [
+                            _requestsCard(senders),
+                            for (final friend in friends)
+                              _chatTile(friend, const <String, dynamic>{}, <String>{},
+                                  presenceSnap.data, isFriend: true),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final query = _searchText;
+    if (widget.service != null) return _buildInjectedFriendsView(l10n, query);
     return Scaffold(
       backgroundColor: egBlack,
       floatingActionButton: FloatingActionButton(
@@ -180,6 +243,11 @@ class _FriendsPageState extends State<FriendsPage> {
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: Column(children: [
         _searchBar(),
+        if (!ProposedRulesFeatures.directChat)
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Text(l10n.usersChatUnavailable, style: TextStyle(color: egMuted, fontSize: 12)),
+          ),
         Expanded(child: StreamBuilder<List<UserEntity>>(
           stream: _requests,
           builder: (context, requestSnap) {
@@ -191,12 +259,12 @@ class _FriendsPageState extends State<FriendsPage> {
                 if (!friendSnap.hasData) return EgymtLoading();
                 
                 return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                  stream: _directChats,
+                  stream: _directChats!,
                   builder: (context, chatsSnap) {
                     if (chatsSnap.hasError) return loadErrorView(l10n.friendsLoadFailed);
                     final chatDocs = chatsSnap.data?.docs ?? [];
                     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                      stream: _myProfile,
+                      stream: _myProfile!,
                       builder: (context, profileSnap) {
                         final rawPins = profileSnap.data?.data()?['pinnedChatUids'];
                         final pinned = rawPins is List ? rawPins.whereType<String>().toSet() : <String>{};
@@ -291,7 +359,7 @@ class _FriendsPageState extends State<FriendsPage> {
         style: TextStyle(color: egText, fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
         style: TextStyle(color: egMuted)),
-      onTap: () => _openChat(user),
+      onTap: ProposedRulesFeatures.directChat ? () => _openChat(user) : null,
       trailing: PopupMenuButton<String>(
         onSelected: (value) {
           if (value == 'pin' || value == 'unpin') _togglePin(user.uid, value == 'unpin');
