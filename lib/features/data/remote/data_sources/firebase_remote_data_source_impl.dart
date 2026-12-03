@@ -418,11 +418,17 @@ class FirebaseRemoteDataSourceImpl implements FirebaseRemoteDataSource {
     final userCollection = fireStore.collection("users");
 
     // A local-avatar selection explicitly clears a previous uploaded photo.
-    if (user.avatarIndex != null || user.profileUrl != "")
+    if (user.avatarIndex != null) {
       userInformation['profileUrl'] = user.profileUrl;
-    final avatarIndex = user.avatarIndex;
-    if (avatarIndex != null && avatarIndex >= 1 && avatarIndex <= 12)
-      userInformation['avatarIndex'] = avatarIndex;
+      final avatarIndex = user.avatarIndex;
+      if (avatarIndex >= 1 && avatarIndex <= 12) {
+        userInformation['avatarIndex'] = avatarIndex;
+      }
+    } else if (user.profileUrl != "") {
+      userInformation['profileUrl'] = user.profileUrl;
+      // A newly uploaded photo replaces a previously selected bundled avatar.
+      userInformation['avatarIndex'] = FieldValue.delete();
+    }
     if (user.status != null && user.status != "")
       userInformation['status'] = user.status;
     if (user.phoneNumber != null && user.phoneNumber != "")
