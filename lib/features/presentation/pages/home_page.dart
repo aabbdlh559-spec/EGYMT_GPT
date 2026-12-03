@@ -45,7 +45,6 @@ class _HomePageState extends State<HomePage> {
   bool _isSearch = false;
 
   Widget _messageNotificationsButton() {
-    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _messageChats,
       builder: (context, snapshot) {
@@ -60,7 +59,7 @@ class _HomePageState extends State<HomePage> {
           }).length;
         }
         return IconButton(
-          tooltip: isArabic ? 'الإشعارات' : 'Notifications',
+          tooltip: AppLocalizations.of(context)!.notificationsTitle,
           onPressed: () => push(
             context: context,
             widget: MessageNotificationsPage(uid: widget.uid),
@@ -95,7 +94,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _gamesComingSoonPage() {
-    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
     return Center(
       child: Padding(
         padding: EdgeInsets.all(28),
@@ -107,12 +105,12 @@ class _HomePageState extends State<HomePage> {
               Icon(Icons.sports_esports_outlined, size: 56, color: egOrange),
               SizedBox(height: 18),
               Text(
-                isArabic ? 'الألعاب' : 'Games',
+                AppLocalizations.of(context)!.categoryGames,
                 style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
               ),
               SizedBox(height: 12),
               Text(
-                isArabic ? 'ستتوفر في التحديث الجديد' : 'Coming in the next update',
+                AppLocalizations.of(context)!.gamesComingSoon,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: egMuted, fontSize: 15, height: 1.5),
               ),
@@ -200,7 +198,7 @@ class _HomePageState extends State<HomePage> {
                 labels: [
                   AppLocalizations.of(context)!.groupsTab,
                   AppLocalizations.of(context)!.friendsTab,
-                  context.watch<LocaleCubit>().state.languageCode == 'ar' ? 'الألعاب' : 'Games',
+                  AppLocalizations.of(context)!.categoryGames,
                 ],
                 tabClickListener: (index) {
                   setState(() {
