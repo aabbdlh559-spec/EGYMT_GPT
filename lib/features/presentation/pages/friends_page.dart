@@ -170,7 +170,8 @@ class _FriendsPageState extends State<FriendsPage> {
     )));
   }
 
-  Widget _buildInjectedFriendsView(AppLocalizations l10n, String query) {
+  Widget _buildInjectedFriendsView(String query) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: egBlack,
       floatingActionButton: FloatingActionButton(
@@ -232,7 +233,7 @@ class _FriendsPageState extends State<FriendsPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final query = _searchText;
-    if (widget.service != null) return _buildInjectedFriendsView(l10n, query);
+    if (widget.service != null) return _buildInjectedFriendsView(query);
     return Scaffold(
       backgroundColor: egBlack,
       floatingActionButton: FloatingActionButton(
