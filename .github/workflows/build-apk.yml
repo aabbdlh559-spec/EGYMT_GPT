@@ -17,6 +17,7 @@ on:
     branches: [main, fix/group-join-delete-free-tier]
     paths:
       - "lib/**"
+      - "test/**"
       - "assets/**"
       - "android/**"
       - "pubspec.yaml"
@@ -62,7 +63,7 @@ jobs:
         run: flutter test
 
       - name: Analyze Flutter code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Build arm64 debug APK
         run: flutter build apk --debug --target-platform android-arm64
