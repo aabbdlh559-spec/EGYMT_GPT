@@ -69,9 +69,9 @@ class SingleItemGroupWidget extends StatelessWidget {
                   if (onPin != null)
                     PopupMenuItem(
                       value: isPinned ? 'unpin' : 'pin',
-                      child: Text(Localizations.localeOf(context).languageCode == 'ar'
-                          ? (isPinned ? 'إلغاء تثبيت المجموعة' : 'تثبيت المجموعة')
-                          : (isPinned ? 'Unpin group' : 'Pin group')),
+                      child: Text(
+                        isPinned ? context.l10n.groupsUnpinned : context.l10n.groupsPinned,
+                      ),
                     ),
                   if (onLeave != null)
                     PopupMenuItem(value: 'leave', child: Text(context.l10n.groupLeaveAction)),

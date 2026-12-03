@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:self_host_group_chat_app/features/data/common/stream_utils.dart';
 import 'package:self_host_group_chat_app/features/data/groups/groups_backend.dart';
@@ -165,17 +166,33 @@ class FirestoreGroupsBackend implements GroupsBackend {
   @override
   Future<void> sendJoinRequest(String groupId, String uid) async {
     final ref = _request(groupId, uid);
-    final existing = await ref.get();
-    if (existing.exists && existing.data()?['status'] == 'rejected') {
-      // The rules allow re-sending only after a rejection, with a fresh timestamp.
-      await ref.update({'status': 'pending', 'requestedAt': FieldValue.serverTimestamp()});
-      return;
-    }
-    await ref.set({
-      'uid': uid,
-      'groupId': groupId,
-      'status': 'pending',
-      'requestedAt': FieldValue.serverTimestamp(),
+    // A transaction makes repeated taps and simultaneous submissions
+    // idempotent: an existing pending request is not rewritten as a create.
+    await db.runTransaction((transaction) async {
+      final existing = await transaction.get(ref);
+      if (existing.exists) {
+        switch (existing.data()?['status']) {
+          case 'pending':
+          case 'approved':
+            return;
+          case 'rejected':
+            // A rejected request may be submitted again with a fresh timestamp.
+            transaction.update(ref, {
+              'status': 'pending',
+              'requestedAt': FieldValue.serverTimestamp(),
+            });
+            return;
+          default:
+            throw StateError('This join request cannot be resubmitted.');
+        }
+      }
+
+      transaction.set(ref, {
+        'uid': uid,
+        'groupId': groupId,
+        'status': 'pending',
+        'requestedAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 
@@ -314,8 +331,92 @@ class FirestoreGroupsBackend implements GroupsBackend {
     });
   }
 
+  /// Deletes the group from the client using owner-only Firestore rules.
+  ///
+  /// This deliberately avoids requiring a paid Cloud Functions deployment.
+  /// Each stage is safe to retry: the parent group document is deleted last,
+  /// so a partial failure leaves enough metadata for the owner to retry.
+  Future<void> _deleteDocuments(
+    Iterable<DocumentReference<Map<String, dynamic>>> references,
+  ) async {
+    final refs = references.toList(growable: false);
+    for (var offset = 0; offset < refs.length; offset += 400) {
+      final batch = db.batch();
+      final end = (offset + 400 < refs.length) ? offset + 400 : refs.length;
+      for (final ref in refs.sublist(offset, end)) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
+  }
+
+  Future<void> _deleteQuery(Query<Map<String, dynamic>> query) async {
+    // Re-query the first page after each batch; deleted documents fall out of
+    // the result, so this works without offsets and remains safe to retry.
+    while (true) {
+      final page = await query.limit(400).get();
+      if (page.docs.isEmpty) return;
+      await _deleteDocuments(page.docs.map((doc) => doc.reference));
+    }
+  }
+
   @override
   Future<void> deleteGroup(String groupId) async {
-    await _fn.httpsCallable('deleteGroup').call(<String, dynamic>{'groupId': groupId});
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      throw StateError('Sign in before deleting this group.');
+    }
+
+    final groupRef = _groups.doc(groupId);
+    final groupSnapshot = await groupRef.get();
+    if (!groupSnapshot.exists) return;
+
+    if (groupSnapshot.data()?['uid'] != uid) {
+      throw StateError('Only the group owner can delete this group.');
+    }
+
+    // Freeze new joins, posts, reactions and invites before cleaning children.
+    // Keep this marker if a batch fails so the owner can safely retry deletion.
+    if (groupSnapshot.data()?['deleting'] != true) {
+      await groupRef.update({'deleting': true});
+    }
+
+    final channelRef = db.collection('groupChatChannel').doc(groupId);
+
+    // Remove invites while the owner and group metadata are still present.
+    await _deleteQuery(
+      db.collection('groupInvites').where('groupId', isEqualTo: groupId),
+    );
+
+    // Hidden-group entries are private to each user; the owner can clean
+    // their own reference, while other users' entries remain private.
+    final ownHiddenRef = _hidden(uid).doc(groupId);
+    if ((await ownHiddenRef.get()).exists) {
+      await ownHiddenRef.delete();
+    }
+
+    final channel = channelRef;
+    await _deleteQuery(channel.collection('activity'));
+    await _deleteQuery(channel.collection('joinRequests'));
+
+    // Reactions are nested under messages and must be deleted before messages.
+    // Process messages in bounded pages to avoid loading an entire large chat.
+    final messagesQuery = channel.collection('messages');
+    while (true) {
+      final messages = await messagesQuery.limit(100).get();
+      if (messages.docs.isEmpty) break;
+      for (final message in messages.docs) {
+        await _deleteQuery(message.reference.collection('reactions'));
+      }
+      await _deleteDocuments(messages.docs.map((doc) => doc.reference));
+    }
+
+    // Delete memberships last among child collections so owner checks remain
+    // available throughout cleanup. The rules also allow owner retries if a
+    // previous attempt stopped after removing some members.
+    await _deleteQuery(channel.collection('members'));
+
+    await channelRef.delete();
+    await groupRef.delete();
   }
 }

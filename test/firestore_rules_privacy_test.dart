@@ -60,9 +60,13 @@ void main() {
         expect(block, contains('resource.data.uid == request.auth.uid'));
       });
 
-      test('groups cannot be deleted from the client', () {
+      test('only the owner can delete a group in active rules', () {
         final block = _block(rules, '/groups/{groupId}');
-        expect(block, contains('allow delete: if false'));
+        if (file == 'firestore.rules') {
+          expect(block, contains('allow delete: if isGroupOwner(groupId)'));
+        } else {
+          expect(block, contains('allow delete: if false'));
+        }
       });
 
       test('chat message rules accept only the supported text and media types', () {
@@ -70,10 +74,16 @@ void main() {
         expect(rules, isNot(contains("request.resource.data.type == 'TEXT'")));
       });
 
-      test('private groups are readable only by their members', () {
+      test('private group metadata stays hidden from non-members', () {
         final block = _block(rules, '/groups/{groupId}');
-        expect(block, contains("resource.data.joinMode == 'approval'"));
-        expect(block, contains('isGroupMember(groupId)'));
+        if (file == 'firestore.rules') {
+          expect(block, contains("resource.data.get('joinMode', null) == 'approval'"));
+          expect(block, contains('isGroupMember(groupId)'));
+          expect(block, contains('isGroupOwner(groupId)'));
+        } else {
+          expect(block, contains("resource.data.joinMode == 'approval'"));
+          expect(block, contains('isGroupMember(groupId)'));
+        }
       });
 
       test('everything not listed stays denied', () {
@@ -86,7 +96,52 @@ void main() {
     });
   }
 
-  test('the Cloud Functions needed by leave/transfer/delete exist', () {
+  test('active rules accept legacy groups without missing-field failures', () {
+    final rules = File('firestore.rules').readAsStringSync();
+    expect(rules, contains('function canRequestToJoin(groupId)'));
+    expect(rules, contains("group.get('disabled', false)"));
+    expect(rules, contains("group.get('joinMode', null)"));
+    final requests = _block(rules, '/joinRequests/{requesterId}');
+    expect(requests, contains('canRequestToJoin(groupId)'));
+  });
+
+  test('active rules let only the owner clean group descendants and parents', () {
+    final rules = File('firestore.rules').readAsStringSync();
+    expect(_block(rules, '/groups/{groupId}'), contains('allow delete: if isGroupOwner(groupId)'));
+    expect(_block(rules, '/groupChatChannel/{groupId}'), contains('allow delete: if isGroupOwner(groupId)'));
+    expect(_block(rules, '/members/{memberId}'), contains('allow delete: if isGroupOwner(groupId)'));
+    expect(_block(rules, '/activity/{activityId}'), contains('allow delete: if isGroupModerator(groupId) || isGroupOwner(groupId)'));
+    expect(_block(rules, '/joinRequests/{requesterId}'), contains('isGroupOwner(groupId)'));
+    expect(_block(rules, '/messages/{messageId}'), contains('allow read: if isGroupOwner(groupId)'));
+    expect(_block(rules, '/groupInvites/{code}'), contains('allow delete: if isGroupOwner(resource.data.groupId)'));
+    expect(rules, contains('function groupIsDeleting(groupId)'));
+    expect(_block(rules, '/messages/{messageId}'), contains('!groupIsDeleting(groupId)'));
+    expect(_block(rules, '/joinRequests/{requesterId}'), contains('!groupIsDeleting(groupId)'));
+    expect(_block(rules, '/hiddenGroups/{groupId}'), contains('allow delete: if signedIn() && request.auth.uid == userId'));
+  });
+
+  test('app deletion is paginated, owner checked, and removes parents last', () {
+    final source = File('lib/features/data/groups/firestore_groups_backend.dart').readAsStringSync();
+    expect(source, contains('FirebaseAuth.instance.currentUser?.uid'));
+    expect(source, contains("groupSnapshot.data()?['deleting'] != true"));
+    expect(source, contains("groupRef.update({'deleting': true})"));
+    expect(source, contains('query.limit(400).get()'));
+    expect(source, contains('messagesQuery.limit(100).get()'));
+    expect(source, contains('_hidden(uid).doc(groupId)'));
+    expect(source, isNot(contains("httpsCallable('deleteGroup')")));
+    expect(source.indexOf('await channelRef.delete()'), lessThan(source.indexOf('await groupRef.delete()')));
+  });
+
+  test('owned approval-group query has its composite Firestore index', () {
+    final indexes = File('firestore.indexes.json').readAsStringSync();
+    expect(indexes, contains('"collectionGroup": "groups"'));
+    expect(indexes, contains('"fieldPath": "uid"'));
+    expect(indexes, contains('"fieldPath": "joinMode"'));
+    final firebase = File('firebase.json').readAsStringSync();
+    expect(firebase, contains('"indexes": "firestore.indexes.json"'));
+  });
+
+  test('trusted group operation functions remain available as optional fallbacks', () {
     final functions = File('functions/index.js').readAsStringSync();
     expect(functions, contains('exports.deleteGroup'));
     expect(functions, contains('exports.transferOwnership'));

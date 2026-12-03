@@ -12,8 +12,8 @@ class GroupCapabilities {
   static const bool groupEdit = false;
   static const bool messageEdit = false;
   static const bool messageDelete = false;
-  // Leaving uses the member's own delete (allowed for non-owners by the rules) and
-  // the transferOwnership Cloud Function for owners. Deleting uses deleteGroup.
+  // Leaving uses the member's own delete. Owner deletion uses retryable
+  // Firestore batches; only ownership transfer still needs a trusted function.
   static const bool leaveGroup = true;
   static const bool deleteGroup = true;
   static const bool activityLog = false;

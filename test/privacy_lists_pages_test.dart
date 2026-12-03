@@ -79,7 +79,7 @@ void main() {
       await tester.pumpWidget(_app(GroupsPage(uid: 'me', service: service)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Discover groups'));
+      await tester.tap(find.text('Discover groups'));
       await tester.pumpAndSettle();
 
       expect(find.byType(DiscoverGroupsPage), findsOneWidget);
@@ -94,7 +94,7 @@ void main() {
       await tester.pumpWidget(_app(GroupsPage(uid: 'me', service: service)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Groups I manage'));
+      await tester.tap(find.text('Groups I manage'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ManagedGroupsPage), findsOneWidget);

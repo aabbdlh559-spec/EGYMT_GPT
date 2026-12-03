@@ -4,6 +4,7 @@ import 'package:self_host_group_chat_app/features/presentation/pages/direct_chat
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
+import 'package:self_host_group_chat_app/l10n/app_localizations.dart';
 
 /// Public profile opened by tapping a member's avatar/name in a group message.
 class PublicUserProfilePage extends StatelessWidget {
@@ -18,20 +19,20 @@ class PublicUserProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = AppLocalizations.of(context)!;
     final userRef = FirebaseFirestore.instance.collection('users').doc(profileUid);
     final blockedRef = FirebaseFirestore.instance
         .collection('users').doc(currentUid).collection('blocked').doc(profileUid);
 
     return Scaffold(
-      appBar: AppBar(title: Text(arabic ? 'الملف الشخصي' : 'Profile')),
+      appBar: AppBar(title: Text(l10n.profileTitle)),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: userRef.snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return EgymtEmptyState(
               icon: Icons.cloud_off,
-              message: arabic ? 'تعذر تحميل الملف الشخصي' : 'Could not load profile',
+              message: l10n.publicProfileLoadFailed,
             );
           }
           if (!snapshot.hasData) return EgymtLoading();
@@ -39,7 +40,7 @@ class PublicUserProfilePage extends StatelessWidget {
           if (data == null) {
             return EgymtEmptyState(
               icon: Icons.person_off_outlined,
-              message: arabic ? 'هذا الحساب غير متاح' : 'This account is unavailable',
+              message: l10n.profileUnavailable,
             );
           }
 
@@ -48,7 +49,7 @@ class PublicUserProfilePage extends StatelessWidget {
           final status = rawStatus == UserEntity.legacyDefaultStatus ? '' : rawStatus;
           final publicId = (data['publicId'] as String? ?? '').trim();
           final imageUrl = data['profileUrl'] as String?;
-          final displayName = name.isEmpty ? (arabic ? 'مستخدم' : 'User') : name;
+          final displayName = name.isEmpty ? l10n.profileDefaultName : name;
 
           return ListView(
             padding: EdgeInsets.all(20),
@@ -64,7 +65,7 @@ class PublicUserProfilePage extends StatelessWidget {
               if (publicId.isNotEmpty) ...[
                 SizedBox(height: 6),
                 Text(
-                  '${arabic ? 'المعرّف' : 'ID'}: $publicId',
+                  '${l10n.profileIdLabel}: $publicId',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: egMuted, fontSize: 13),
                 ),
@@ -75,13 +76,13 @@ class PublicUserProfilePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      arabic ? 'البايو / الحالة' : 'Bio / Status',
+                      l10n.profileStatusHint,
                       style: TextStyle(color: egMuted, fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(height: 10),
                     Text(
                       status.isEmpty
-                          ? (arabic ? 'لم يكتب حالة بعد' : 'No bio yet')
+                          ? l10n.profileNoBio
                           : status,
                       style: TextStyle(color: egText, fontSize: 15, height: 1.6),
                     ),
@@ -91,16 +92,14 @@ class PublicUserProfilePage extends StatelessWidget {
               if (profileUid != currentUid) ...[
                 SizedBox(height: 16),
                 EgymtButton(
-                  label: arabic ? 'مراسلة' : 'Message',
+                  label: l10n.profileMessageAction,
                   onTap: () async {
                     try {
                       final block = await blockedRef.get();
                       if (block.exists) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(arabic
-                                ? 'أزل الحظر أولًا لتتمكن من مراسلته'
-                                : 'Unblock this user first to message them'),
+                            content: Text(l10n.profileUnblockFirst),
                           ));
                         }
                         return;
@@ -112,7 +111,7 @@ class PublicUserProfilePage extends StatelessWidget {
                       Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) => DirectChatPage(
                           myUid: currentUid,
-                          myName: myName.isEmpty ? (arabic ? 'مستخدم' : 'User') : myName,
+                          myName: myName.isEmpty ? l10n.profileDefaultName : myName,
                           otherUid: profileUid,
                           otherName: displayName,
                         ),
@@ -120,7 +119,7 @@ class PublicUserProfilePage extends StatelessWidget {
                     } catch (_) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(arabic ? 'تعذر فتح المحادثة' : 'Could not open chat'),
+                          content: Text(l10n.profileOpenChatFailed),
                         ));
                       }
                     }
@@ -139,8 +138,8 @@ class PublicUserProfilePage extends StatelessWidget {
                       ),
                       icon: Icon(isBlocked ? Icons.lock_open_outlined : Icons.block),
                       label: Text(isBlocked
-                          ? (arabic ? 'إلغاء حظر الرسائل' : 'Unblock messages')
-                          : (arabic ? 'حظر الرسائل' : 'Block messages')),
+                          ? l10n.profileUnblockMessages
+                          : l10n.profileBlockMessages),
                       onPressed: blockedSnapshot.hasError || !blockedSnapshot.hasData
                           ? null
                           : () async {
@@ -156,9 +155,7 @@ class PublicUserProfilePage extends StatelessWidget {
                               } catch (_) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                    content: Text(arabic
-                                        ? 'تعذر تحديث الحظر'
-                                        : 'Could not update block'),
+                                    content: Text(l10n.profileBlockUpdateFailed),
                                   ));
                                 }
                               }
@@ -168,9 +165,7 @@ class PublicUserProfilePage extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  arabic
-                      ? 'الحظر يمنع الرسائل الخاصة بينكما. وقد تبقى رسائله ظاهرة داخل المجموعات المشتركة.'
-                      : 'Blocking prevents private messages. Their messages may still appear in shared groups.',
+                  l10n.profileBlockDescription,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: egMuted, fontSize: 12, height: 1.5),
                 ),
