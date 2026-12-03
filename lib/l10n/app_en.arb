@@ -479,5 +479,11 @@
   "mediaNotSent": "Message not sent",
   "notificationsTitle": "Notifications",
   "notificationsEmpty": "No new messages",
-  "profilePhotoCropTitle": "Crop profile photo"
+  "profilePhotoCropTitle": "Crop profile photo",
+  "groupsPinned": "Group pinned.",
+  "groupsUnpinned": "Group unpinned.",
+  "groupsHideOptions": "Hide options",
+  "groupsShowOptions": "Show options",
+  "gmDeleteGroupFailed": "Could not delete the group. Check your connection and your owner permissions.",
+  "groupTransferFailed": "Could not transfer ownership. The trusted backend function may not be deployed or enabled for this Firebase project."
 }
