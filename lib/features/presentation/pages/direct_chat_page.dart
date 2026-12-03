@@ -20,6 +20,7 @@ import 'package:self_host_group_chat_app/features/domain/entities/text_messsage_
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/direct_chat/direct_chat_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
+import 'package:self_host_group_chat_app/features/presentation/widgets/user_profile_navigation.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/media_message_content.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
@@ -214,34 +215,53 @@ class _DirectChatViewState extends State<_DirectChatView> {
 
   PreferredSizeWidget _normalAppBar() {
     return AppBar(
-      title: BlocBuilder<DirectChatCubit, DirectChatState>(
-        builder: (context, state) {
-          final typing = state is DirectChatLoaded && state.otherTyping;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(widget.otherName, style: TextStyle(fontSize: 17)),
-              if (typing)
-                Text(context.l10n.dcTyping, style: TextStyle(fontSize: 12, color: egOrange))
-              else
-                StreamBuilder<PresenceData?>(
-                  stream: _presenceStream,
-                  builder: (context, snap) {
-                    if (snap.connectionState == ConnectionState.waiting) {
-                      return SizedBox.shrink();
-                    }
-                    final data = snap.data;
-                    final status = data == null
-                        ? const PresenceStatus(PresenceKind.offline)
-                        : data.statusAt(DateTime.now());
-                    return Text(
-                      presenceText(context, status),
-                      style: TextStyle(fontSize: 12, color: status.isOnline ? egOnline : egMuted),
-                    );
-                  },
+      title: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        stream: FirebaseFirestore.instance.collection('users').doc(widget.otherUid).snapshots(),
+        builder: (context, profileSnap) {
+          final profile = profileSnap.data?.data();
+          final avatarUrl = profile?['profileUrl'] as String?;
+          final avatarIndex = profile?['avatarIndex'] is int ? profile!['avatarIndex'] as int : null;
+          return InkWell(
+            onTap: () => openUserProfile(context: context, profileUid: widget.otherUid, currentUid: widget.myUid),
+            borderRadius: BorderRadius.circular(24),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                EgymtAvatar(imageUrl: avatarUrl, avatarIndex: avatarIndex, cacheKey: widget.otherUid, size: 38),
+                SizedBox(width: 8),
+                Flexible(
+                  child: BlocBuilder<DirectChatCubit, DirectChatState>(
+                    builder: (context, state) {
+                      final typing = state is DirectChatLoaded && state.otherTyping;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(widget.otherName, style: TextStyle(fontSize: 17)),
+                          if (typing)
+                            Text(context.l10n.dcTyping, style: TextStyle(fontSize: 12, color: egOrange))
+                          else
+                            StreamBuilder<PresenceData?>(
+                              stream: _presenceStream,
+                              builder: (context, snap) {
+                                if (snap.connectionState == ConnectionState.waiting) return SizedBox.shrink();
+                                final data = snap.data;
+                                final status = data == null
+                                    ? const PresenceStatus(PresenceKind.offline)
+                                    : data.statusAt(DateTime.now());
+                                return Text(
+                                  presenceText(context, status),
+                                  style: TextStyle(fontSize: 12, color: status.isOnline ? egOnline : egMuted),
+                                );
+                              },
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-            ],
+              ],
+            ),
           );
         },
       ),
