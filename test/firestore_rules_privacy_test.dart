@@ -114,8 +114,7 @@ void main() {
     expect(_block(rules, '/joinRequests/{requesterId}'), contains('isGroupOwner(groupId)'));
     expect(_block(rules, '/messages/{messageId}'), contains('allow read: if isGroupOwner(groupId)'));
     expect(_block(rules, '/groupInvites/{code}'), contains('allow delete: if isGroupOwner(resource.data.groupId)'));
-    expect(_block(rules, '/hiddenGroups/{groupId}'), contains('request.auth.uid == userId || isGroupOwner(groupId)'));
-    expect(rules, contains('match /{path=**}/hiddenGroups/{groupId}'));
+    expect(_block(rules, '/hiddenGroups/{groupId}'), contains('allow delete: if signedIn() && request.auth.uid == userId'));
   });
 
   test('app deletion is paginated, owner checked, and removes parents last', () {
@@ -123,7 +122,7 @@ void main() {
     expect(source, contains('FirebaseAuth.instance.currentUser?.uid'));
     expect(source, contains('query.limit(400).get()'));
     expect(source, contains('messagesQuery.limit(100).get()'));
-    expect(source, contains("collectionGroup('hiddenGroups')"));
+    expect(source, contains('_hidden(uid).doc(groupId)'));
     expect(source, isNot(contains("httpsCallable('deleteGroup')")));
     expect(source.indexOf('await channelRef.delete()'), lessThan(source.indexOf('await groupRef.delete()')));
   });
