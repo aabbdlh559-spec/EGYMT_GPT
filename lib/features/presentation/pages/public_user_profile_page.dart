@@ -32,7 +32,7 @@ class PublicUserProfilePage extends StatelessWidget {
           if (snapshot.hasError) {
             return EgymtEmptyState(
               icon: Icons.cloud_off,
-              message: l10n.profileLoadFailed,
+              message: l10n.publicProfileLoadFailed,
             );
           }
           if (!snapshot.hasData) return EgymtLoading();
