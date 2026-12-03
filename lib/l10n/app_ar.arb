@@ -396,5 +396,10 @@
   "profileBlockMessages": "حظر الرسائل",
   "profileBlockUpdateFailed": "تعذّر تحديث إعدادات الحظر.",
   "profileBlockDescription": "يمنع الحظر الرسائل الخاصة بينكما، وقد تبقى رسائله ظاهرة في المجموعات المشتركة.",
-  "publicProfileLoadFailed": "تعذّر تحميل هذا الملف الشخصي. تحقّق من اتصالك."
+  "publicProfileLoadFailed": "تعذّر تحميل هذا الملف الشخصي. تحقّق من اتصالك.",
+  "appColorsSection": "ألوان التطبيق",
+  "themeBlackOrange": "الأسود والبرتقالي",
+  "themeBlackWhite": "الأسود والأبيض",
+  "themeBlackBlue": "الأسود والأزرق",
+  "themeBlackPink": "الأسود والوردي"
 }
