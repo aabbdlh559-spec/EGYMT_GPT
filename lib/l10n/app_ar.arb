@@ -378,5 +378,11 @@
   "mediaNotSent": "لم يتم إرسال الرسالة",
   "notificationsTitle": "الإشعارات",
   "notificationsEmpty": "لا توجد رسائل جديدة",
-  "profilePhotoCropTitle": "قص صورة البروفايل"
+  "profilePhotoCropTitle": "قص صورة البروفايل",
+  "groupsPinned": "تم تثبيت المجموعة.",
+  "groupsUnpinned": "تم إلغاء تثبيت المجموعة.",
+  "groupsHideOptions": "إخفاء الخيارات",
+  "groupsShowOptions": "إظهار الخيارات",
+  "gmDeleteGroupFailed": "تعذّر حذف المجموعة. تحقّق من الاتصال وأنك مالك المجموعة.",
+  "groupTransferFailed": "تعذّر نقل الملكية. قد لا تكون الوظيفة الخلفية الموثوقة منشورة أو مفعّلة لهذا المشروع."
 }
