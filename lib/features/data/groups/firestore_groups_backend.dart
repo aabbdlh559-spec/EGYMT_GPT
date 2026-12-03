@@ -334,6 +334,16 @@ class FirestoreGroupsBackend implements GroupsBackend {
     }
   }
 
+  Future<void> _deleteQuery(Query<Map<String, dynamic>> query) async {
+    // Re-query the first page after each batch; deleted documents fall out of
+    // the result, so this works without offsets and remains safe to retry.
+    while (true) {
+      final page = await query.limit(400).get();
+      if (page.docs.isEmpty) return;
+      await _deleteDocuments(page.docs.map((doc) => doc.reference));
+    }
+  }
+
   @override
   Future<void> deleteGroup(String groupId) async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -352,11 +362,9 @@ class FirestoreGroupsBackend implements GroupsBackend {
     final channelRef = db.collection('groupChatChannel').doc(groupId);
 
     // Remove invites while the owner and group metadata are still present.
-    final inviteSnapshot = await db
-        .collection('groupInvites')
-        .where('groupId', isEqualTo: groupId)
-        .get();
-    await _deleteDocuments(inviteSnapshot.docs.map((doc) => doc.reference));
+    await _deleteQuery(
+      db.collection('groupInvites').where('groupId', isEqualTo: groupId),
+    );
 
     // Remove the current user's hidden reference. Other users' private
     // references are intentionally not writable by this client.
@@ -366,25 +374,25 @@ class FirestoreGroupsBackend implements GroupsBackend {
     }
 
     final channel = channelRef;
-    final activity = await channel.collection('activity').get();
-    await _deleteDocuments(activity.docs.map((doc) => doc.reference));
-
-    final requests = await channel.collection('joinRequests').get();
-    await _deleteDocuments(requests.docs.map((doc) => doc.reference));
+    await _deleteQuery(channel.collection('activity'));
+    await _deleteQuery(channel.collection('joinRequests'));
 
     // Reactions are nested under messages and must be deleted before messages.
-    final messages = await channel.collection('messages').get();
-    for (final message in messages.docs) {
-      final reactions = await message.reference.collection('reactions').get();
-      await _deleteDocuments(reactions.docs.map((doc) => doc.reference));
+    // Process messages in bounded pages to avoid loading an entire large chat.
+    final messagesQuery = channel.collection('messages');
+    while (true) {
+      final messages = await messagesQuery.limit(100).get();
+      if (messages.docs.isEmpty) break;
+      for (final message in messages.docs) {
+        await _deleteQuery(message.reference.collection('reactions'));
+      }
+      await _deleteDocuments(messages.docs.map((doc) => doc.reference));
     }
-    await _deleteDocuments(messages.docs.map((doc) => doc.reference));
 
     // Delete memberships last among child collections so owner checks remain
     // available throughout cleanup. The rules also allow owner retries if a
     // previous attempt stopped after removing some members.
-    final members = await channel.collection('members').get();
-    await _deleteDocuments(members.docs.map((doc) => doc.reference));
+    await _deleteQuery(channel.collection('members'));
 
     await channelRef.delete();
     await groupRef.delete();
