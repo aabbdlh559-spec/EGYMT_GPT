@@ -76,7 +76,8 @@ abstract class GroupsBackend {
   /// function so the group never ends up with no owner or two owners.
   Future<void> transferOwnership(String groupId, String newOwnerUid, {required bool leave});
 
-  /// Deletes the group and everything under it. Owner only, enforced by the
-  /// trusted backend function.
+  /// Deletes the group and its known Firestore subcollections in retryable
+  /// batches. Firestore security rules enforce owner-only access; no paid
+  /// Cloud Functions deployment is required for this operation.
   Future<void> deleteGroup(String groupId);
 }
