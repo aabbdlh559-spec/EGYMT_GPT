@@ -38,7 +38,7 @@ class OpenRoomsPage extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(
                   children: [
-                    EgymtAvatar(avatarIndex: room.hostAvatarIndex, userId: room.hostUid, size: 44),
+                    EgymtAvatar(size: 44),
                     SizedBox(width: 12),
                     Expanded(
                       child: Column(
