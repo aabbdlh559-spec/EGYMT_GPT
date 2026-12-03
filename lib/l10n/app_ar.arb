@@ -512,5 +512,9 @@
   "unoCardSkip": "منع",
   "unoCardReverse": "عكس",
   "unoCardWild": "تغيير",
-  "unoCardWild4": "تغيير +4"
+  "unoCardWild4": "تغيير +4",
+  "friendsPinned": "تم تثبيت المحادثة",
+  "friendsUnpinned": "تم إلغاء تثبيت المحادثة",
+  "profileAvatarSaveFailed": "تعذر حفظ الصورة الرمزية",
+  "profileAvatarUpdated": "تم تحديث الصورة الرمزية"
 }
