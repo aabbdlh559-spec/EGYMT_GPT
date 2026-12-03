@@ -1,7 +1,12 @@
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/remote/models/user_model.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
@@ -31,7 +36,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
   String? _profileUrl;
   int? _avatarIndex;
+  bool _uploadingImage = false;
   bool _savingProfile = false;
+  final picker = ImagePicker();
 
   /// Text fields are filled from Firestore once, so a live update does not erase
   /// what the user is typing.
@@ -142,6 +149,56 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> _pickImage() async {
+    if (_uploadingImage) return;
+    final l10n = context.l10n;
+    try {
+      final pickedFile = await picker.getImage(source: ImageSource.gallery);
+      if (pickedFile == null || !mounted) return;
+      final croppedFile = await ImageCropper().cropImage(
+        sourcePath: pickedFile.path,
+        aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
+        compressQuality: 90,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: l10n.profilePhotoCropTitle,
+            toolbarColor: egCharcoal,
+            toolbarWidgetColor: egOrange,
+            activeControlsWidgetColor: egOrange,
+            lockAspectRatio: true,
+          ),
+          IOSUiSettings(
+            title: l10n.profilePhotoCropTitle,
+            aspectRatioLockEnabled: true,
+          ),
+        ],
+      );
+      if (croppedFile == null || !mounted) return;
+      setState(() => _uploadingImage = true);
+      final uploadedUrl = await StorageProviderRemoteDataSource.uploadFile(
+        file: File(croppedFile.path),
+      );
+      if (!mounted) return;
+      final saved = await context.read<UserCubit>().getUpdateUser(
+        user: UserEntity(uid: widget.uid, profileUrl: uploadedUrl, avatarIndex: null),
+      );
+      if (!saved) throw StateError('The photo uploaded but the profile URL could not be saved');
+      if (!mounted) return;
+      setState(() {
+        _profileUrl = uploadedUrl;
+        _avatarIndex = null;
+        _uploadingImage = false;
+      });
+      _snack(l10n.profilePhotoUploaded);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _uploadingImage = false);
+      final detail = error.toString();
+      final shortDetail = detail.length > 110 ? detail.substring(0, 110) : detail;
+      _snack('${l10n.profilePhotoFailed}: $shortDetail');
+    }
+  }
+
   Widget _profileWidget(List<UserEntity> users) {
     final l10n = context.l10n;
     final user = users.firstWhere((u) => u.uid == widget.uid, orElse: () => UserModel());
@@ -189,6 +246,12 @@ class _ProfilePageState extends State<ProfilePage> {
                       onPressed: _chooseLocalAvatar,
                       icon: Icon(Icons.face_retouching_natural, size: 18),
                       label: Text(l10n.profileChangePhoto),
+                    ),
+                    SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _uploadingImage ? null : _pickImage,
+                      icon: Icon(Icons.camera_alt_outlined, size: 18),
+                      label: Text(_uploadingImage ? l10n.profileUploadingPhoto : l10n.profilePhotoUploaded),
                     ),
                   ],
                 ),
@@ -260,7 +323,7 @@ class _ProfilePageState extends State<ProfilePage> {
             EgymtButton(
               label: l10n.save,
               busy: _savingProfile,
-              onTap: _updateProfile,
+              onTap: _uploadingImage ? null : _updateProfile,
             ),
           ],
         ),
