@@ -1,31 +1,29 @@
 #!/usr/bin/env python3
-"""Fetch and unpack the pinned EGYMT AI Quiz Flutter package before Flutter builds."""
-from pathlib import Path
-from urllib.request import urlopen
-from zipfile import ZipFile
+"""Unpack the vendored, pinned EGYMT AI Quiz Flutter package."""
+import base64
 from io import BytesIO
+from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "packages" / "EGYMT_AI_Quiz_v3.zip.base64"
 DEST = ROOT / "packages" / "egymt_ai_quiz"
-ARCHIVE_URL = (
-    "https://raw.githubusercontent.com/aabbdlh559-spec/Gema_ai/"
-    "2e0dc64ba3f3ff8416b63106343f91e96cfa7340/EGYMT_AI_Quiz_v3.zip"
-)
+PREFIX = "EGYMT_AI_Quiz_v3_source/EGYMT_AI_Quiz_v3/flutter/egymt_ai_quiz/"
+
 if (DEST / "pubspec.yaml").is_file() and (DEST / "lib" / "egymt_ai_quiz.dart").is_file():
     print("EGYMT AI Quiz package already prepared.")
     raise SystemExit(0)
 
-print("Downloading the pinned EGYMT AI Quiz source archive...")
-with urlopen(ARCHIVE_URL, timeout=60) as response:
-    data = response.read()
+if not SOURCE.is_file():
+    raise FileNotFoundError(f"Vendored source archive missing: {SOURCE}")
 
-with ZipFile(BytesIO(data)) as archive:
-    prefix = "EGYMT_AI_Quiz_v3_source/EGYMT_AI_Quiz_v3/flutter/egymt_ai_quiz/"
-    members = [item for item in archive.infolist() if item.filename.startswith(prefix)]
+archive_bytes = base64.b64decode(SOURCE.read_text(encoding="ascii"), validate=True)
+with ZipFile(BytesIO(archive_bytes)) as archive:
+    members = [item for item in archive.infolist() if item.filename.startswith(PREFIX)]
     if not members:
-        raise RuntimeError("The expected Flutter package was not found in the source archive.")
+        raise RuntimeError("Expected Flutter package directory not found in vendored archive.")
     for item in members:
-        relative = item.filename[len(prefix):]
+        relative = item.filename[len(PREFIX):]
         if not relative or item.is_dir():
             continue
         target = (DEST / relative).resolve()
@@ -35,5 +33,5 @@ with ZipFile(BytesIO(data)) as archive:
         target.write_bytes(archive.read(item))
 
 if not (DEST / "pubspec.yaml").is_file() or not (DEST / "lib" / "egymt_ai_quiz.dart").is_file():
-    raise RuntimeError("Package extraction did not produce the required Flutter files.")
+    raise RuntimeError("Package extraction did not produce required Flutter files.")
 print("EGYMT AI Quiz package prepared successfully.")
