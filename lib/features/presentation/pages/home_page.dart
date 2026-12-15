@@ -110,11 +110,11 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.psychology_alt_rounded, size: 58, color: egOrange),
+              Icon(Icons.psychology_alt_rounded, size: 58, color: egOrange),
               const SizedBox(height: 16),
               Text(
                 isArabic ? 'EGYMT AI Quiz' : 'EGYMT AI Quiz',
-                style: const TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
+                style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               Text(
@@ -122,14 +122,14 @@ class _HomePageState extends State<HomePage> {
                     ? 'تحدَّ أصدقاءك في مسابقات جماعية فورية.'
                     : 'Challenge your friends in live team quizzes.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: egMuted, fontSize: 14, height: 1.5),
+                style: TextStyle(color: egMuted, fontSize: 14, height: 1.5),
               ),
               const SizedBox(height: 20),
               if (user == null)
                 Text(
                   isArabic ? 'سجّل الدخول أولاً لتشغيل اللعبة.' : 'Sign in to play.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: egMuted),
+                  style: TextStyle(color: egMuted),
                 )
               else if (functionUrl.isEmpty)
                 Text(
@@ -137,7 +137,7 @@ class _HomePageState extends State<HomePage> {
                       ? 'اللعبة جاهزة للدمج، ويتبقى إعداد رابط خدمة اللعبة قبل تشغيل الغرف الجماعية.'
                       : 'The game is integrated. Configure the game service URL to enable multiplayer rooms.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: egMuted, height: 1.5),
+                  style: TextStyle(color: egMuted, height: 1.5),
                 )
               else
                 SizedBox(
