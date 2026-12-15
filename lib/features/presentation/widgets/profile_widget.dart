@@ -13,6 +13,12 @@ Widget profileWidget({String? imageUrl,File? image}){
         'assets/profile_default.png',
         fit: BoxFit.cover,
       );
+    else if (imageUrl.startsWith('assets/group_emblems/'))
+      return Image.asset(
+        imageUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Image.asset('assets/profile_default.png', fit: BoxFit.cover),
+      );
     else
       return CachedNetworkImage(
         imageUrl: "$imageUrl",

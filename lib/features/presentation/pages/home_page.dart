@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:egymt_ai_quiz/egymt_ai_quiz.dart';
 import 'package:flutter/material.dart';
 import 'package:self_host_group_chat_app/features/data/presence/presence_service.dart';
 import 'package:self_host_group_chat_app/features/data/users/user_directory_service.dart';
@@ -38,14 +40,14 @@ class _HomePageState extends State<HomePage> {
   List<Widget> get pages => [
         GroupsPage(uid: widget.uid, query: _searchTextController.text),
         FriendsPage(uid: widget.uid, query: _searchTextController.text),
-        _gamesComingSoonPage(),
+        _gamesPage(),
       ];
 
   int _currentPageIndex = 0;
   bool _isSearch = false;
 
   Widget _messageNotificationsButton() {
-    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
+    final l10n = AppLocalizations.of(context)!;
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _messageChats,
       builder: (context, snapshot) {
@@ -60,7 +62,7 @@ class _HomePageState extends State<HomePage> {
           }).length;
         }
         return IconButton(
-          tooltip: isArabic ? 'الإشعارات' : 'Notifications',
+          tooltip: l10n.homeNotifications,
           onPressed: () => push(
             context: context,
             widget: MessageNotificationsPage(uid: widget.uid),
@@ -94,28 +96,71 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _gamesComingSoonPage() {
-    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
+  Widget _gamesPage() {
+    final l10n = AppLocalizations.of(context)!;
+    final user = FirebaseAuth.instance.currentUser;
+    final functionUrl = const String.fromEnvironment('QUIZ_FUNCTION_URL');
+    final anonKey = const String.fromEnvironment('QUIZ_ANON_KEY');
+
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(28),
+        padding: const EdgeInsets.all(24),
         child: EgymtCard(
-          padding: EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.sports_esports_outlined, size: 56, color: egOrange),
-              SizedBox(height: 18),
+              Icon(Icons.psychology_alt_rounded, size: 58, color: egOrange),
+              const SizedBox(height: 16),
               Text(
-                isArabic ? 'الألعاب' : 'Games',
+                l10n.aiQuizTitle,
                 style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 10),
               Text(
-                isArabic ? 'ستتوفر في التحديث الجديد' : 'Coming in the next update',
+                l10n.aiQuizDescription,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: egMuted, fontSize: 15, height: 1.5),
+                style: TextStyle(color: egMuted, fontSize: 14, height: 1.5),
               ),
+              const SizedBox(height: 20),
+              if (user == null)
+                Text(
+                  l10n.signInToPlay,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: egMuted),
+                )
+              else if (functionUrl.isEmpty)
+                Text(
+                  l10n.quizServiceNotConfigured,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: egMuted, height: 1.5),
+                )
+              else
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: egOrange,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(l10n.playNow),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => QuizEntry(
+                            functionUrl: functionUrl,
+                            anonKey: anonKey.isEmpty ? null : anonKey,
+                            uid: user.uid,
+                            displayName: user.displayName ?? l10n.defaultPlayerName,
+                            tokenProvider: () => user.getIdToken(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
             ],
           ),
         ),
@@ -200,7 +245,7 @@ class _HomePageState extends State<HomePage> {
                 labels: [
                   AppLocalizations.of(context)!.groupsTab,
                   AppLocalizations.of(context)!.friendsTab,
-                  context.watch<LocaleCubit>().state.languageCode == 'ar' ? 'الألعاب' : 'Games',
+                  AppLocalizations.of(context)!.gamesTab,
                 ],
                 tabClickListener: (index) {
                   setState(() {

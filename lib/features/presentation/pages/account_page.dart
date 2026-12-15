@@ -319,31 +319,31 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Widget _themeCard(Locale locale, EgymtThemeChoice selected) {
-    final isArabic = locale.languageCode == 'ar';
+    final l10n = context.l10n;
     return EgymtCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والبرتقالي' : 'Black & Orange',
+            label: l10n.themeOrangeBlack,
             choice: EgymtThemeChoice.orange,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والأبيض' : 'Black & White',
+            label: l10n.themeMonochrome,
             choice: EgymtThemeChoice.monochrome,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والأزرق' : 'Black & Blue',
+            label: l10n.themeBlueBlack,
             choice: EgymtThemeChoice.blue,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والوردي' : 'Black & Pink',
+            label: l10n.themePinkBlack,
             choice: EgymtThemeChoice.pink,
             selected: selected,
           ),
@@ -430,7 +430,7 @@ class _AccountPageState extends State<AccountPage> {
                       ],
                     ),
                     SizedBox(height: 28),
-                    EgymtSectionTitle(locale.languageCode == 'ar' ? 'ألوان التطبيق' : 'App colors'),
+                    EgymtSectionTitle(l10n.themeColorsTitle),
                     SizedBox(height: 10),
                     BlocBuilder<EgymtThemeCubit, EgymtThemeChoice>(
                       builder: (context, selectedTheme) => _themeCard(locale, selectedTheme),
