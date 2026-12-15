@@ -28,6 +28,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     'assets/group_emblems/07_basement_key.png',
     'assets/group_emblems/08_titans_crest.png',
   ];
+  // The selected bundled asset path is saved as the group's image identifier.
   int _selectedEmblemIndex = 0;
   final TextEditingController _groupNameController = TextEditingController();
   final TextEditingController _limitController = TextEditingController();
