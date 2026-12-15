@@ -380,5 +380,12 @@
   "groupsPinned": "تم تثبيت المجموعة",
   "groupsUnpinned": "تم إلغاء تثبيت المجموعة",
   "groupsHideOptions": "إخفاء الخيارات",
-  "groupsShowOptions": "إظهار الخيارات"
+  "groupsShowOptions": "إظهار الخيارات",
+  "homeNotifications": "الإشعارات",
+  "gamesTab": "الألعاب",
+  "aiQuizDescription": "تحدَّ أصدقاءك في مسابقات جماعية فورية.",
+  "signInToPlay": "سجّل الدخول أولاً لتشغيل اللعبة.",
+  "quizServiceNotConfigured": "اللعبة جاهزة للدمج، ويتبقى إعداد رابط خدمة اللعبة قبل تشغيل الغرف الجماعية.",
+  "playNow": "ابدأ اللعب",
+  "defaultPlayerName": "لاعب"
 }
