@@ -17,7 +17,8 @@ if (DEST / "pubspec.yaml").is_file() and (DEST / "lib" / "egymt_ai_quiz.dart").i
 if not SOURCE.is_file():
     raise FileNotFoundError(f"Vendored source archive missing: {SOURCE}")
 
-archive_bytes = base64.b64decode(SOURCE.read_text(encoding="ascii"), validate=True)
+encoded_archive = "".join(SOURCE.read_text(encoding="ascii").split())
+archive_bytes = base64.b64decode(encoded_archive, validate=True)
 with ZipFile(BytesIO(archive_bytes)) as archive:
     members = [item for item in archive.infolist() if item.filename.startswith(PREFIX)]
     if not members:
