@@ -20,7 +20,7 @@ with urlopen(ARCHIVE_URL, timeout=60) as response:
     data = response.read()
 
 with ZipFile(BytesIO(data)) as archive:
-    prefix = "EGYMT_AI_Quiz_v3/flutter/egymt_ai_quiz/"
+    prefix = "EGYMT_AI_Quiz_v3_source/EGYMT_AI_Quiz_v3/flutter/egymt_ai_quiz/"
     members = [item for item in archive.infolist() if item.filename.startswith(prefix)]
     if not members:
         raise RuntimeError("The expected Flutter package was not found in the source archive.")
