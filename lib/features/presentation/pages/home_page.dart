@@ -47,7 +47,7 @@ class _HomePageState extends State<HomePage> {
   bool _isSearch = false;
 
   Widget _messageNotificationsButton() {
-    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
+    final l10n = AppLocalizations.of(context)!;
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _messageChats,
       builder: (context, snapshot) {
@@ -62,7 +62,7 @@ class _HomePageState extends State<HomePage> {
           }).length;
         }
         return IconButton(
-          tooltip: isArabic ? 'الإشعارات' : 'Notifications',
+          tooltip: l10n.homeNotifications,
           onPressed: () => push(
             context: context,
             widget: MessageNotificationsPage(uid: widget.uid),
@@ -97,7 +97,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _gamesPage() {
-    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
+    final l10n = AppLocalizations.of(context)!;
     final user = FirebaseAuth.instance.currentUser;
     final functionUrl = const String.fromEnvironment('QUIZ_FUNCTION_URL');
     final anonKey = const String.fromEnvironment('QUIZ_ANON_KEY');
@@ -113,29 +113,25 @@ class _HomePageState extends State<HomePage> {
               Icon(Icons.psychology_alt_rounded, size: 58, color: egOrange),
               const SizedBox(height: 16),
               Text(
-                isArabic ? 'EGYMT AI Quiz' : 'EGYMT AI Quiz',
+                'EGYMT AI Quiz',
                 style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               Text(
-                isArabic
-                    ? 'تحدَّ أصدقاءك في مسابقات جماعية فورية.'
-                    : 'Challenge your friends in live team quizzes.',
+                l10n.aiQuizDescription,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: egMuted, fontSize: 14, height: 1.5),
               ),
               const SizedBox(height: 20),
               if (user == null)
                 Text(
-                  isArabic ? 'سجّل الدخول أولاً لتشغيل اللعبة.' : 'Sign in to play.',
+                  l10n.signInToPlay,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: egMuted),
                 )
               else if (functionUrl.isEmpty)
                 Text(
-                  isArabic
-                      ? 'اللعبة جاهزة للدمج، ويتبقى إعداد رابط خدمة اللعبة قبل تشغيل الغرف الجماعية.'
-                      : 'The game is integrated. Configure the game service URL to enable multiplayer rooms.',
+                  l10n.quizServiceNotConfigured,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: egMuted, height: 1.5),
                 )
@@ -149,7 +145,7 @@ class _HomePageState extends State<HomePage> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(isArabic ? 'ابدأ اللعب' : 'Play now'),
+                    label: Text(l10n.playNow),
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -157,7 +153,7 @@ class _HomePageState extends State<HomePage> {
                             functionUrl: functionUrl,
                             anonKey: anonKey.isEmpty ? null : anonKey,
                             uid: user.uid,
-                            displayName: user.displayName ?? 'لاعب',
+                            displayName: user.displayName ?? l10n.defaultPlayerName,
                             tokenProvider: () => user.getIdToken(),
                           ),
                         ),
@@ -249,7 +245,7 @@ class _HomePageState extends State<HomePage> {
                 labels: [
                   AppLocalizations.of(context)!.groupsTab,
                   AppLocalizations.of(context)!.friendsTab,
-                  context.watch<LocaleCubit>().state.languageCode == 'ar' ? 'الألعاب' : 'Games',
+                  AppLocalizations.of(context)!.gamesTab,
                 ],
                 tabClickListener: (index) {
                   setState(() {
