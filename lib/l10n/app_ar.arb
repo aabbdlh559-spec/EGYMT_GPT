@@ -402,5 +402,10 @@
   "profileUnblockError": "تعذر تحديث الحظر",
   "profileOpenChatError": "تعذر فتح المحادثة",
   "profileBlockError": "تعذر تحديث الحظر",
-  "profileBlockDescription": "الحظر يمنع الرسائل الخاصة بينكما. وقد تبقى رسائله ظاهرة داخل المجموعات المشتركة."
+  "profileBlockDescription": "الحظر يمنع الرسائل الخاصة بينكما. وقد تبقى رسائله ظاهرة داخل المجموعات المشتركة.",
+  "themeColorsTitle": "ألوان التطبيق",
+  "themeOrangeBlack": "الأسود والبرتقالي",
+  "themeMonochrome": "الأسود والأبيض",
+  "themeBlueBlack": "الأسود والأزرق",
+  "themePinkBlack": "الأسود والوردي"
 }
