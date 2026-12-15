@@ -104,14 +104,12 @@
   "userDefaultStatus": "Hi! I use EGYMT",
   "createGroupTitle": "Create group",
   "createGroupAddImage": "Add group image",
-  "createGroupImageUploading": "Uploading image...",
   "createGroupNameHint": "Group name",
   "createGroupLimitHint": "Maximum number of members",
   "createGroupButton": "Create group",
   "createGroupEnterName": "Enter a group name.",
   "createGroupEnterLimit": "Enter the maximum number of members.",
   "createGroupLimitInvalid": "The maximum number of members must be a whole number of 1 or more.",
-  "createGroupImageFailed": "The image could not be uploaded. You can create the group without an image.",
   "createGroupCreated": "Group \"{name}\" created.",
   "@createGroupCreated": {
     "placeholders": {
@@ -479,5 +477,9 @@
   "mediaNotSent": "Message not sent",
   "notificationsTitle": "Notifications",
   "notificationsEmpty": "No new messages",
-  "profilePhotoCropTitle": "Crop profile photo"
+  "profilePhotoCropTitle": "Crop profile photo",
+  "groupsPinned": "Group pinned",
+  "groupsUnpinned": "Group unpinned",
+  "groupsHideOptions": "Hide options",
+  "groupsShowOptions": "Show options"
 }
