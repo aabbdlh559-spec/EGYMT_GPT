@@ -113,7 +113,7 @@ class _HomePageState extends State<HomePage> {
               Icon(Icons.psychology_alt_rounded, size: 58, color: egOrange),
               const SizedBox(height: 16),
               Text(
-                'EGYMT AI Quiz',
+                l10n.aiQuizTitle,
                 style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
