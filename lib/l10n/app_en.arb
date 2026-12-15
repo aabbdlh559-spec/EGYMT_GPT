@@ -481,5 +481,12 @@
   "groupsPinned": "Group pinned",
   "groupsUnpinned": "Group unpinned",
   "groupsHideOptions": "Hide options",
-  "groupsShowOptions": "Show options"
+  "groupsShowOptions": "Show options",
+  "homeNotifications": "Notifications",
+  "gamesTab": "Games",
+  "aiQuizDescription": "Challenge your friends in live team quizzes.",
+  "signInToPlay": "Sign in to play.",
+  "quizServiceNotConfigured": "The game is integrated. Configure the game service URL to enable multiplayer rooms.",
+  "playNow": "Play now",
+  "defaultPlayerName": "Player"
 }
