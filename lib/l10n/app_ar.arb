@@ -97,14 +97,12 @@
   "userDefaultStatus": "مرحباً! أستخدم EGYMT",
   "createGroupTitle": "إنشاء مجموعة",
   "createGroupAddImage": "إضافة صورة للمجموعة",
-  "createGroupImageUploading": "جارٍ رفع الصورة...",
   "createGroupNameHint": "اسم المجموعة",
   "createGroupLimitHint": "الحد الأقصى لعدد الأعضاء",
   "createGroupButton": "إنشاء المجموعة",
   "createGroupEnterName": "أدخل اسم المجموعة.",
   "createGroupEnterLimit": "أدخل الحد الأقصى لعدد الأعضاء.",
   "createGroupLimitInvalid": "الحد الأقصى للأعضاء يجب أن يكون عدداً صحيحاً لا يقل عن 1.",
-  "createGroupImageFailed": "تعذّر رفع الصورة. يمكنك إنشاء المجموعة دون صورة.",
   "createGroupCreated": "تم إنشاء المجموعة «{name}».",
   "createGroupFailed": "تعذّر إنشاء المجموعة. تحقّق من اتصالك وحاول مجدداً.",
   "profileChangePhoto": "تغيير الصورة",
@@ -378,5 +376,9 @@
   "mediaNotSent": "لم يتم إرسال الرسالة",
   "notificationsTitle": "الإشعارات",
   "notificationsEmpty": "لا توجد رسائل جديدة",
-  "profilePhotoCropTitle": "قص صورة البروفايل"
+  "profilePhotoCropTitle": "قص صورة البروفايل",
+  "groupsPinned": "تم تثبيت المجموعة",
+  "groupsUnpinned": "تم إلغاء تثبيت المجموعة",
+  "groupsHideOptions": "إخفاء الخيارات",
+  "groupsShowOptions": "إظهار الخيارات"
 }
