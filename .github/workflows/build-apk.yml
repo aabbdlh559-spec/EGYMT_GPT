@@ -1,5 +1,5 @@
 name: Build EGYMT Android APK
-# CI must validate the exact latest PR head.
+# CI validates the exact latest PR head, including localization checks.
 
 on:
   workflow_dispatch:
