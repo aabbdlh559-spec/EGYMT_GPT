@@ -10,6 +10,8 @@ on:
       - "android/**"
       - "pubspec.yaml"
       - "pubspec.lock"
+      - "packages/**"
+      - "scripts/prepare_ai_quiz.py"
       - "firestore.rules"
       - ".github/workflows/build-apk.yml"
   push:
@@ -49,6 +51,9 @@ jobs:
 
       - name: Flutter version
         run: flutter --version
+
+      - name: Prepare EGYMT AI Quiz package
+        run: python3 scripts/prepare_ai_quiz.py
 
       - name: Get dependencies
         run: flutter pub get
