@@ -407,5 +407,8 @@
   "themeOrangeBlack": "الأسود والبرتقالي",
   "themeMonochrome": "الأسود والأبيض",
   "themeBlueBlack": "الأسود والأزرق",
-  "themePinkBlack": "الأسود والوردي"
+  "themePinkBlack": "الأسود والوردي",
+  "recentChatsTitle": "المحادثات الأخيرة",
+  "chatPinned": "تم تثبيت المحادثة",
+  "chatUnpinned": "تم إلغاء تثبيت المحادثة"
 }
