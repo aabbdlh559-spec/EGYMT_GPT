@@ -155,7 +155,7 @@ class PublicUserProfilePage extends StatelessWidget {
                               } catch (_) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                    content: Text(l10n.profileBlockError),
+                                    content: Text(isBlocked ? l10n.profileUnblockError : l10n.profileBlockError),
                                   ));
                                 }
                               }
