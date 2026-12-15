@@ -11,6 +11,8 @@ environment:
   sdk: ">=2.12.0 <4.0.0"
 
 dependencies:
+  egymt_ai_quiz:
+    path: packages/egymt_ai_quiz
   flutter:
     sdk: flutter
   flutter_localizations:
