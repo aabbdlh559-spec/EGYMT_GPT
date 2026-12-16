@@ -1,16 +1,11 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:image_cropper/image_cropper.dart';
-import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/data/remote/models/user_model.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/user_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
-import 'package:self_host_group_chat_app/features/presentation/widgets/profile_widget.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -34,16 +29,14 @@ class _ProfilePageState extends State<ProfilePage> {
   final TextEditingController _statusController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
 
-  File? _image;
   String? _profileUrl;
-  bool _uploadingImage = false;
+  int? _avatarIndex;
   bool _savingProfile = false;
 
   /// Text fields are filled from Firestore once, so a live update does not erase
   /// what the user is typing.
   bool _fieldsFilled = false;
 
-  final picker = ImagePicker();
 
   @override
   void dispose() {
@@ -58,68 +51,6 @@ class _ProfilePageState extends State<ProfilePage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _pickImage() async {
-    if (_uploadingImage) return;
-    final l10n = context.l10n;
-    try {
-      final pickedFile = await picker.getImage(source: ImageSource.gallery);
-      if (pickedFile == null || !mounted) return;
-
-      // Let the user choose which part of a portrait/landscape image becomes
-      // the square avatar instead of silently cropping its centre.
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: pickedFile.path,
-        aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
-        compressQuality: 90,
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: l10n.profilePhotoCropTitle,
-            toolbarColor: egCharcoal,
-            toolbarWidgetColor: egOrange,
-            activeControlsWidgetColor: egOrange,
-            lockAspectRatio: true,
-          ),
-          IOSUiSettings(
-            title: l10n.profilePhotoCropTitle,
-            aspectRatioLockEnabled: true,
-          ),
-        ],
-      );
-      if (croppedFile == null || !mounted) return;
-
-      final selected = File(croppedFile.path);
-      setState(() => _uploadingImage = true);
-
-      // Upload only the cropped avatar. Keep the previous saved URL until the
-      // new upload has completed successfully.
-      final uploadedUrl = await StorageProviderRemoteDataSource.uploadFile(file: selected);
-      if (!mounted) return;
-
-      // Persist the avatar immediately. Previously the UI said the photo was
-      // uploaded, but the user had to press the separate Save button before the
-      // profile URL reached Firestore.
-      final saved = await context.read<UserCubit>().getUpdateUser(
-            user: UserEntity(uid: widget.uid, profileUrl: uploadedUrl),
-          );
-      if (!saved) {
-        throw StateError('The photo uploaded but the profile URL could not be saved');
-      }
-      if (!mounted) return;
-      setState(() {
-        _image = selected;
-        _profileUrl = uploadedUrl;
-        _uploadingImage = false;
-      });
-      _snack(l10n.profilePhotoUploaded);
-    } catch (error) {
-      print('[EGYMT profile] image selection/upload failed: $error');
-      if (!mounted) return;
-      setState(() => _uploadingImage = false);
-      final detail = error.toString();
-      final shortDetail = detail.length > 110 ? detail.substring(0, 110) : detail;
-      _snack('${l10n.profilePhotoFailed}: $shortDetail');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +69,79 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Future<void> _chooseLocalAvatar() async {
+    final l10n = context.l10n;
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: egBlack,
+      builder: (sheetContext) => SizedBox(
+        height: 360,
+        child: GridView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: 12,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 4,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+          ),
+          itemBuilder: (_, index) {
+            final avatar = index + 1;
+            final assetPath = 'assets/avatars/avatar_' + avatar.toString().padLeft(2, '0') + '.png';
+            final isSelected = avatar == _avatarIndex;
+            return InkWell(
+              borderRadius: BorderRadius.circular(48),
+              onTap: () => Navigator.pop(sheetContext, avatar),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ClipOval(
+                    child: Image.asset(
+                      assetPath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Image.asset('assets/profile_default.png', fit: BoxFit.cover),
+                    ),
+                  ),
+                  if (isSelected)
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: egOrange, width: 3),
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomRight,
+                        child: Container(
+                          margin: EdgeInsets.all(2),
+                          padding: EdgeInsets.all(3),
+                          decoration: BoxDecoration(color: egOrange, shape: BoxShape.circle),
+                          child: Icon(Icons.check, size: 14, color: Colors.black),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+
+    final saved = await context.read<UserCubit>().getUpdateUser(
+      user: UserEntity(uid: widget.uid, avatarIndex: selected, profileUrl: ''),
+    );
+    if (!mounted) return;
+    if (saved) {
+      setState(() {
+        _avatarIndex = selected;
+        _profileUrl = '';
+      });
+      _snack(l10n.profileAvatarUpdated);
+    } else {
+      _snack(l10n.profileAvatarSaveFailed);
+    }
+  }
+
   Widget _profileWidget(List<UserEntity> users) {
     final l10n = context.l10n;
     final user = users.firstWhere((u) => u.uid == widget.uid, orElse: () => UserModel());
@@ -148,6 +152,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
     _emailController.text = user.email;
     _profileUrl ??= user.profileUrl;
+    _avatarIndex ??= user.avatarIndex;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -156,9 +161,7 @@ class _ProfilePageState extends State<ProfilePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(
-              child: GestureDetector(
-                onTap: _pickImage,
-                child: Column(
+              child: Column(
                   children: [
                     Stack(
                       clipBehavior: Clip.none,
@@ -169,36 +172,26 @@ class _ProfilePageState extends State<ProfilePage> {
                             shape: BoxShape.circle,
                             border: Border.all(color: egOrange, width: 2),
                           ),
-                          child: ClipOval(
-                            child: SizedBox(
-                              width: 96,
-                              height: 96,
-                              child: profileWidget(
-                                imageUrl: (_profileUrl ?? user.profileUrl).isEmpty ? null : (_profileUrl ?? user.profileUrl),
-                                image: _image,
-                              ),
-                            ),
+                          child: EgymtAvatar(
+                            imageUrl: (_profileUrl ?? user.profileUrl).isEmpty
+                                ? null
+                                : (_profileUrl ?? user.profileUrl),
+                            avatarIndex: _avatarIndex ?? user.avatarIndex,
+                            cacheKey: widget.uid,
+                            size: 96,
                           ),
                         ),
-                        PositionedDirectional(
-                          bottom: 0,
-                          end: 0,
-                          child: Container(
-                            padding: EdgeInsets.all(6),
-                            decoration: BoxDecoration(color: egOrange, shape: BoxShape.circle),
-                            child: Icon(Icons.camera_alt, size: 16, color: Colors.black),
-                          ),
-                        ),
+
                       ],
                     ),
                     SizedBox(height: 10),
-                    Text(
-                      _uploadingImage ? l10n.profileUploadingPhoto : l10n.profileChangePhoto,
-                      style: TextStyle(fontSize: 14, color: egOrange, fontWeight: FontWeight.w600),
+                    OutlinedButton.icon(
+                      onPressed: _chooseLocalAvatar,
+                      icon: Icon(Icons.face_retouching_natural, size: 18),
+                      label: Text(l10n.profileChangePhoto),
                     ),
                   ],
                 ),
-              ),
             ),
             SizedBox(height: 28),
             EgymtSectionTitle(l10n.profileSectionAccount),
@@ -267,7 +260,7 @@ class _ProfilePageState extends State<ProfilePage> {
             EgymtButton(
               label: l10n.save,
               busy: _savingProfile,
-              onTap: _uploadingImage ? null : _updateProfile,
+              onTap: _updateProfile,
             ),
           ],
         ),
@@ -276,7 +269,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _updateProfile() async {
-    if (_savingProfile || _uploadingImage) return;
+    if (_savingProfile) return;
     final l10n = context.l10n;
     final name = _nameController.text.trim();
     if (name.isEmpty || name.length > 40) {
@@ -295,7 +288,6 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           );
       if (saved) {
-        setState(() => _image = null);
         _snack(l10n.profileSaved);
       } else {
         _snack(l10n.profileSaveFailed);
