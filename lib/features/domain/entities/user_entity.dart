@@ -15,8 +15,6 @@ class UserEntity extends Equatable {
   final String uid;
   final String status;
   final String profileUrl;
-  /// Index of the local anime avatar (1..12). Null means use the safe default.
-  final int? avatarIndex;
   final String password;
   final String dob;
   final String gender;
@@ -34,7 +32,6 @@ class UserEntity extends Equatable {
     this.uid="",
     this.status = "Hello there i'm using this app",
     this.profileUrl="",
-    this.avatarIndex,
     this.password="",
     this.dob="",
     this.gender="",
@@ -44,7 +41,7 @@ class UserEntity extends Equatable {
 
   @override
   // TODO: implement props
-  List<Object?> get props => [
+  List<Object> get props => [
     name,
     email,
     phoneNumber,
@@ -52,7 +49,6 @@ class UserEntity extends Equatable {
     uid,
     status,
     profileUrl,
-    avatarIndex,
     password,
     dob,
     gender,

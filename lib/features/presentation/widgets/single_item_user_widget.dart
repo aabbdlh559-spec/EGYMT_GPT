@@ -9,7 +9,6 @@ import 'package:self_host_group_chat_app/features/data/presence/presence_logic.d
 class SingleItemStoriesStatusWidget extends StatelessWidget {
   final UserEntity user;
   final VoidCallback? onTap;
-  final VoidCallback? onProfileTap;
   final PresenceData? presence;
   final Widget? trailing;
 
@@ -20,7 +19,6 @@ class SingleItemStoriesStatusWidget extends StatelessWidget {
     Key? key,
     required this.user,
     this.onTap,
-    this.onProfileTap,
     this.presence,
     this.trailing,
     this.showPresence = true,
@@ -45,20 +43,17 @@ class SingleItemStoriesStatusWidget extends StatelessWidget {
       ),
       child: Row(
         children: [
-          GestureDetector(onTap: onProfileTap, child: EgymtAvatar(imageUrl: user.profileUrl, avatarIndex: user.avatarIndex, cacheKey: user.uid)),
+          EgymtAvatar(imageUrl: user.profileUrl),
           SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
-                  onTap: onProfileTap,
-                  child: Text(
+                Text(
                   user.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: egText),
-                ),
                 ),
                 SizedBox(height: 3),
                 Text(

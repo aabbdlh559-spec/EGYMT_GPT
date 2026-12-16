@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/profile_widget.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
@@ -201,31 +199,16 @@ class EgymtButton extends StatelessWidget {
   }
 }
 
-/// User avatar rendered only from bundled APK assets.
-/// Remote profile URLs and disk/network caches are deliberately ignored.
+/// Circular avatar. Falls back to the default image when the URL is empty.
 class EgymtAvatar extends StatelessWidget {
   final String? imageUrl;
   final double size;
-  final int? avatarIndex;
-  final String? cacheKey;
 
-  const EgymtAvatar({
-    Key? key,
-    this.imageUrl,
-    this.avatarIndex,
-    this.cacheKey,
-    this.size = 52,
-  }) : super(key: key);
+  const EgymtAvatar({Key? key, this.imageUrl, this.size = 52}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final index = avatarIndex != null && avatarIndex! >= 1 && avatarIndex! <= 12
-        ? avatarIndex!
-        : null;
-    final asset = index == null
-        ? 'assets/profile_default.png'
-        : 'assets/avatars/avatar_${index.toString().padLeft(2, '0')}.png';
-
+    final url = (imageUrl ?? '').isEmpty ? null : imageUrl;
     return Container(
       width: size,
       height: size,
@@ -233,23 +216,11 @@ class EgymtAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: egBorder),
       ),
-      child: ClipOval(
-        child: Image.asset(
-          asset,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Image.asset(
-            'assets/profile_default.png',
-            width: size,
-            height: size,
-            fit: BoxFit.cover,
-          ),
-        ),
-      ),
+      child: ClipOval(child: profileWidget(imageUrl: url)),
     );
   }
 }
+
 /// Message shown when a data stream fails, instead of an endless spinner.
 Widget loadErrorView(String message) {
   return EgymtEmptyState(icon: Icons.cloud_off, message: message);
@@ -401,51 +372,6 @@ class EgymtTile extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Offline bundled group emblems. Index 1-8 maps to assets/group_emblems.
-/// These are bundled assets, so selected group emblems remain available offline.
-class EgymtGroupEmblem extends StatelessWidget {
-  final int index;
-  final double size;
-  final String? imageUrl;
-  const EgymtGroupEmblem({Key? key, required this.index, this.size=52, this.imageUrl}) : super(key:key);
-  static const paths = [
-    'assets/group_emblems/01_wings_of_freedom.png',
-    'assets/group_emblems/02_garrison_rose.png',
-    'assets/group_emblems/03_military_police_unicorn.png',
-    'assets/group_emblems/04_cadet_corps_swords.png',
-    'assets/group_emblems/05_the_walls.png',
-    'assets/group_emblems/06_odm_gear_blades.png',
-    'assets/group_emblems/07_basement_key.png',
-    'assets/group_emblems/08_titans_crest.png',
-  ];
-  @override Widget build(BuildContext context) {
-    // Group identity must never fall back to a user's anime avatar.
-    // If a group photo URL exists, show it; otherwise use a bundled group crest.
-    final url = (imageUrl ?? '').trim();
-    if (url.isNotEmpty) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(size * .22),
-        child: Image.network(
-          url,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _localEmblem(),
-        ),
-      );
-    }
-    return _localEmblem();
-  }
-
-  Widget _localEmblem() {
-    final localIndex = index >= 1 && index <= paths.length ? index : 1;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size * .22),
-      child: Image.asset(paths[localIndex - 1], width: size, height: size, fit: BoxFit.cover),
     );
   }
 }

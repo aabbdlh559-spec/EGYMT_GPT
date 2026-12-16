@@ -10,7 +10,6 @@ class UserModel extends UserEntity {
     String uid= "",
     String status = "",
     String profileUrl = "",
-    int? avatarIndex,
     String dob= "",
     String gender= "",
     String publicId = "",
@@ -23,7 +22,6 @@ class UserModel extends UserEntity {
           uid: uid,
           status: status,
           profileUrl: profileUrl,
-          avatarIndex: avatarIndex,
           gender: gender,
           dob:dob,
           publicId: publicId,
@@ -39,7 +37,6 @@ class UserModel extends UserEntity {
       uid: json['uid'],
       status: json['status'],
       profileUrl: json['profileUrl'],
-      avatarIndex: json['avatarIndex'] is int ? json['avatarIndex'] : null,
       publicId: json['publicId'] is String ? json['publicId'] : '',
 
     );
@@ -55,9 +52,6 @@ class UserModel extends UserEntity {
       uid: _text(data, 'uid', snapshot.id),
       status: _text(data, 'status'),
       profileUrl: _text(data, 'profileUrl'),
-      avatarIndex: data['avatarIndex'] is int && data['avatarIndex'] >= 1 && data['avatarIndex'] <= 12
-          ? data['avatarIndex'] as int
-          : null,
       dob: _text(data, 'dob'),
       gender: _text(data, 'gender'),
       publicId: _text(data, 'publicId'),
@@ -80,7 +74,6 @@ class UserModel extends UserEntity {
       "uid": uid,
       "status": status,
       "profileUrl": profileUrl,
-      if (avatarIndex != null) "avatarIndex": avatarIndex,
       "dob": dob,
       "gender": gender,
       "publicId": publicId,
