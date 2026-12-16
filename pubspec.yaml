@@ -59,4 +59,5 @@ flutter:
   generate: true
   assets:
     - assets/.
+    - assets/avatars/
     - assets/group_emblems/
