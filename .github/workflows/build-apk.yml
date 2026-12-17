@@ -63,7 +63,10 @@ jobs:
         run: flutter test
 
       - name: Build arm64 debug APK
-        run: flutter build apk --debug --target-platform android-arm64
+        run: >-
+          flutter build apk --debug --target-platform android-arm64
+          --dart-define=QUIZ_FUNCTION_URL=https://kdhrrxqfcjriupfzfidc.supabase.co/functions/v1/quiz-game
+          --dart-define=QUIZ_ANON_KEY=sb_publishable_pWdRlsbGW7SbS2F8HwHtiw_aROH8NrN
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
