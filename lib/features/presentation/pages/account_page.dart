@@ -11,6 +11,7 @@ import 'package:self_host_group_chat_app/features/presentation/cubit/theme/egymt
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/link_account_dialog.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/profile_page.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/super_admin_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/common.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
@@ -434,6 +435,39 @@ class _AccountPageState extends State<AccountPage> {
                     SizedBox(height: 10),
                     BlocBuilder<EgymtThemeCubit, EgymtThemeChoice>(
                       builder: (context, selectedTheme) => _themeCard(locale, selectedTheme),
+                    ),
+                    StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                      stream: FirebaseFirestore.instance
+                          .collection('adminUsers')
+                          .doc(widget.uid)
+                          .snapshots(),
+                      builder: (context, adminSnapshot) {
+                        final isSuperAdmin =
+                            adminSnapshot.data?.data()?['role'] == 'superadmin';
+                        if (!isSuperAdmin) return SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(height: 24),
+                            EgymtSectionTitle(
+                              locale.languageCode == 'ar'
+                                  ? 'إدارة التطبيق'
+                                  : 'App administration',
+                            ),
+                            SizedBox(height: 10),
+                            EgymtButton(
+                              label: locale.languageCode == 'ar'
+                                  ? 'لوحة تحكم الأدمن'
+                                  : 'Super Admin Dashboard',
+                              icon: Icons.admin_panel_settings_outlined,
+                              onTap: () => push(
+                                context: context,
+                                widget: SuperAdminPage(currentUid: widget.uid),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     SizedBox(height: 28),
                     EgymtSectionTitle(l10n.securitySection),
