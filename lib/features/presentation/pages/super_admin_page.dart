@@ -178,7 +178,7 @@ class _AdminMessagesPage extends StatelessWidget {
     final query = FirebaseFirestore.instance.collection('groupChatChannel').doc(group.groupId)
       .collection('messages').orderBy('time', descending: true);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.adminHiddenReviewTitle(group.groupName)),
+      appBar: AppBar(title: Text(l10n.adminHiddenReviewTitle(group.groupName))),
       body: Column(children: [
         Container(width: double.infinity, color: egSurface, padding: const EdgeInsets.all(10),
           child: Text(l10n.adminHiddenReviewNotice,
