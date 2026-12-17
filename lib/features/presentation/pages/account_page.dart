@@ -450,15 +450,11 @@ class _AccountPageState extends State<AccountPage> {
                           children: [
                             SizedBox(height: 24),
                             EgymtSectionTitle(
-                              locale.languageCode == 'ar'
-                                  ? 'إدارة التطبيق'
-                                  : 'App administration',
+                              l10n.adminSectionTitle,
                             ),
                             SizedBox(height: 10),
                             EgymtButton(
-                              label: locale.languageCode == 'ar'
-                                  ? 'لوحة تحكم الأدمن'
-                                  : 'Super Admin Dashboard',
+                              label: l10n.adminDashboardTitle,
                               icon: Icons.admin_panel_settings_outlined,
                               onTap: () => push(
                                 context: context,

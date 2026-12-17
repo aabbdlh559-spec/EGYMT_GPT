@@ -615,5 +615,6 @@
   "gmBackgroundCleared": "تمت إزالة خلفية المجموعة.",
   "gmBackgroundSaveFailed": "تعذر حفظ خلفية المجموعة.",
   "gmBackgroundEmpty": "لا توجد صور مرسلة في هذه المجموعة لاختيارها كخلفية.",
-  "gmBackgroundLoadFailed": "تعذر تحميل صور المجموعة."
+  "gmBackgroundLoadFailed": "تعذر تحميل صور المجموعة.",
+  "adminSectionTitle": "إدارة التطبيق"
 }
