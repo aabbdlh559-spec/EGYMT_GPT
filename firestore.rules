@@ -121,7 +121,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['lastMessage', 'creationTime'])
       ) || (
-        isGroupModerator(groupId)
+        (isGroupModerator(groupId) || isGroupOwner(groupId))
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['groupName', 'groupProfileImage', 'groupBackgroundImage', 'readOnly'])
         && request.resource.data.groupName is string
@@ -296,7 +296,7 @@ service cloud.firestore {
       }
 
       match /messages/{messageId} {
-        allow read: if isSuperAdmin() || (isGroupMember(groupId)
+        allow read: if isSuperAdmin() || isGroupOwner(groupId) || (isGroupMember(groupId)
           && (
             // Legacy member records may not have joinedAt; keep their existing
             // chat history readable until those records are migrated.
