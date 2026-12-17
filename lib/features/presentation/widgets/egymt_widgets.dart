@@ -203,12 +203,26 @@ class EgymtButton extends StatelessWidget {
 class EgymtAvatar extends StatelessWidget {
   final String? imageUrl;
   final double size;
+  final int? avatarIndex;
+  final String? cacheKey;
 
-  const EgymtAvatar({Key? key, this.imageUrl, this.size = 52}) : super(key: key);
+  const EgymtAvatar({
+    Key? key,
+    this.imageUrl,
+    this.avatarIndex,
+    this.cacheKey,
+    this.size = 52,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final url = (imageUrl ?? '').isEmpty ? null : imageUrl;
+    final index = avatarIndex != null && avatarIndex! >= 1 && avatarIndex! <= 12
+        ? avatarIndex!
+        : null;
+    final asset = index == null
+        ? 'assets/profile_default.png'
+        : 'assets/avatars/avatar_${index.toString().padLeft(2, '0')}.png';
+
     return Container(
       width: size,
       height: size,
@@ -216,11 +230,23 @@ class EgymtAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: egBorder),
       ),
-      child: ClipOval(child: profileWidget(imageUrl: url)),
+      child: ClipOval(
+        child: Image.asset(
+          asset,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Image.asset(
+            'assets/profile_default.png',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+          ),
+        ),
+      ),
     );
   }
 }
-
 /// Message shown when a data stream fails, instead of an endless spinner.
 Widget loadErrorView(String message) {
   return EgymtEmptyState(icon: Icons.cloud_off, message: message);

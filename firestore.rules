@@ -5,6 +5,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isSuperAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/adminUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminUsers/$(request.auth.uid)).data.role == 'superadmin';
+    }
+
     function groupExists(groupId) {
       return exists(/databases/$(database)/documents/groups/$(groupId));
     }
@@ -23,6 +29,27 @@ service cloud.firestore {
       return isGroupMember(groupId)
         && get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.role
           in ['owner', 'moderator'];
+    }
+
+    // Super-admin records are provisioned out-of-band; clients can only read
+    // their own role and can never grant themselves privileges.
+    match /adminUsers/{adminUid} {
+      allow get: if signedIn() && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /adminAudit/{eventId} {
+      allow read: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && request.resource.data.keys().hasOnly(['actorUid', 'action', 'groupId', 'createdAt'])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action in [
+          'admin_joined_group', 'group_disabled', 'group_reenabled', 'hidden_review_opened'
+        ]
+        && request.resource.data.groupId is string
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
     }
 
     match /users/{userId} {
@@ -74,12 +101,13 @@ service cloud.firestore {
     match /groups/{groupId} {
       // Approval/public groups and legacy groups remain discoverable.
       // Invite-only metadata is readable only by an existing member/owner.
-      allow read: if signedIn()
+      allow read: if isSuperAdmin() || (signedIn()
         && (
           resource.data.joinMode == 'approval'
           || resource.data.joinMode == null
           || isGroupMember(groupId)
-        );
+          || resource.data.uid == request.auth.uid
+        ));
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.groupId == groupId
@@ -93,16 +121,25 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['lastMessage', 'creationTime'])
       ) || (
-        isGroupModerator(groupId)
+        (isGroupModerator(groupId) || isGroupOwner(groupId))
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['groupName', 'groupProfileImage', 'readOnly'])
+          .hasOnly(['groupName', 'groupProfileImage', 'groupBackgroundImage', 'readOnly'])
         && request.resource.data.groupName is string
         && request.resource.data.groupName.size() > 0
         && request.resource.data.groupName.size() <= 80
-        && request.resource.data.groupProfileImage is string
-        && request.resource.data.groupProfileImage.size() <= 2048
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['groupProfileImage'])
+          || (request.resource.data.groupProfileImage is string
+            && request.resource.data.groupProfileImage.size() <= 2048))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['groupBackgroundImage'])
+          || (request.resource.data.groupBackgroundImage is string
+            && request.resource.data.groupBackgroundImage.size() <= 2048))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readOnly'])
           || request.resource.data.readOnly is bool)
+      ) || (
+        // Super-admin may toggle only the suspension flag.
+        isSuperAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['disabled'])
+        && request.resource.data.disabled is bool
       );
       allow delete: if false;
     }
@@ -122,7 +159,7 @@ service cloud.firestore {
         // The app queries the members collection group by uid. Checking the
         // stored uid field lets Firestore prove that query is limited to the
         // signed-in user's own membership documents.
-        allow read: if isGroupMember(groupId)
+        allow read: if isSuperAdmin() || isGroupMember(groupId)
           // Allow a user to check their own membership document even before
           // joining; invite acceptance reads this path when it does not exist.
           || (signedIn() && memberId == request.auth.uid)
@@ -131,7 +168,15 @@ service cloud.firestore {
 
         // The owner creates the initial owner record. New members are added
         // only by a group moderator after their request has been approved.
-        allow create: if signedIn()
+        allow create: if (
+          isSuperAdmin()
+          && groupExists(groupId)
+          && get(/databases/$(database)/documents/groups/$(groupId)).data.disabled != true
+          && request.resource.data.uid == memberId
+          && request.resource.data.role == 'member'
+          && request.resource.data.keys().hasOnly(['uid', 'role', 'joinedAt'])
+          && request.resource.data.joinedAt is timestamp
+        ) || (signedIn()
           && groupExists(groupId)
           && request.resource.data.uid == memberId
           && request.resource.data.keys().hasOnly(['uid', 'role', 'joinedAt', 'inviteCode'])
@@ -160,7 +205,7 @@ service cloud.firestore {
               && getAfter(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.uses
                 <= get(/databases/$(database)/documents/groupInvites/$(request.resource.data.inviteCode)).data.maxUses
             )
-          );
+          ));
 
         // Only the owner may promote/demote another member.
         allow update: if (
@@ -252,7 +297,7 @@ service cloud.firestore {
       }
 
       match /messages/{messageId} {
-        allow read: if isGroupMember(groupId)
+        allow read: if isSuperAdmin() || isGroupOwner(groupId) || (isGroupMember(groupId)
           && (
             // Legacy member records may not have joinedAt; keep their existing
             // chat history readable until those records are migrated.
@@ -261,7 +306,7 @@ service cloud.firestore {
               get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt is timestamp
               && resource.data.time >= get(/databases/$(database)/documents/groupChatChannel/$(groupId)/members/$(request.auth.uid)).data.joinedAt
             )
-          );
+          ));
         allow create: if isGroupMember(groupId)
           && request.resource.data.senderId == request.auth.uid
           // Group posts remain available; block rules apply to private chats only.
@@ -271,6 +316,7 @@ service cloud.firestore {
           && request.resource.data.content.size() <= 4000
           && request.resource.data.time is timestamp
           && request.resource.data.type in ['TEXT', 'IMAGE', 'AUDIO']
+          && get(/databases/$(database)/documents/groups/$(groupId)).data.disabled != true
           && (get(/databases/$(database)/documents/groups/$(groupId)).data.readOnly != true
             || isGroupModerator(groupId));
         // A member may edit or delete only their own group messages.

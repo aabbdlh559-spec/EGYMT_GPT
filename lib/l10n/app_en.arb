@@ -104,14 +104,12 @@
   "userDefaultStatus": "Hi! I use EGYMT",
   "createGroupTitle": "Create group",
   "createGroupAddImage": "Add group image",
-  "createGroupImageUploading": "Uploading image...",
   "createGroupNameHint": "Group name",
   "createGroupLimitHint": "Maximum number of members",
   "createGroupButton": "Create group",
   "createGroupEnterName": "Enter a group name.",
   "createGroupEnterLimit": "Enter the maximum number of members.",
   "createGroupLimitInvalid": "The maximum number of members must be a whole number of 1 or more.",
-  "createGroupImageFailed": "The image could not be uploaded. You can create the group without an image.",
   "createGroupCreated": "Group \"{name}\" created.",
   "@createGroupCreated": {
     "placeholders": {
@@ -134,7 +132,7 @@
   "profileNameInvalid": "The name is required and must be 40 characters or fewer.",
   "profileSaved": "Profile updated",
   "profileSaveFailed": "Could not save the profile. Check your connection.",
-  "profileLoadFailed": "Could not load your profile. Check your connection.",
+  "profileLoadFailed": "Could not load profile",
   "chatTypeMessage": "Type a message",
   "chatEditMessageHint": "Edit the message",
   "chatSend": "Send",
@@ -479,5 +477,245 @@
   "mediaNotSent": "Message not sent",
   "notificationsTitle": "Notifications",
   "notificationsEmpty": "No new messages",
-  "profilePhotoCropTitle": "Crop profile photo"
+  "profilePhotoCropTitle": "Crop profile photo",
+  "groupsPinned": "Group pinned",
+  "groupsUnpinned": "Group unpinned",
+  "groupsHideOptions": "Hide options",
+  "groupsShowOptions": "Show options",
+  "homeNotifications": "Notifications",
+  "gamesTab": "Games",
+  "aiQuizDescription": "Challenge your friends in live team quizzes.",
+  "signInToPlay": "Sign in to play.",
+  "quizServiceNotConfigured": "The game is integrated. Configure the game service URL to enable multiplayer rooms.",
+  "playNow": "Play now",
+  "defaultPlayerName": "Player",
+  "aiQuizTitle": "EGYMT AI Quiz",
+  "profileTitle": "Profile",
+  "profileUnavailable": "This account is unavailable",
+  "profileDefaultUser": "User",
+  "profileIdLabel": "ID",
+  "profileBioStatus": "Bio / Status",
+  "profileNoBio": "No bio yet",
+  "profileMessage": "Message",
+  "profileUnblockFirst": "Unblock this user first to message them",
+  "profileUnblockMessages": "Unblock messages",
+  "profileBlockMessages": "Block messages",
+  "profileUnblockError": "Could not update block",
+  "profileOpenChatError": "Could not open chat",
+  "profileBlockError": "Could not update block",
+  "profileBlockDescription": "Blocking prevents private messages. Their messages may still appear in shared groups.",
+  "themeColorsTitle": "App colors",
+  "themeOrangeBlack": "Black & Orange",
+  "themeMonochrome": "Black & White",
+  "themeBlueBlack": "Black & Blue",
+  "themePinkBlack": "Black & Pink",
+  "recentChatsTitle": "Recent chats",
+  "chatPinned": "Chat pinned",
+  "chatUnpinned": "Chat unpinned",
+  "gameUnoTitle": "UNO",
+  "gameUnoDescription": "Match colors and numbers. The first player to empty their hand wins.",
+  "gamePlayNow": "Play now",
+  "gameCreateRoom": "Create room",
+  "gameCreateRoomHint": "Public, or private with a code",
+  "gameJoinRoom": "Join a room",
+  "gameJoinRoomHint": "Enter a room code or an invite link",
+  "gameOpenRooms": "Open rooms",
+  "gameOpenRoomsHint": "Rooms waiting for players right now",
+  "gameOpenRoomsError": "Could not load the rooms. Try again in a moment.",
+  "gameNoOpenRooms": "No open rooms right now. Create one!",
+  "gameOpenRoomHostedBy": "Hosted by {name}",
+  "gameVisibilityPublic": "Public",
+  "gameVisibilityPrivate": "Private",
+  "gameVisibilityPublicHint": "Listed in open rooms for everyone.",
+  "gameVisibilityPrivateHint": "Hidden from the list. Only people with the code or link can enter.",
+  "gameMaxPlayers": "Number of players",
+  "gameCreateConfirm": "Create",
+  "gameRoomCodeHint": "Room code or link",
+  "gameRoomCodeLabel": "Room code",
+  "gameJoinConfirm": "Join",
+  "gameRoomStatusWaiting": "Waiting for players",
+  "gameRoomStatusPlaying": "Match in progress",
+  "gameRoomStatusFinished": "Match finished",
+  "gameRoomStatusClosed": "Room closed",
+  "gameRoomPlayers": "{count} of {max} players",
+  "gameCopyCode": "Copy code",
+  "gameCopyLink": "Copy link",
+  "gameCodeCopied": "Room code copied",
+  "gameLinkCopied": "Invite link copied",
+  "gameWaitingSeat": "Waiting for a player…",
+  "gameHostBadge": "Host",
+  "gameStart": "Start match",
+  "gameEnterTable": "Enter the match",
+  "gameStartNeedPlayers": "At least {min} players are needed to start.",
+  "gameTableNotReady": "This game's table is not available in this version yet. Rooms and invites already work.",
+  "gameLeaveRoom": "Leave room",
+  "gameRoomClosed": "This room is closed.",
+  "gameNoProfile": "Your profile is still loading. Try again in a moment.",
+  "gameErrNotFound": "Room not found. Check the code.",
+  "gameErrFull": "The room is full.",
+  "gameErrStarted": "The match has already started.",
+  "gameErrExpired": "This room has expired.",
+  "gameErrNotAllowed": "You are not allowed to enter this room.",
+  "gameErrInvalidCode": "That code is not valid.",
+  "gameErrFailed": "Something went wrong. Try again.",
+  "unoErrNotYourTurn": "It is not your turn.",
+  "unoErrIllegalMove": "That card cannot be played now.",
+  "unoErrAlreadyDrew": "You have already drawn a card.",
+  "unoErrChooseColor": "Choose a color first.",
+  "unoErrCannotStart": "The match cannot start until enough players have joined.",
+  "unoErrNotRoomPlayer": "You are not a member of this room.",
+  "unoErrMustPlayDrawn": "After drawing, you may play only the card you just drew or pass your turn.",
+  "unoErrGeneric": "The move failed. Check your connection and try again.",
+  "unoChooseColor": "Choose a color",
+  "unoConnecting": "Connecting to the room...",
+  "unoWaitingHost": "Waiting for the host to start the match",
+  "unoRoomLabel": "Room {code}",
+  "unoPlayerFallback": "Player",
+  "unoOtherPlayerCards": "{name} · {count} cards",
+  "unoMatchFinished": "Match finished",
+  "unoYourTurnNow": "Your turn",
+  "unoWaitingOtherTurn": "Waiting for the next player's turn",
+  "unoCurrentColor": "Current color",
+  "unoHandCount": "Your cards: {count}",
+  "unoYourTurn": "Your turn",
+  "unoNotYourTurn": "Not your turn",
+  "unoDrawCard": "Draw card",
+  "unoPassTurn": "Pass turn",
+  "unoWinnerLabel": "Winner: {uid}",
+  "unoCardSkip": "Skip",
+  "unoCardReverse": "Reverse",
+  "unoCardWild": "Wild",
+  "unoCardWild4": "Wild +4",
+  "@gameOpenRoomHostedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@gameRoomPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@gameStartNeedPlayers": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoRoomLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@unoOtherPlayerCards": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoHandCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoWinnerLabel": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashboardTitle": "Super Admin Dashboard",
+  "adminAccessCheckFailed": "Could not verify access.",
+  "adminNotAuthorized": "You are not authorized.",
+  "adminGroupsLoadFailed": "Could not load groups. Publish the updated Firestore rules. {error}",
+  "@adminGroupsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVerifiedTitle": "Super Admin verified",
+  "adminVerifiedDescription": "Hidden review reads group messages without creating membership or appearing in the member list. Administrative actions are logged.",
+  "adminAllGroupsCount": "All groups: {count}",
+  "@adminAllGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNoGroups": "No groups",
+  "adminJoinSuccess": "You joined and are visible to members.",
+  "adminJoinFailed": "Join failed: {error}",
+  "@adminJoinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGroupReenabled": "Group re-enabled.",
+  "adminGroupDisabled": "Group disabled.",
+  "adminActionFailed": "Action failed: {error}",
+  "@adminActionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGroupDisabledStatus": "Group is fully disabled",
+  "adminGroupActiveStatus": "Active",
+  "adminHiddenReviewAction": "Hidden read-only review",
+  "adminVisibleMember": "You are a visible member",
+  "adminJoinAction": "Join",
+  "adminReenableGroup": "Re-enable",
+  "adminDisableGroup": "Disable group",
+  "adminHiddenReviewTitle": "Hidden review: {group}",
+  "@adminHiddenReviewTitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "adminHiddenReviewNotice": "Read only: you do not join or appear in the member list. Your access is logged.",
+  "adminMessagesLoadFailed": "Could not read messages: {error}",
+  "@adminMessagesLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoMessages": "No messages",
+  "adminUserFallback": "User",
+  "adminImageMessage": "[Image message] ",
+  "adminAudioMessage": "[Audio message] ",
+  "gmBackgroundChoose": "Choose a background from group photos",
+  "gmBackgroundClear": "Remove background",
+  "gmBackgroundSaved": "Group background saved.",
+  "gmBackgroundCleared": "Group background removed.",
+  "gmBackgroundSaveFailed": "Could not save the group background.",
+  "gmBackgroundEmpty": "There are no photos shared in this group to use as a background.",
+  "gmBackgroundLoadFailed": "Could not load group photos.",
+  "adminSectionTitle": "App administration"
 }

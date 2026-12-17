@@ -97,14 +97,12 @@
   "userDefaultStatus": "مرحباً! أستخدم EGYMT",
   "createGroupTitle": "إنشاء مجموعة",
   "createGroupAddImage": "إضافة صورة للمجموعة",
-  "createGroupImageUploading": "جارٍ رفع الصورة...",
   "createGroupNameHint": "اسم المجموعة",
   "createGroupLimitHint": "الحد الأقصى لعدد الأعضاء",
   "createGroupButton": "إنشاء المجموعة",
   "createGroupEnterName": "أدخل اسم المجموعة.",
   "createGroupEnterLimit": "أدخل الحد الأقصى لعدد الأعضاء.",
   "createGroupLimitInvalid": "الحد الأقصى للأعضاء يجب أن يكون عدداً صحيحاً لا يقل عن 1.",
-  "createGroupImageFailed": "تعذّر رفع الصورة. يمكنك إنشاء المجموعة دون صورة.",
   "createGroupCreated": "تم إنشاء المجموعة «{name}».",
   "createGroupFailed": "تعذّر إنشاء المجموعة. تحقّق من اتصالك وحاول مجدداً.",
   "profileChangePhoto": "تغيير الصورة",
@@ -120,7 +118,7 @@
   "profileNameInvalid": "الاسم مطلوب ويجب ألا يتجاوز 40 حرفاً.",
   "profileSaved": "تم تحديث الملف الشخصي",
   "profileSaveFailed": "تعذّر حفظ الملف الشخصي. تحقّق من اتصالك.",
-  "profileLoadFailed": "تعذّر تحميل ملفك الشخصي. تحقّق من اتصالك.",
+  "profileLoadFailed": "تعذر تحميل الملف الشخصي",
   "chatTypeMessage": "اكتب رسالة",
   "chatEditMessageHint": "عدّل الرسالة",
   "chatSend": "إرسال",
@@ -378,5 +376,245 @@
   "mediaNotSent": "لم يتم إرسال الرسالة",
   "notificationsTitle": "الإشعارات",
   "notificationsEmpty": "لا توجد رسائل جديدة",
-  "profilePhotoCropTitle": "قص صورة البروفايل"
+  "profilePhotoCropTitle": "قص صورة البروفايل",
+  "groupsPinned": "تم تثبيت المجموعة",
+  "groupsUnpinned": "تم إلغاء تثبيت المجموعة",
+  "groupsHideOptions": "إخفاء الخيارات",
+  "groupsShowOptions": "إظهار الخيارات",
+  "homeNotifications": "الإشعارات",
+  "gamesTab": "الألعاب",
+  "aiQuizDescription": "تحدَّ أصدقاءك في مسابقات جماعية فورية.",
+  "signInToPlay": "سجّل الدخول أولاً لتشغيل اللعبة.",
+  "quizServiceNotConfigured": "اللعبة جاهزة للدمج، ويتبقى إعداد رابط خدمة اللعبة قبل تشغيل الغرف الجماعية.",
+  "playNow": "ابدأ اللعب",
+  "defaultPlayerName": "لاعب",
+  "aiQuizTitle": "اختبار EGYMT بالذكاء الاصطناعي",
+  "profileTitle": "الملف الشخصي",
+  "profileUnavailable": "هذا الحساب غير متاح",
+  "profileDefaultUser": "مستخدم",
+  "profileIdLabel": "المعرّف",
+  "profileBioStatus": "البايو / الحالة",
+  "profileNoBio": "لم يكتب حالة بعد",
+  "profileMessage": "مراسلة",
+  "profileUnblockFirst": "أزل الحظر أولًا لتتمكن من مراسلته",
+  "profileUnblockMessages": "إلغاء حظر الرسائل",
+  "profileBlockMessages": "حظر الرسائل",
+  "profileUnblockError": "تعذر تحديث الحظر",
+  "profileOpenChatError": "تعذر فتح المحادثة",
+  "profileBlockError": "تعذر تحديث الحظر",
+  "profileBlockDescription": "الحظر يمنع الرسائل الخاصة بينكما. وقد تبقى رسائله ظاهرة داخل المجموعات المشتركة.",
+  "themeColorsTitle": "ألوان التطبيق",
+  "themeOrangeBlack": "الأسود والبرتقالي",
+  "themeMonochrome": "الأسود والأبيض",
+  "themeBlueBlack": "الأسود والأزرق",
+  "themePinkBlack": "الأسود والوردي",
+  "recentChatsTitle": "المحادثات الأخيرة",
+  "chatPinned": "تم تثبيت المحادثة",
+  "chatUnpinned": "تم إلغاء تثبيت المحادثة",
+  "gameUnoTitle": "أونو",
+  "gameUnoDescription": "طابِق الألوان والأرقام. أول لاعب يتخلص من أوراقه يفوز.",
+  "gamePlayNow": "العب الآن",
+  "gameCreateRoom": "إنشاء غرفة",
+  "gameCreateRoomHint": "عامة، أو خاصة برمز دخول",
+  "gameJoinRoom": "الانضمام إلى غرفة",
+  "gameJoinRoomHint": "أدخل رمز الغرفة أو رابط الدعوة",
+  "gameOpenRooms": "الغرف المفتوحة",
+  "gameOpenRoomsHint": "غرف تنتظر لاعبين الآن",
+  "gameOpenRoomsError": "تعذّر تحميل الغرف. حاول بعد قليل.",
+  "gameNoOpenRooms": "لا توجد غرف مفتوحة الآن. أنشئ غرفة!",
+  "gameOpenRoomHostedBy": "يستضيفها {name}",
+  "gameVisibilityPublic": "عامة",
+  "gameVisibilityPrivate": "خاصة",
+  "gameVisibilityPublicHint": "تظهر في الغرف المفتوحة للجميع.",
+  "gameVisibilityPrivateHint": "لا تظهر في القائمة. يدخلها فقط من يملك الرمز أو الرابط.",
+  "gameMaxPlayers": "عدد اللاعبين",
+  "gameCreateConfirm": "إنشاء",
+  "gameRoomCodeHint": "رمز الغرفة أو الرابط",
+  "gameRoomCodeLabel": "رمز الغرفة",
+  "gameJoinConfirm": "انضمام",
+  "gameRoomStatusWaiting": "بانتظار اللاعبين",
+  "gameRoomStatusPlaying": "المباراة جارية",
+  "gameRoomStatusFinished": "انتهت المباراة",
+  "gameRoomStatusClosed": "الغرفة مغلقة",
+  "gameRoomPlayers": "{count} من {max} لاعبين",
+  "gameCopyCode": "نسخ الرمز",
+  "gameCopyLink": "نسخ الرابط",
+  "gameCodeCopied": "تم نسخ رمز الغرفة",
+  "gameLinkCopied": "تم نسخ رابط الدعوة",
+  "gameWaitingSeat": "بانتظار لاعب…",
+  "gameHostBadge": "المضيف",
+  "gameStart": "بدء المباراة",
+  "gameEnterTable": "دخول المباراة",
+  "gameStartNeedPlayers": "يلزم {min} لاعبين على الأقل للبدء.",
+  "gameTableNotReady": "طاولة هذه اللعبة غير متاحة في هذا الإصدار بعد. الغرف والدعوات تعمل بالفعل.",
+  "gameLeaveRoom": "مغادرة الغرفة",
+  "gameRoomClosed": "هذه الغرفة مغلقة.",
+  "gameNoProfile": "ملفك الشخصي لم يكتمل تحميله. حاول بعد لحظات.",
+  "gameErrNotFound": "لم يتم العثور على الغرفة. تحقق من الرمز.",
+  "gameErrFull": "الغرفة ممتلئة.",
+  "gameErrStarted": "بدأت المباراة بالفعل.",
+  "gameErrExpired": "انتهت صلاحية هذه الغرفة.",
+  "gameErrNotAllowed": "غير مسموح لك بدخول هذه الغرفة.",
+  "gameErrInvalidCode": "هذا الرمز غير صالح.",
+  "gameErrFailed": "حدث خطأ. حاول مرة أخرى.",
+  "unoErrNotYourTurn": "ليس دورك الآن",
+  "unoErrIllegalMove": "لا يمكن لعب هذه الورقة الآن",
+  "unoErrAlreadyDrew": "سحبت ورقة بالفعل",
+  "unoErrChooseColor": "اختر اللون أولاً",
+  "unoErrCannotStart": "لا يمكن بدء المباراة قبل اكتمال اللاعبين",
+  "unoErrNotRoomPlayer": "أنت لست عضواً في هذه الغرفة",
+  "unoErrMustPlayDrawn": "بعد السحب يمكنك لعب الورقة التي سحبتها فقط أو تمرير الدور",
+  "unoErrGeneric": "تعذر تنفيذ الحركة. تحقق من اتصالك وحاول مجدداً.",
+  "unoChooseColor": "اختر اللون",
+  "unoConnecting": "جارٍ الاتصال بالغرفة...",
+  "unoWaitingHost": "بانتظار المضيف لبدء المباراة",
+  "unoRoomLabel": "الغرفة {code}",
+  "unoPlayerFallback": "لاعب",
+  "unoOtherPlayerCards": "{name} · {count} ورقة",
+  "unoMatchFinished": "انتهت المباراة",
+  "unoYourTurnNow": "دورك الآن",
+  "unoWaitingOtherTurn": "بانتظار دور اللاعب الآخر",
+  "unoCurrentColor": "اللون الحالي",
+  "unoHandCount": "أوراقك: {count}",
+  "unoYourTurn": "دورك",
+  "unoNotYourTurn": "ليس دورك",
+  "unoDrawCard": "اسحب ورقة",
+  "unoPassTurn": "تمرير الدور",
+  "unoWinnerLabel": "الفائز: {uid}",
+  "unoCardSkip": "منع",
+  "unoCardReverse": "عكس",
+  "unoCardWild": "تغيير",
+  "unoCardWild4": "تغيير +4",
+  "@gameOpenRoomHostedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@gameRoomPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@gameStartNeedPlayers": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoRoomLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@unoOtherPlayerCards": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoHandCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@unoWinnerLabel": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDashboardTitle": "لوحة تحكم الأدمن",
+  "adminAccessCheckFailed": "تعذر التحقق من الصلاحية",
+  "adminNotAuthorized": "ليس لديك صلاحية",
+  "adminGroupsLoadFailed": "تعذر تحميل المجموعات. انشر قواعد Firestore الجديدة. {error}",
+  "@adminGroupsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVerifiedTitle": "صلاحية Super Admin مفعّلة",
+  "adminVerifiedDescription": "الدخول الخفي يتيح قراءة رسائل المجموعات دون إنشاء عضوية أو الظهور في قائمة الأعضاء. الإجراءات الإدارية تُسجّل.",
+  "adminAllGroupsCount": "جميع المجموعات: {count}",
+  "@adminAllGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNoGroups": "لا توجد مجموعات",
+  "adminJoinSuccess": "انضممت وأصبحت ظاهراً للأعضاء",
+  "adminJoinFailed": "فشل الانضمام: {error}",
+  "@adminJoinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGroupReenabled": "تمت إعادة تفعيل المجموعة",
+  "adminGroupDisabled": "تم تعطيل المجموعة",
+  "adminActionFailed": "فشل الإجراء: {error}",
+  "@adminActionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGroupDisabledStatus": "المجموعة معطّلة بالكامل",
+  "adminGroupActiveStatus": "نشطة",
+  "adminHiddenReviewAction": "الدخول الخفي وقراءة الرسائل",
+  "adminVisibleMember": "أنت عضو ظاهر",
+  "adminJoinAction": "انضمام",
+  "adminReenableGroup": "إعادة التفعيل",
+  "adminDisableGroup": "تعطيل المجموعة",
+  "adminHiddenReviewTitle": "مراجعة خفية: {group}",
+  "@adminHiddenReviewTitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "adminHiddenReviewNotice": "قراءة فقط: لا تنضم ولا تظهر في قائمة الأعضاء. دخولك مسجل إدارياً.",
+  "adminMessagesLoadFailed": "تعذر قراءة الرسائل: {error}",
+  "@adminMessagesLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoMessages": "لا توجد رسائل",
+  "adminUserFallback": "مستخدم",
+  "adminImageMessage": "[رسالة صورة] ",
+  "adminAudioMessage": "[رسالة صوتية] ",
+  "gmBackgroundChoose": "اختيار خلفية من صور المجموعة",
+  "gmBackgroundClear": "إزالة الخلفية",
+  "gmBackgroundSaved": "تم حفظ خلفية المجموعة.",
+  "gmBackgroundCleared": "تمت إزالة خلفية المجموعة.",
+  "gmBackgroundSaveFailed": "تعذر حفظ خلفية المجموعة.",
+  "gmBackgroundEmpty": "لا توجد صور مرسلة في هذه المجموعة لاختيارها كخلفية.",
+  "gmBackgroundLoadFailed": "تعذر تحميل صور المجموعة.",
+  "adminSectionTitle": "إدارة التطبيق"
 }

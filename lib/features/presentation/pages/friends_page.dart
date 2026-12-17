@@ -11,7 +11,6 @@ import 'package:self_host_group_chat_app/features/presentation/pages/find_friend
 import 'package:self_host_group_chat_app/features/presentation/widgets/common.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/single_item_user_widget.dart';
-import 'package:self_host_group_chat_app/features/presentation/widgets/recent_direct_chats_section.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -128,28 +127,7 @@ class _FriendsPageState extends State<FriendsPage> {
     );
   }
 
-  Widget _header(List<UserEntity> senders) {
-    final l10n = context.l10n;
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              onPressed: () => push(
-                context: context,
-                widget: FindFriendsPage(uid: widget.uid, service: _service),
-              ),
-              icon: Icon(Icons.person_search_outlined),
-              label: Text(l10n.friendsFindAction),
-            ),
-          ),
-        ),
-        _requestsCard(senders),
-      ],
-    );
-  }
+  Widget _header(List<UserEntity> senders) => _requestsCard(senders);
 
   @override
   Widget build(BuildContext context) {
@@ -158,9 +136,20 @@ class _FriendsPageState extends State<FriendsPage> {
     final chatEnabled = ProposedRulesFeatures.directChat;
     return Scaffold(
       backgroundColor: egBlack,
+      // In the Arabic RTL layout, endFloat places this action at bottom-left.
+      floatingActionButton: FloatingActionButton(
+        tooltip: l10n.friendsFindAction,
+        backgroundColor: egOrange,
+        foregroundColor: Colors.black,
+        onPressed: () => push(
+          context: context,
+          widget: FindFriendsPage(uid: widget.uid, service: _service),
+        ),
+        child: Icon(Icons.person_add_alt_1),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: Column(
         children: [
-          RecentDirectChatsSection(uid: widget.uid),
           Expanded(
             child: StreamBuilder<List<UserEntity>>(
         stream: _requests,

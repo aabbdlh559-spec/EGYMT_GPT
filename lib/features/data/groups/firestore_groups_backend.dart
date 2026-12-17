@@ -63,13 +63,10 @@ class FirestoreGroupsBackend implements GroupsBackend {
             .toSet())
         .transform(_membershipErrorFallback());
 
-    // Owner-created approval groups can be safely queried by owner and
-    // joinMode: the Firestore rules allow reads of approval groups. This is a
-    // secure fallback for the creator's own groups only; invite-only groups
-    // still require the membership query and are never exposed by this query.
+    // Owners can read their own group documents, including invite-only groups.
+    // This also recovers older owner groups whose membership record is missing.
     final ownedApprovalGroups = _groups
         .where('uid', isEqualTo: uid)
-        .where('joinMode', isEqualTo: 'approval')
         .snapshots()
         .map((snapshot) => snapshot.docs.map((doc) => doc.id).toSet())
         .transform(StreamTransformer<Set<String>, Set<String>>.fromHandlers(
@@ -230,11 +227,10 @@ class FirestoreGroupsBackend implements GroupsBackend {
 
   @override
   Future<int> restoreOwnerMemberships(String uid) async {
-    // Only public groups can be listed this way: a private group without any
-    // membership is unreadable for everybody, including its owner.
+    // The rules allow an owner to read their own group metadata, even when it
+    // is invite-only. Restore only the missing owner membership document.
     final owned = await _groups
         .where('uid', isEqualTo: uid)
-        .where('joinMode', isEqualTo: 'approval')
         .get();
     var restored = 0;
     for (final doc in owned.docs) {
