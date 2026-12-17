@@ -709,5 +709,12 @@
   "adminNoMessages": "No messages",
   "adminUserFallback": "User",
   "adminImageMessage": "[Image message] ",
-  "adminAudioMessage": "[Audio message] "
+  "adminAudioMessage": "[Audio message] ",
+  "gmBackgroundChoose": "Choose a background from group photos",
+  "gmBackgroundClear": "Remove background",
+  "gmBackgroundSaved": "Group background saved.",
+  "gmBackgroundCleared": "Group background removed.",
+  "gmBackgroundSaveFailed": "Could not save the group background.",
+  "gmBackgroundEmpty": "There are no photos shared in this group to use as a background.",
+  "gmBackgroundLoadFailed": "Could not load group photos."
 }

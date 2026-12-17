@@ -608,5 +608,12 @@
   "adminNoMessages": "لا توجد رسائل",
   "adminUserFallback": "مستخدم",
   "adminImageMessage": "[رسالة صورة] ",
-  "adminAudioMessage": "[رسالة صوتية] "
+  "adminAudioMessage": "[رسالة صوتية] ",
+  "gmBackgroundChoose": "اختيار خلفية من صور المجموعة",
+  "gmBackgroundClear": "إزالة الخلفية",
+  "gmBackgroundSaved": "تم حفظ خلفية المجموعة.",
+  "gmBackgroundCleared": "تمت إزالة خلفية المجموعة.",
+  "gmBackgroundSaveFailed": "تعذر حفظ خلفية المجموعة.",
+  "gmBackgroundEmpty": "لا توجد صور مرسلة في هذه المجموعة لاختيارها كخلفية.",
+  "gmBackgroundLoadFailed": "تعذر تحميل صور المجموعة."
 }

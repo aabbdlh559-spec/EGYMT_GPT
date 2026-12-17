@@ -106,7 +106,7 @@ service cloud.firestore {
           resource.data.joinMode == 'approval'
           || resource.data.joinMode == null
           || isGroupMember(groupId)
-          || isGroupOwner(groupId)
+          || resource.data.uid == request.auth.uid
         ));
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
@@ -123,12 +123,15 @@ service cloud.firestore {
       ) || (
         isGroupModerator(groupId)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['groupName', 'groupProfileImage', 'readOnly'])
+          .hasOnly(['groupName', 'groupProfileImage', 'groupBackgroundImage', 'readOnly'])
         && request.resource.data.groupName is string
         && request.resource.data.groupName.size() > 0
         && request.resource.data.groupName.size() <= 80
         && request.resource.data.groupProfileImage is string
         && request.resource.data.groupProfileImage.size() <= 2048
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['groupBackgroundImage'])
+          || (request.resource.data.groupBackgroundImage is string
+            && request.resource.data.groupBackgroundImage.size() <= 2048))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['readOnly'])
           || request.resource.data.readOnly is bool)
       ) || (
