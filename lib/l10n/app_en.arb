@@ -640,5 +640,74 @@
         "type": "String"
       }
     }
-  }
+  },
+  "adminDashboardTitle": "Super Admin Dashboard",
+  "adminAccessCheckFailed": "Could not verify access.",
+  "adminNotAuthorized": "You are not authorized.",
+  "adminGroupsLoadFailed": "Could not load groups. Publish the updated Firestore rules. {error}",
+  "@adminGroupsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVerifiedTitle": "Super Admin verified",
+  "adminVerifiedDescription": "Hidden review reads group messages without creating membership or appearing in the member list. Administrative actions are logged.",
+  "adminAllGroupsCount": "All groups: {count}",
+  "@adminAllGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNoGroups": "No groups",
+  "adminJoinSuccess": "You joined and are visible to members.",
+  "adminJoinFailed": "Join failed: {error}",
+  "@adminJoinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGroupReenabled": "Group re-enabled.",
+  "adminGroupDisabled": "Group disabled.",
+  "adminActionFailed": "Action failed: {error}",
+  "@adminActionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGroupDisabledStatus": "Group is fully disabled",
+  "adminGroupActiveStatus": "Active",
+  "adminHiddenReviewAction": "Hidden read-only review",
+  "adminVisibleMember": "You are a visible member",
+  "adminJoinAction": "Join",
+  "adminReenableGroup": "Re-enable",
+  "adminDisableGroup": "Disable group",
+  "adminHiddenReviewTitle": "Hidden review: {group}",
+  "@adminHiddenReviewTitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "adminHiddenReviewNotice": "Read only: you do not join or appear in the member list. Your access is logged.",
+  "adminMessagesLoadFailed": "Could not read messages: {error}",
+  "@adminMessagesLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoMessages": "No messages",
+  "adminUserFallback": "User",
+  "adminImageMessage": "[Image message] ",
+  "adminAudioMessage": "[Audio message] "
 }

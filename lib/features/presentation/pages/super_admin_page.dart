@@ -4,6 +4,7 @@ import 'package:self_host_group_chat_app/features/data/remote/models/group_model
 import 'package:self_host_group_chat_app/features/domain/entities/group_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
+import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
 class SuperAdminPage extends StatelessWidget {
   final String currentUid;
@@ -45,24 +46,24 @@ class SuperAdminPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = context.l10n;
     final adminRef = db.collection('adminUsers').doc(currentUid);
     return Scaffold(
-      appBar: AppBar(title: Text(ar ? 'لوحة تحكم الأدمن' : 'Super Admin Dashboard')),
+      appBar: AppBar(title: Text(l10n.adminDashboardTitle)),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: adminRef.snapshots(),
         builder: (context, auth) {
-          if (auth.hasError) return Center(child: Text(ar ? 'تعذر التحقق من الصلاحية' : 'Could not verify access'));
+          if (auth.hasError) return Center(child: Text(l10n.adminAccessCheckFailed));
           if (!auth.hasData) return EgymtLoading();
           if (auth.data?.data()?['role'] != 'superadmin') {
-            return Center(child: Text(ar ? 'ليس لديك صلاحية' : 'Not authorized'));
+            return Center(child: Text(l10n.adminNotAuthorized));
           }
           return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
             stream: db.collection('groups').snapshots(),
             builder: (context, snapshot) {
               if (snapshot.hasError) return Center(child: Padding(
                 padding: const EdgeInsets.all(20),
-                child: Text((ar ? 'تعذر تحميل المجموعات. انشر قواعد Firestore الجديدة. ' : 'Could not load groups. Publish updated Firestore rules. ') + snapshot.error.toString()),
+                child: Text(l10n.adminGroupsLoadFailed(snapshot.error.toString())),
               ));
               if (!snapshot.hasData) return EgymtLoading();
               final groups = snapshot.data!.docs.map((d) => GroupModel.fromSnapshot(d)).toList()
@@ -73,20 +74,18 @@ class SuperAdminPage extends StatelessWidget {
                   EgymtCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Icon(Icons.admin_panel_settings_outlined, color: egOrange, size: 40),
                     const SizedBox(height: 8),
-                    Text(ar ? 'صلاحية Super Admin مفعّلة' : 'Super Admin verified',
+                    Text(l10n.adminVerifiedTitle,
                       style: TextStyle(color: egText, fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 6),
-                    Text(ar
-                      ? 'الدخول الخفي يتيح قراءة رسائل المجموعات دون إنشاء عضوية أو الظهور في قائمة الأعضاء. الإجراءات الإدارية تُسجّل.'
-                      : 'Hidden review reads group messages without creating membership or appearing in the member list. Admin actions are logged.',
+                    Text(l10n.adminVerifiedDescription,
                       style: TextStyle(color: egMuted, height: 1.4)),
                   ])),
                   const SizedBox(height: 16),
-                  Text((ar ? 'جميع المجموعات: ' : 'All groups: ') + groups.length.toString(),
+                  Text(l10n.adminAllGroupsCount(groups.length),
                     style: TextStyle(color: egText, fontSize: 17, fontWeight: FontWeight.w700)),
                   if (groups.isEmpty) Padding(
                     padding: const EdgeInsets.all(20),
-                    child: Text(ar ? 'لا توجد مجموعات' : 'No groups', textAlign: TextAlign.center)),
+                    child: Text(l10n.adminNoGroups, textAlign: TextAlign.center)),
                   ...groups.map((group) => _AdminGroupTile(
                     group: group,
                     uid: currentUid,
@@ -95,10 +94,10 @@ class SuperAdminPage extends StatelessWidget {
                       try {
                         await join(group);
                         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(ar ? 'انضممت وأصبحت ظاهرًا للأعضاء' : 'Joined; you are visible to members')));
+                          SnackBar(content: Text(l10n.adminJoinSuccess)));
                       } catch (e) {
                         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text((ar ? 'فشل الانضمام: ' : 'Join failed: ') + e.toString())));
+                          SnackBar(content: Text(l10n.adminJoinFailed(e.toString()))));
                       }
                     },
                     onToggle: () async {
@@ -106,11 +105,11 @@ class SuperAdminPage extends StatelessWidget {
                         await setDisabled(group, !group.disabled);
                         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(group.disabled
-                            ? (ar ? 'تمت إعادة تفعيل المجموعة' : 'Group re-enabled')
-                            : (ar ? 'تم تعطيل الكتابة في المجموعة' : 'Group posting disabled'))));
+                            ? l10n.adminGroupReenabled
+                            : l10n.adminGroupDisabled)));
                       } catch (e) {
                         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text((ar ? 'فشل الإجراء: ' : 'Action failed: ') + e.toString())));
+                          SnackBar(content: Text(l10n.adminActionFailed(e.toString()))));
                       }
                     },
                   )),
@@ -134,7 +133,7 @@ class _AdminGroupTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = context.l10n;
     final member = FirebaseFirestore.instance.collection('groupChatChannel').doc(group.groupId)
       .collection('members').doc(uid);
     return Card(
@@ -145,23 +144,23 @@ class _AdminGroupTile extends StatelessWidget {
           Text(group.groupName.isEmpty ? group.groupId : group.groupName,
             style: TextStyle(color: egText, fontWeight: FontWeight.w700, fontSize: 16)),
           const SizedBox(height: 4),
-          Text(group.disabled ? (ar ? 'المجموعة معطّلة بالكامل' : 'Group disabled') : (ar ? 'نشطة' : 'Active'),
+          Text(group.disabled ? l10n.adminGroupDisabledStatus : l10n.adminGroupActiveStatus,
             style: TextStyle(color: group.disabled ? egError : egMuted, fontSize: 12)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 4, children: [
             OutlinedButton.icon(onPressed: onReview, icon: const Icon(Icons.visibility_outlined),
-              label: Text(ar ? 'الدخول الخفي وقراءة الرسائل' : 'Hidden read-only review')),
+              label: Text(l10n.adminHiddenReviewAction)),
             StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
               stream: member.snapshots(),
               builder: (context, s) {
                 final isMember = s.data?.exists == true;
                 return OutlinedButton.icon(onPressed: isMember ? null : onJoin,
                   icon: Icon(isMember ? Icons.check : Icons.group_add_outlined),
-                  label: Text(isMember ? (ar ? 'أنت عضو ظاهر' : 'Visible member') : (ar ? 'انضمام' : 'Join')));
+                  label: Text(isMember ? l10n.adminVisibleMember : l10n.adminJoinAction));
               }),
             OutlinedButton.icon(onPressed: onToggle,
               icon: Icon(group.disabled ? Icons.lock_open : Icons.lock_outline),
-              label: Text(group.disabled ? (ar ? 'إعادة التفعيل' : 'Re-enable') : (ar ? 'تعطيل المجموعة' : 'Disable group'))),
+              label: Text(group.disabled ? l10n.adminReenableGroup : l10n.adminDisableGroup)),
           ]),
         ]),
       ),
@@ -175,37 +174,35 @@ class _AdminMessagesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = context.l10n;
     final query = FirebaseFirestore.instance.collection('groupChatChannel').doc(group.groupId)
       .collection('messages').orderBy('time', descending: true);
     return Scaffold(
-      appBar: AppBar(title: Text((ar ? 'مراجعة خفية: ' : 'Hidden review: ') + group.groupName)),
+      appBar: AppBar(title: Text(l10n.adminHiddenReviewTitle(group.groupName)),
       body: Column(children: [
         Container(width: double.infinity, color: egSurface, padding: const EdgeInsets.all(10),
-          child: Text(ar
-            ? 'قراءة فقط: لا تنضم ولا تظهر في قائمة الأعضاء. دخولك مسجل إداريًا.'
-            : 'Read only: you do not join or appear in the member list. Access is logged.',
+          child: Text(l10n.adminHiddenReviewNotice,
             textAlign: TextAlign.center, style: TextStyle(color: egMuted, fontSize: 12))),
         Expanded(child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
           stream: query.snapshots(),
           builder: (context, s) {
             if (s.hasError) return Center(child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Text((ar ? 'تعذر قراءة الرسائل: ' : 'Could not read messages: ') + s.error.toString())));
+              child: Text(l10n.adminMessagesLoadFailed(s.error.toString()))));
             if (!s.hasData) return const Center(child: CircularProgressIndicator());
-            if (s.data!.docs.isEmpty) return Center(child: Text(ar ? 'لا توجد رسائل' : 'No messages'));
+            if (s.data!.docs.isEmpty) return Center(child: Text(l10n.adminNoMessages));
             return ListView.builder(
               reverse: true,
               padding: const EdgeInsets.all(12),
               itemCount: s.data!.docs.length,
               itemBuilder: (context, i) {
                 final data = s.data!.docs[i].data();
-                final sender = data['senderName'] is String ? data['senderName'] as String : (ar ? 'مستخدم' : 'User');
+                final sender = data['senderName'] is String ? data['senderName'] as String : l10n.adminUserFallback;
                 final type = data['type'] is String ? data['type'] as String : 'TEXT';
                 final content = data['content'] is String ? data['content'] as String : '';
                 final shown = type == 'TEXT' ? content : (type == 'IMAGE'
-                  ? (ar ? '[رسالة صورة] ' : '[Image message] ') + content
-                  : type == 'AUDIO' ? (ar ? '[رسالة صوتية] ' : '[Audio message] ') + content : type);
+                  ? l10n.adminImageMessage + content
+                  : type == 'AUDIO' ? l10n.adminAudioMessage + content : type);
                 final timestamp = data['time'];
                 final date = timestamp is Timestamp ? timestamp.toDate().toLocal().toString() : '';
                 return Card(color: egSurface, child: ListTile(

@@ -539,5 +539,74 @@
         "type": "String"
       }
     }
-  }
+  },
+  "adminDashboardTitle": "لوحة تحكم الأدمن",
+  "adminAccessCheckFailed": "تعذر التحقق من الصلاحية",
+  "adminNotAuthorized": "ليس لديك صلاحية",
+  "adminGroupsLoadFailed": "تعذر تحميل المجموعات. انشر قواعد Firestore الجديدة. {error}",
+  "@adminGroupsLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVerifiedTitle": "صلاحية Super Admin مفعّلة",
+  "adminVerifiedDescription": "الدخول الخفي يتيح قراءة رسائل المجموعات دون إنشاء عضوية أو الظهور في قائمة الأعضاء. الإجراءات الإدارية تُسجّل.",
+  "adminAllGroupsCount": "جميع المجموعات: {count}",
+  "@adminAllGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNoGroups": "لا توجد مجموعات",
+  "adminJoinSuccess": "انضممت وأصبحت ظاهراً للأعضاء",
+  "adminJoinFailed": "فشل الانضمام: {error}",
+  "@adminJoinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGroupReenabled": "تمت إعادة تفعيل المجموعة",
+  "adminGroupDisabled": "تم تعطيل المجموعة",
+  "adminActionFailed": "فشل الإجراء: {error}",
+  "@adminActionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGroupDisabledStatus": "المجموعة معطّلة بالكامل",
+  "adminGroupActiveStatus": "نشطة",
+  "adminHiddenReviewAction": "الدخول الخفي وقراءة الرسائل",
+  "adminVisibleMember": "أنت عضو ظاهر",
+  "adminJoinAction": "انضمام",
+  "adminReenableGroup": "إعادة التفعيل",
+  "adminDisableGroup": "تعطيل المجموعة",
+  "adminHiddenReviewTitle": "مراجعة خفية: {group}",
+  "@adminHiddenReviewTitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "adminHiddenReviewNotice": "قراءة فقط: لا تنضم ولا تظهر في قائمة الأعضاء. دخولك مسجل إدارياً.",
+  "adminMessagesLoadFailed": "تعذر قراءة الرسائل: {error}",
+  "@adminMessagesLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoMessages": "لا توجد رسائل",
+  "adminUserFallback": "مستخدم",
+  "adminImageMessage": "[رسالة صورة] ",
+  "adminAudioMessage": "[رسالة صوتية] "
 }
