@@ -411,8 +411,6 @@
   "recentChatsTitle": "المحادثات الأخيرة",
   "chatPinned": "تم تثبيت المحادثة",
   "chatUnpinned": "تم إلغاء تثبيت المحادثة",
-  "gamesNone": "لا توجد ألعاب متاحة بعد",
-  "gamesHubSubtitle": "العب مع أصدقائك لحظيًا",
   "gameUnoTitle": "أونو",
   "gameUnoDescription": "طابِق الألوان والأرقام. أول لاعب يتخلص من أوراقه يفوز.",
   "gamePlayNow": "العب الآن",
@@ -486,5 +484,12 @@
   "unoCardSkip": "منع",
   "unoCardReverse": "عكس",
   "unoCardWild": "تغيير",
-  "unoCardWild4": "تغيير +4"
+  "unoCardWild4": "تغيير +4",
+  "@gameOpenRoomHostedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

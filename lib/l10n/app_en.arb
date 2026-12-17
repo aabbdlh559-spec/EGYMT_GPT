@@ -512,8 +512,6 @@
   "recentChatsTitle": "Recent chats",
   "chatPinned": "Chat pinned",
   "chatUnpinned": "Chat unpinned",
-  "gamesNone": "No games available yet",
-  "gamesHubSubtitle": "Play with friends in real time",
   "gameUnoTitle": "UNO",
   "gameUnoDescription": "Match colors and numbers. The first player to empty their hand wins.",
   "gamePlayNow": "Play now",
@@ -587,5 +585,12 @@
   "unoCardSkip": "Skip",
   "unoCardReverse": "Reverse",
   "unoCardWild": "Wild",
-  "unoCardWild4": "Wild +4"
+  "unoCardWild4": "Wild +4",
+  "@gameOpenRoomHostedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
