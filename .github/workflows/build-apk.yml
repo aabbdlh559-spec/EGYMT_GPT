@@ -11,8 +11,6 @@ on:
       - "android/**"
       - "pubspec.yaml"
       - "pubspec.lock"
-      - "packages/**"
-      - "scripts/prepare_ai_quiz.py"
       - "firestore.rules"
       - ".github/workflows/build-apk.yml"
   push:
@@ -53,9 +51,6 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
-      - name: Prepare EGYMT AI Quiz package
-        run: python3 scripts/prepare_ai_quiz.py
-
       - name: Get dependencies
         run: flutter pub get
 
@@ -63,10 +58,7 @@ jobs:
         run: flutter test
 
       - name: Build arm64 debug APK
-        run: >-
-          flutter build apk --debug --target-platform android-arm64
-          --dart-define=QUIZ_FUNCTION_URL=https://kdhrrxqfcjriupfzfidc.supabase.co/functions/v1/quiz-game
-          --dart-define=QUIZ_ANON_KEY=sb_publishable_pWdRlsbGW7SbS2F8HwHtiw_aROH8NrN
+        run: flutter build apk --debug --target-platform android-arm64
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
