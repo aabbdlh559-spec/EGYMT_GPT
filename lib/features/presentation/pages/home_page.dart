@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:egymt_ai_quiz/egymt_ai_quiz.dart';
 import 'package:self_host_group_chat_app/features/games/built_in_games.dart';
 import 'package:self_host_group_chat_app/features/games/platform/pages/game_menu_page.dart';
 import 'package:self_host_group_chat_app/features/games/platform/room_actions.dart';
@@ -104,57 +102,11 @@ class _HomePageState extends State<HomePage> {
 
   Widget _gamesPage() {
     final l10n = AppLocalizations.of(context)!;
-    final user = FirebaseAuth.instance.currentUser;
-    final functionUrl = const String.fromEnvironment('QUIZ_FUNCTION_URL');
-    final anonKey = const String.fromEnvironment('QUIZ_ANON_KEY');
     final uno = builtInGames.first;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        EgymtCard(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.psychology_alt_rounded, size: 58, color: egOrange),
-              const SizedBox(height: 16),
-              Text(l10n.aiQuizTitle,
-                style: TextStyle(color: egText, fontSize: 22, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 10),
-              Text(l10n.aiQuizDescription, textAlign: TextAlign.center,
-                style: TextStyle(color: egMuted, fontSize: 14, height: 1.5)),
-              const SizedBox(height: 20),
-              if (user == null)
-                Text(l10n.signInToPlay, textAlign: TextAlign.center,
-                  style: TextStyle(color: egMuted))
-              else if (functionUrl.isEmpty)
-                Text(l10n.quizServiceNotConfigured, textAlign: TextAlign.center,
-                  style: TextStyle(color: egMuted, height: 1.5))
-              else
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: egOrange,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14)),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(l10n.playNow),
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => QuizEntry(
-                        functionUrl: functionUrl,
-                        anonKey: anonKey.isEmpty ? null : anonKey,
-                        uid: user.uid,
-                        displayName: user.displayName ?? l10n.defaultPlayerName,
-                        tokenProvider: () => user.getIdToken(),
-                      ))),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
         InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: () => Navigator.push(context, MaterialPageRoute(
