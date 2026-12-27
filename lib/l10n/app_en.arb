@@ -718,4 +718,6 @@
   "gmBackgroundEmpty": "There are no photos shared in this group to use as a background.",
   "gmBackgroundLoadFailed": "Could not load group photos.",
   "adminSectionTitle": "App administration"
+  ,"friendsPinned": "Chat pinned to the top."
+  ,"friendsUnpinned": "Chat unpinned."
 }
