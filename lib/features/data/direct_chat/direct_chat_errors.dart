@@ -4,6 +4,7 @@ enum DirectChatError {
   notReady,
   cannotResend,
   sendFailed,
+  blocked,
   editOwnOnly,
   emptyMessage,
   editFailed,

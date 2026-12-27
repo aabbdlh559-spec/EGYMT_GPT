@@ -64,6 +64,8 @@ String directChatErrorText(AppLocalizations l10n, DirectChatError error) {
       return l10n.dcErrCannotResend;
     case DirectChatError.sendFailed:
       return l10n.dcErrSendFailed;
+    case DirectChatError.blocked:
+      return l10n.mediaBlocked;
     case DirectChatError.editOwnOnly:
       return l10n.dcErrEditOwnOnly;
     case DirectChatError.emptyMessage:

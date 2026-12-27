@@ -53,12 +53,14 @@ class _GroupsPageState extends State<GroupsPage> {
     _service = widget.service ?? GroupService(FirestoreGroupsBackend(FirebaseFirestore.instance));
     _groups = _service.watchMyGroups(widget.uid);
     _hidden = _service.watchHiddenGroups(widget.uid);
-    _pinSubscription = FirebaseFirestore.instance.collection('users').doc(widget.uid)
-        .snapshots().listen((doc) {
+    if (widget.service == null) {
+      _pinSubscription = FirebaseFirestore.instance.collection('users').doc(widget.uid)
+          .snapshots().listen((doc) {
       final raw = doc.data()?['pinnedGroupIds'];
       final ids = raw is List ? raw.whereType<String>().toSet() : <String>{};
-      if (mounted) setState(() => _pinnedGroupIds = ids);
-    });
+        if (mounted) setState(() => _pinnedGroupIds = ids);
+      });
+    }
     // Very old groups may lack the owner's own membership record. Adding it keeps
     // those groups in the owner's list; it never changes or removes anything.
     _service.restoreOwnerMemberships(widget.uid);
@@ -96,9 +98,7 @@ class _GroupsPageState extends State<GroupsPage> {
             ? FieldValue.arrayUnion([group.groupId])
             : FieldValue.arrayRemove([group.groupId]),
       });
-      _message(Localizations.localeOf(context).languageCode == 'ar'
-          ? (pin ? 'تم تثبيت المجموعة' : 'تم إلغاء تثبيت المجموعة')
-          : (pin ? 'Group pinned' : 'Group unpinned'));
+      _message(pin ? context.l10n.groupsPinned : context.l10n.groupsUnpinned);
     } catch (_) {
       _message(context.l10n.groupsLoadFailed);
     }
@@ -217,12 +217,8 @@ class _GroupsPageState extends State<GroupsPage> {
             alignment: Alignment.center,
             child: IconButton(
               tooltip: _actionsExpanded
-                  ? (Localizations.localeOf(context).languageCode == 'ar'
-                      ? 'إخفاء الخيارات'
-                      : 'Hide options')
-                  : (Localizations.localeOf(context).languageCode == 'ar'
-                      ? 'إظهار الخيارات'
-                      : 'Show options'),
+                  ? (l10n.groupsHideOptions)
+                  : (l10n.groupsShowOptions),
               visualDensity: VisualDensity.compact,
               onPressed: () => setState(() => _actionsExpanded = !_actionsExpanded),
               icon: AnimatedRotation(

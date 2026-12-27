@@ -11,6 +11,7 @@ import 'package:self_host_group_chat_app/features/presentation/cubit/theme/egymt
 import 'package:self_host_group_chat_app/features/presentation/cubit/user/user_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/link_account_dialog.dart';
 import 'package:self_host_group_chat_app/features/presentation/pages/profile_page.dart';
+import 'package:self_host_group_chat_app/features/presentation/pages/super_admin_page.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/common.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
@@ -319,31 +320,31 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Widget _themeCard(Locale locale, EgymtThemeChoice selected) {
-    final isArabic = locale.languageCode == 'ar';
+    final l10n = context.l10n;
     return EgymtCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والبرتقالي' : 'Black & Orange',
+            label: l10n.themeOrangeBlack,
             choice: EgymtThemeChoice.orange,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والأبيض' : 'Black & White',
+            label: l10n.themeMonochrome,
             choice: EgymtThemeChoice.monochrome,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والأزرق' : 'Black & Blue',
+            label: l10n.themeBlueBlack,
             choice: EgymtThemeChoice.blue,
             selected: selected,
           ),
           SizedBox(height: 10),
           _themeChoiceTile(
-            label: isArabic ? 'الأسود والوردي' : 'Black & Pink',
+            label: l10n.themePinkBlack,
             choice: EgymtThemeChoice.pink,
             selected: selected,
           ),
@@ -430,10 +431,39 @@ class _AccountPageState extends State<AccountPage> {
                       ],
                     ),
                     SizedBox(height: 28),
-                    EgymtSectionTitle(locale.languageCode == 'ar' ? 'ألوان التطبيق' : 'App colors'),
+                    EgymtSectionTitle(l10n.themeColorsTitle),
                     SizedBox(height: 10),
                     BlocBuilder<EgymtThemeCubit, EgymtThemeChoice>(
                       builder: (context, selectedTheme) => _themeCard(locale, selectedTheme),
+                    ),
+                    StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                      stream: FirebaseFirestore.instance
+                          .collection('adminUsers')
+                          .doc(widget.uid)
+                          .snapshots(),
+                      builder: (context, adminSnapshot) {
+                        final isSuperAdmin =
+                            adminSnapshot.data?.data()?['role'] == 'superadmin';
+                        if (!isSuperAdmin) return SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(height: 24),
+                            EgymtSectionTitle(
+                              l10n.adminSectionTitle,
+                            ),
+                            SizedBox(height: 10),
+                            EgymtButton(
+                              label: l10n.adminDashboardTitle,
+                              icon: Icons.admin_panel_settings_outlined,
+                              onTap: () => push(
+                                context: context,
+                                widget: SuperAdminPage(currentUid: widget.uid),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     SizedBox(height: 28),
                     EgymtSectionTitle(l10n.securitySection),

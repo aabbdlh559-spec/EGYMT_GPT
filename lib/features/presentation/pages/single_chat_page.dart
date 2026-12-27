@@ -407,11 +407,30 @@ class _SingleChatPageState extends State<SingleChatPage> {
       }
     });
 
-    return ListView.builder(
-      controller: _scrollController,
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      itemCount: state.messages.length,
-      itemBuilder: (_, index) => _messageBubble(state.messages[index], state),
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance.collection('groups')
+          .doc(widget.singleChatEntity.groupId).snapshots(),
+      builder: (context, groupSnapshot) {
+        final backgroundUrl = groupSnapshot.data?.data()?['groupBackgroundImage'] as String? ?? '';
+        return Container(
+          decoration: backgroundUrl.isEmpty
+              ? null
+              : BoxDecoration(
+                  image: DecorationImage(
+                    image: NetworkImage(backgroundUrl),
+                    fit: BoxFit.cover,
+                    opacity: 0.22,
+                    onError: (_, __) {},
+                  ),
+                ),
+          child: ListView.builder(
+            controller: _scrollController,
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            itemCount: state.messages.length,
+            itemBuilder: (_, index) => _messageBubble(state.messages[index], state),
+          ),
+        );
+      },
     );
   }
 

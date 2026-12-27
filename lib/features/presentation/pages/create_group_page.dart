@@ -1,15 +1,10 @@
-import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:self_host_group_chat_app/features/data/groups/group_lists.dart';
-import 'package:self_host_group_chat_app/features/data/remote/data_sources/storage_provider.dart';
 import 'package:self_host_group_chat_app/features/domain/entities/group_entity.dart';
 import 'package:self_host_group_chat_app/features/presentation/cubit/group/group_cubit.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/egymt_widgets.dart';
-import 'package:self_host_group_chat_app/features/presentation/widgets/profile_widget.dart';
 import 'package:self_host_group_chat_app/features/presentation/widgets/theme/style.dart';
 import 'package:self_host_group_chat_app/l10n/l10n_texts.dart';
 
@@ -23,11 +18,20 @@ class CreateGroupPage extends StatefulWidget {
 }
 
 class _CreateGroupPageState extends State<CreateGroupPage> {
+  static const List<String> _groupEmblems = [
+    'assets/group_emblems/01_wings_of_freedom.png',
+    'assets/group_emblems/02_garrison_rose.png',
+    'assets/group_emblems/03_military_police_unicorn.png',
+    'assets/group_emblems/04_cadet_corps_swords.png',
+    'assets/group_emblems/05_the_walls.png',
+    'assets/group_emblems/06_odm_gear_blades.png',
+    'assets/group_emblems/07_basement_key.png',
+    'assets/group_emblems/08_titans_crest.png',
+  ];
+  // The selected bundled asset path is saved as the group's image identifier.
+  int _selectedEmblemIndex = 0;
   final TextEditingController _groupNameController = TextEditingController();
   final TextEditingController _limitController = TextEditingController();
-  File? _image;
-  String? _profileUrl;
-  bool _isUploadingImage = false;
   bool _creating = false;
   String _joinMode = "approval";
   String _category = GroupCategories.general;
@@ -37,36 +41,6 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _pickImage() async {
-    if (_isUploadingImage) return;
-    try {
-      final pickedFile = await ImagePicker.platform.getImage(source: ImageSource.gallery);
-      if (pickedFile == null) return;
-      final file = File(pickedFile.path);
-      setState(() {
-        _image = file;
-        _profileUrl = null;
-        _isUploadingImage = true;
-      });
-      try {
-        final url = await StorageProviderRemoteDataSource.uploadFile(file: file);
-        if (!mounted) return;
-        setState(() {
-          _profileUrl = url;
-          _isUploadingImage = false;
-        });
-      } catch (_) {
-        if (!mounted) return;
-        setState(() {
-          _profileUrl = '';
-          _isUploadingImage = false;
-        });
-        _snack(context.l10n.createGroupImageFailed);
-      }
-    } catch (_) {
-      _snack(context.l10n.createGroupImageFailed);
-    }
-  }
 
   @override
   void dispose() {
@@ -86,40 +60,70 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: GestureDetector(
-                  onTap: _pickImage,
-                  child: Column(
+              Column(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      _groupEmblems[_selectedEmblemIndex],
+                      width: 104,
+                      height: 104,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    l10n.createGroupAddImage,
+                    style: TextStyle(fontSize: 14, color: egOrange, fontWeight: FontWeight.w600),
+                  ),
+                  SizedBox(height: 14),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    runSpacing: 10,
                     children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          ClipOval(
-                            child: SizedBox(
-                              width: 96,
-                              height: 96,
-                              child: profileWidget(image: _image),
+                      for (int index = 0; index < _groupEmblems.length; index++)
+                        GestureDetector(
+                          onTap: _creating ? null : () => setState(() => _selectedEmblemIndex = index),
+                          child: Container(
+                            width: 64,
+                            height: 64,
+                            padding: EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: _selectedEmblemIndex == index ? egOrange : egBorder,
+                                width: _selectedEmblemIndex == index ? 2.5 : 1,
+                              ),
+                            ),
+                            child: Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.asset(
+                                    _groupEmblems[index],
+                                    width: 58,
+                                    height: 58,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                if (_selectedEmblemIndex == index)
+                                  PositionedDirectional(
+                                    end: 2,
+                                    top: 2,
+                                    child: Container(
+                                      padding: EdgeInsets.all(2),
+                                      decoration: BoxDecoration(color: egOrange, shape: BoxShape.circle),
+                                      child: Icon(Icons.check, size: 12, color: Colors.black),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
-                          PositionedDirectional(
-                            bottom: 0,
-                            end: 0,
-                            child: Container(
-                              padding: EdgeInsets.all(6),
-                              decoration: BoxDecoration(color: egOrange, shape: BoxShape.circle),
-                              child: Icon(Icons.camera_alt, size: 16, color: Colors.black),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10),
-                      Text(
-                        _isUploadingImage ? l10n.createGroupImageUploading : l10n.createGroupAddImage,
-                        style: TextStyle(fontSize: 14, color: egOrange, fontWeight: FontWeight.w600),
-                      ),
+                        ),
                     ],
                   ),
-                ),
+                ],
               ),
               SizedBox(height: 28),
               EgymtField(
@@ -175,7 +179,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
               EgymtButton(
                 label: l10n.createGroupButton,
                 busy: _creating,
-                onTap: _isUploadingImage ? null : _submit,
+                onTap: _submit,
               ),
             ],
           ),
@@ -185,7 +189,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   }
 
   Future<void> _submit() async {
-    if (_creating || _isUploadingImage) return;
+    if (_creating) return;
     final l10n = context.l10n;
     final name = _groupNameController.text.trim();
     final limitText = _limitController.text.trim();
@@ -214,7 +218,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
           uid: widget.uid,
           groupName: name,
           creationTime: Timestamp.now(),
-          groupProfileImage: _profileUrl ?? '',
+          groupProfileImage: _groupEmblems[_selectedEmblemIndex],
           joinUsers: '0',
           limitUsers: limit.toString(),
           joinMode: _joinMode,

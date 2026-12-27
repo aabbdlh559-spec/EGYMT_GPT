@@ -12,6 +12,7 @@ class GroupEntity extends Equatable {
   final String lastMessage;
   final String joinMode;
   final bool readOnly;
+  final bool disabled;
 
   /// Discovery category id (see `GroupCategories`). Older groups have none and
   /// count as `general`.
@@ -28,6 +29,7 @@ class GroupEntity extends Equatable {
     this.lastMessage="",
     this.joinMode="approval",
     this.readOnly=false,
+    this.disabled=false,
     this.category="general",
   });
 
@@ -44,6 +46,7 @@ class GroupEntity extends Equatable {
     lastMessage,
     joinMode,
     readOnly,
+    disabled,
     category,
       ];
 }

@@ -95,6 +95,7 @@ class _GroupManagementPageState extends State<GroupManagementPage> {
                     groupId: widget.groupId,
                     groupName: group['groupName'] as String? ?? '',
                     imageUrl: group['groupProfileImage'] as String? ?? '',
+                    backgroundImageUrl: group['groupBackgroundImage'] as String? ?? '',
                     ownerUid: ownerUid,
                     myRole: myRole,
                     canEdit: _policy.canEditDetails(isOwner: isOwner, role: myRole),
@@ -524,6 +525,7 @@ class _GroupDetails extends StatefulWidget {
   final String groupId;
   final String groupName;
   final String imageUrl;
+  final String backgroundImageUrl;
   final String ownerUid;
   final String myRole;
   final bool canEdit;
@@ -535,6 +537,7 @@ class _GroupDetails extends StatefulWidget {
     required this.groupId,
     required this.groupName,
     required this.imageUrl,
+    required this.backgroundImageUrl,
     required this.ownerUid,
     required this.myRole,
     required this.canEdit,
@@ -551,6 +554,7 @@ class _GroupDetailsState extends State<_GroupDetails> {
   late final TextEditingController _name = TextEditingController(text: widget.groupName);
   late final TextEditingController _image = TextEditingController(text: widget.imageUrl);
   bool _saving = false;
+  bool _savingBackground = false;
   bool _savingReadOnly = false;
 
   @override
@@ -580,6 +584,102 @@ class _GroupDetailsState extends State<_GroupDetails> {
       widget.onMessage(l10n.gmReadOnlySaveFailed);
     } finally {
       if (mounted) setState(() => _savingReadOnly = false);
+    }
+  }
+
+  Future<void> _chooseGroupBackground() async {
+    if (!widget.canManageSettings || _savingBackground) return;
+    final l10n = context.l10n;
+    final imagesQuery = FirebaseFirestore.instance
+        .collection('groupChatChannel')
+        .doc(widget.groupId)
+        .collection('messages')
+        .where('type', isEqualTo: 'IMAGE')
+        .limit(80);
+
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: egSurface,
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: 440,
+          child: Column(
+            children: [
+              ListTile(
+                title: Text(l10n.gmBackgroundChoose, style: TextStyle(color: egText, fontWeight: FontWeight.w700)),
+                trailing: IconButton(
+                  icon: Icon(Icons.close, color: egMuted),
+                  onPressed: () => Navigator.pop(sheetContext),
+                ),
+              ),
+              Expanded(
+                child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                  stream: imagesQuery.snapshots(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(child: Text(l10n.gmBackgroundLoadFailed, style: TextStyle(color: egMuted)));
+                    }
+                    if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
+                    final urls = snapshot.data!.docs
+                        .map((doc) => doc.data()['content'])
+                        .whereType<String>()
+                        .where((url) => url.startsWith('https://') || url.startsWith('http://'))
+                        .toSet()
+                        .toList();
+                    if (urls.isEmpty) {
+                      return Center(child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text(l10n.gmBackgroundEmpty, textAlign: TextAlign.center,
+                            style: TextStyle(color: egMuted)),
+                      ));
+                    }
+                    return GridView.builder(
+                      padding: EdgeInsets.all(12),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                      ),
+                      itemCount: urls.length,
+                      itemBuilder: (context, index) => InkWell(
+                        onTap: () => Navigator.pop(sheetContext, urls[index]),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.network(urls[index], fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              color: egCharcoal,
+                              child: Icon(Icons.broken_image_outlined, color: egMuted),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    await _saveGroupBackground(selected);
+  }
+
+  Future<void> _saveGroupBackground(String imageUrl) async {
+    if (_savingBackground) return;
+    final l10n = context.l10n;
+    setState(() => _savingBackground = true);
+    try {
+      await FirebaseFirestore.instance.collection('groups').doc(widget.groupId).update({
+        'groupBackgroundImage': imageUrl,
+      });
+      widget.onMessage(imageUrl.isEmpty ? l10n.gmBackgroundCleared : l10n.gmBackgroundSaved);
+    } catch (_) {
+      widget.onMessage(l10n.gmBackgroundSaveFailed);
+    } finally {
+      if (mounted) setState(() => _savingBackground = false);
     }
   }
 
@@ -645,6 +745,28 @@ class _GroupDetailsState extends State<_GroupDetails> {
           SizedBox(height: 12),
           _OwnerRow(ownerUid: widget.ownerUid),
           if (widget.canManageSettings) ...[
+            SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _savingBackground ? null : _chooseGroupBackground,
+              icon: _savingBackground
+                  ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Icon(Icons.wallpaper_outlined),
+              label: Text(l10n.gmBackgroundChoose),
+            ),
+            if (widget.backgroundImageUrl.isNotEmpty) ...[
+              SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(widget.backgroundImageUrl, height: 110, width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => SizedBox.shrink()),
+              ),
+              TextButton.icon(
+                onPressed: _savingBackground ? null : () => _saveGroupBackground(''),
+                icon: Icon(Icons.hide_image_outlined),
+                label: Text(l10n.gmBackgroundClear),
+              ),
+            ],
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: widget.readOnly,

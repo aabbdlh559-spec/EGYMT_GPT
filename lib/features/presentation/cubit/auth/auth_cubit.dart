@@ -50,13 +50,12 @@ class AuthCubit extends Cubit<AuthState> {
         return;
       }
 
-      User? user = await auth.authStateChanges().first;
+      // A fresh installation must show the sign-in screen first. Guest
+      // authentication is created only after the user explicitly taps
+      // "Continue as Guest" on AuthAccessPage.
+      final user = await auth.authStateChanges().first;
       if (user == null) {
-        final credential = await auth.signInAnonymously();
-        user = credential.user;
-      }
-      if (user == null) {
-        emit(UnAuthenticated(reason: 'No user returned by Firebase Auth'));
+        emit(AuthSignedOut());
         return;
       }
 
@@ -77,7 +76,27 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> continueAsGuest() => appStarted();
+  Future<void> continueAsGuest() async {
+    try {
+      final auth = FirebaseAuth.instance;
+      final existingUser = auth.currentUser;
+      final user = existingUser ?? (await auth.signInAnonymously()).user;
+      if (user == null) {
+        emit(UnAuthenticated(reason: 'No user returned by Firebase Auth'));
+        return;
+      }
+      emit(Authenticated(uid: user.uid));
+      _ensureProfile(user.uid, email: user.email).catchError((Object error) {
+        print('Guest profile sync deferred until connection is available: $error');
+      });
+    } on FirebaseAuthException catch (error) {
+      print("Guest sign-in failed [${error.code}]: ${error.message}");
+      emit(UnAuthenticated(reason: 'Firebase Auth: ${error.code}'));
+    } catch (error) {
+      print("Guest sign-in failed: $error");
+      emit(UnAuthenticated(reason: error.runtimeType.toString()));
+    }
+  }
 
   Future<void> signInWithEmail({required String email, required String password}) async {
     final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
