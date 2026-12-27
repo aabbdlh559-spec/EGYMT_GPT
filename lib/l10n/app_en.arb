@@ -484,12 +484,6 @@
   "groupsShowOptions": "Show options",
   "homeNotifications": "Notifications",
   "gamesTab": "Games",
-  "aiQuizDescription": "Challenge your friends in live team quizzes.",
-  "signInToPlay": "Sign in to play.",
-  "quizServiceNotConfigured": "The game is integrated. Configure the game service URL to enable multiplayer rooms.",
-  "playNow": "Play now",
-  "defaultPlayerName": "Player",
-  "aiQuizTitle": "EGYMT AI Quiz",
   "profileTitle": "Profile",
   "profileUnavailable": "This account is unavailable",
   "profileDefaultUser": "User",
@@ -717,7 +711,7 @@
   "gmBackgroundSaveFailed": "Could not save the group background.",
   "gmBackgroundEmpty": "There are no photos shared in this group to use as a background.",
   "gmBackgroundLoadFailed": "Could not load group photos.",
-  "adminSectionTitle": "App administration"
-  ,"friendsPinned": "Chat pinned to the top."
-  ,"friendsUnpinned": "Chat unpinned."
+  "adminSectionTitle": "App administration",
+  "friendsPinned": "Chat pinned to the top.",
+  "friendsUnpinned": "Chat unpinned."
 }
