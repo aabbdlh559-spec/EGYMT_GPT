@@ -617,4 +617,6 @@
   "gmBackgroundEmpty": "لا توجد صور مرسلة في هذه المجموعة لاختيارها كخلفية.",
   "gmBackgroundLoadFailed": "تعذر تحميل صور المجموعة.",
   "adminSectionTitle": "إدارة التطبيق"
+  ,"friendsPinned": "تم تثبيت المحادثة في الأعلى."
+  ,"friendsUnpinned": "تم إلغاء تثبيت المحادثة."
 }
